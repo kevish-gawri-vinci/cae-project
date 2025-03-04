@@ -1,7 +1,9 @@
 package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
+import be.vinci.ipl.cae.models.entities.Client;
 import be.vinci.ipl.cae.models.entities.User;
+import be.vinci.ipl.cae.repositories.ClientRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -15,8 +17,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserService {
 
-  private int unusedVariable = 0;
-
   private static final String jwtSecret = "ilovemypizza!";
   private static final long lifetimeJwt = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -24,6 +24,7 @@ public class UserService {
 
   private final BCryptPasswordEncoder passwordEncoder;
   private final UserRepository userRepository;
+  private final ClientRepository clientRepository;
 
   /**
    * Constructor.
@@ -31,9 +32,10 @@ public class UserService {
    * @param passwordEncoder the password encoder
    * @param userRepository  the user repository
    */
-  public UserService(BCryptPasswordEncoder passwordEncoder, UserRepository userRepository) {
+  public UserService(BCryptPasswordEncoder passwordEncoder, UserRepository userRepository, ClientRepository clientRepository) {
     this.passwordEncoder = passwordEncoder;
     this.userRepository = userRepository;
+    this.clientRepository = clientRepository;
   }
 
   /**
@@ -83,7 +85,9 @@ public class UserService {
     if (user == null) {
       return null;
     }
-
+    if (!clientRepository.existsByUserId(user.getId())) {
+      return null;
+    }
     if (!passwordEncoder.matches(password, user.getPassword())) {
       return null;
     }
@@ -105,9 +109,7 @@ public class UserService {
     if (user != null) {
       return null;
     }
-
     createOne(username, password);
-
     return createJwtToken(username);
   }
 
@@ -135,6 +137,16 @@ public class UserService {
     user.setPassword(hashedPassword);
 
     userRepository.save(user);
-  }
+    System.out.println("le user " + username + " has been created");
 
+    if (username.contains("client")){
+      Client client = new Client();
+      client.setUser(user);
+      client.setId(user.getId());
+      clientRepository.save(client);
+    }
+  }
 }
+
+
+

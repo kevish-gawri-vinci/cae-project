@@ -45,3 +45,12 @@ Content-Type: application/json
   "username":"manager",
   "password":"manager"
 }
+
+### Login the user client
+POST {{baseUrl}}/auths/login
+Content-Type: application/json
+
+{
+  "username":"client1",
+  "password":"client"
+}
