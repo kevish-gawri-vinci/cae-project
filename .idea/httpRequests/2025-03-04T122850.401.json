@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-03-04T11:28:50.089+00:00",
+  "status": 401,
+  "error": "Unauthorized",
+  "path": "/auths/login"
+}

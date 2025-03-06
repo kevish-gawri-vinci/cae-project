@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-03-03T23:21:27.544+00:00",
+  "status": 409,
+  "error": "Conflict",
+  "path": "/auths/register"
+}

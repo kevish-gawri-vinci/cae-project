@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-03-03T23:22:16.954+00:00",
+  "status": 500,
+  "error": "Internal Server Error",
+  "path": "/auths/register"
+}
