@@ -1,11 +1,6 @@
 package be.vinci.ipl.cae.models.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -23,9 +18,24 @@ public class User {
   private Long id;
 
   @Column(nullable = false)
-  private String username;
+  private String firstname;
+
+  @Column(nullable = false)
+  private String lastname;
+
+  @Column(nullable = false, unique = true)
+  private String email;
 
   @Column(nullable = false)
   private String password;
 
+  @ManyToOne
+  @Column(nullable = false)
+  private Address address;
+
+  @Column(nullable = false)
+  private String phoneNumber;
+
+  @Column(nullable = false)
+  private String registerDate;
 }

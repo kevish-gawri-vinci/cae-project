@@ -76,12 +76,12 @@ public class UserService {
   /**
    * Login a user.
    *
-   * @param username the username
+   * @param email the unique email (login id)
    * @param password the password
    * @return the authenticated user if the login is successful, null otherwise
    */
-  public AuthenticatedUser login(String username, String password) {
-    User user = userRepository.findByUsername(username);
+  public AuthenticatedUser login(String email, String password) {
+    User user = userRepository.findByEmail(email);
     if (user == null) {
       return null;
     }
@@ -92,9 +92,9 @@ public class UserService {
       return null;
     }
 
-    System.out.println(createJwtToken(username));
+    System.out.println(createJwtToken(email));
 
-    return createJwtToken(username);
+    return createJwtToken(email);
   }
 
   /**
@@ -116,30 +116,30 @@ public class UserService {
   /**
    * Read a user from its username.
    *
-   * @param username the username
+   * @param email the unique email
    * @return the user if it exists, null otherwise
    */
-  public User readOneFromUsername(String username) {
-    return userRepository.findByUsername(username);
+  public User readOneFromUsername(String email) {
+    return userRepository.findByEmail(email);
   }
 
   /**
    * Create a new user.
    *
-   * @param username the username
+   * @param email the unique email
    * @param password the password
    */
-  public void createOne(String username, String password) {
+  public void createOne(String email, String password) {
     String hashedPassword = passwordEncoder.encode(password);
 
     User user = new User();
-    user.setUsername(username);
+    user.setEmail(email);
     user.setPassword(hashedPassword);
 
     userRepository.save(user);
-    System.out.println("le user " + username + " has been created");
+    System.out.println("le user " + email + " has been created");
 
-    if (username.contains("client")){
+    if (email.contains("client")){
       Client client = new Client();
       client.setUser(user);
       client.setId(user.getId());
