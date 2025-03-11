@@ -3,7 +3,6 @@ import Footer from '../Footer';
 import Header from '../Header';
 import NavBar from '../Navbar';
 import Box from '@mui/material/Box';
-import pizza from '../../assets/images/pizza.jpg';
 import { Container } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 
@@ -16,15 +15,7 @@ const App = () => {
   };
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: '100vh',
-        backgroundImage: `url(${pizza})`,
-        backgroundSize: 'cover',
-      }}
-    >
+      <Box>
       <Header
         title="Terroir & Cie"
         version={0 + 1}

@@ -33,54 +33,54 @@ const RegisterPage = () => {
   };
 
   return (
-    <Box
-      sx={{
-        margin: 2,
-        padding: 3,
-        backgroundColor: 'secondary.light',
-        borderRadius: 4,
-        boxShadow: 2,
-      }}
-    >
-      <h1>Ajoutez un utilisateur</h1>
-      <form onSubmit={handleSubmit}>
-        <Box sx={{ marginBottom: 2 }}>
-          <TextField
-            fullWidth
-            id="username"
-            name="username"
-            label="Username"
-            variant="outlined"
-            value={username}
-            onChange={handleUsernameInputChange}
-            required
-            color="primary"
-            sx={{
-              input: { color: theme.palette.secondary.contrastText },
-            }}
-          />
-        </Box>
-        <Box sx={{ marginBottom: 2 }}>
-          <TextField
-            fullWidth
-            id="password"
-            name="password"
-            label="Password"
-            variant="outlined"
-            value={password}
-            onChange={handlePasswordChange}
-            required
-            color="primary"
-            sx={{
-              input: { color: theme.palette.secondary.contrastText },
-            }}
-          />
-        </Box>
-        <Button type="submit" variant="contained" color="primary">
-          Créer le compte
-        </Button>
-      </form>
-    </Box>
+      <Box
+          sx={{
+            margin: 2,
+            padding: 3,
+            backgroundColor: 'secondary.light',
+            borderRadius: 4,
+            boxShadow: 2,
+          }}
+      >
+        <h1>Ajoutez un utilisateur</h1>
+        <form onSubmit={handleSubmit}>
+          <Box sx={{ marginBottom: 2 }}>
+            <TextField
+                fullWidth
+                id="username"
+                name="username"
+                label="Username"
+                variant="outlined"
+                value={username}
+                onChange={handleUsernameInputChange}
+                required
+                color="primary"
+                sx={{
+                  input: { color: theme.palette.secondary.contrastText },
+                }}
+            />
+          </Box>
+          <Box sx={{ marginBottom: 2 }}>
+            <TextField
+                fullWidth
+                id="password"
+                name="password"
+                label="Password"
+                variant="outlined"
+                value={password}
+                onChange={handlePasswordChange}
+                required
+                color="primary"
+                sx={{
+                  input: { color: theme.palette.secondary.contrastText },
+                }}
+            />
+          </Box>
+          <Button type="submit" variant="contained" color="primary">
+            Créer le compte
+          </Button>
+        </form>
+      </Box>
   );
 };
 
