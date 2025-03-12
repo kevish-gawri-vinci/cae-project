@@ -2,6 +2,7 @@ package be.vinci.ipl.cae.models.dtos;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.Date;
 
 /**
  * Credentials DTO.
@@ -10,6 +11,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Credentials {
 
-  private String username;
+  private String email;
   private String password;
+  private String adress;
+  private String firstName;
+  private String lastName;
+  private int phoneNumber;
+  private Date inscriptionDate;
 }
