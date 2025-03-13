@@ -1,21 +1,37 @@
-import { useState, SyntheticEvent, useContext } from 'react';
+import { useState, SyntheticEvent, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Button, TextField, useTheme } from '@mui/material';
+import {
+  Box,
+  Button,
+  Checkbox,
+  FormControlLabel,
+  TextField,
+  useTheme,
+} from '@mui/material';
 import { UserContextType } from '../../types';
 import { UserContext } from '../../contexts/UserContext';
 import './index.css';
+import { getAuthenticatedUser } from '../../utils/session';
 
 const LoginPage = () => {
   const { loginUser }: UserContextType = useContext(UserContext);
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const theme = useTheme();
+
+  useEffect(() => {
+    const savedUser = getAuthenticatedUser();
+    if (savedUser) {
+      navigate('/');
+    }
+  }, [navigate]);
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
     try {
-      await loginUser({ username, password });
+      await loginUser({ username, password }, rememberMe);
       navigate('/');
     } catch (err) {
       console.error('LoginPage::error: ', err);
@@ -30,6 +46,11 @@ const LoginPage = () => {
   const handlePasswordChange = (e: SyntheticEvent) => {
     const input = e.target as HTMLInputElement;
     setPassword(input.value);
+  };
+
+  const handleRememberMechange = (e: SyntheticEvent) => {
+    const input = e.target as HTMLInputElement;
+    setRememberMe(input.checked);
   };
 
   return (
@@ -76,6 +97,16 @@ const LoginPage = () => {
             }}
           />
         </Box>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={rememberMe}
+              onChange={handleRememberMechange}
+              color="primary"
+            />
+          }
+          label="Se souvenir de moi"
+        />
         <Button type="submit" variant="contained" color="primary">
           S'authentifier
         </Button>

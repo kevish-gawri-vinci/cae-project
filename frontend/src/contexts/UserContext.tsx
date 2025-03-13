@@ -1,4 +1,4 @@
-import { createContext, useState, ReactNode } from 'react';
+import { createContext, useState, ReactNode, useEffect } from 'react';
 import {
   MaybeAuthenticatedUser,
   UserContextType,
@@ -11,7 +11,10 @@ import {
   storeAuthenticatedUser,
 } from '../utils/session';
 
+import { useNavigate } from 'react-router-dom';
+
 const API_BASE_URL = 'http://localhost:3000/auths';
+const apiBaseUrlUsers = 'http://localhost:3000/users';
 
 const defaultUserContext: UserContextType = {
   authenticatedUser: undefined,
@@ -25,6 +28,39 @@ const UserContext = createContext<UserContextType>(defaultUserContext);
 const UserContextProvider = ({ children }: { children: ReactNode }) => {
   const [authenticatedUser, setAuthenticatedUser] =
     useState<MaybeAuthenticatedUser>(undefined);
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const refreshToken = async () => {
+      try {
+        const storedUser = JSON.parse(
+          localStorage.getItem('authenticatedUser') || '{}',
+        );
+        const options = {
+          method: 'POST',
+          body: JSON.stringify(storedUser.token),
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        };
+        const response = await fetch(`${apiBaseUrlUsers}/me`, options);
+
+        if (!response.ok) {
+          throw new Error('token is invalid or expired');
+        }
+
+        const authenticatedUser = await response.json();
+        setAuthenticatedUser(authenticatedUser);
+        storeAuthenticatedUser(authenticatedUser);
+      } catch (err) {
+        console.error('refreshToken::error: ', err);
+        clearAuthenticatedUser();
+        navigate('/login');
+      }
+    };
+    refreshToken();
+  }, [navigate]);
 
   const registerUser = async (newUser: User) => {
     try {

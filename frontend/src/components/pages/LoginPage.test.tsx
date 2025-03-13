@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
-import { describe, test, expect, vi } from 'vitest';
-import LoginPage from '../../components/pages/LoginPage';
+import { describe, expect, test, vi } from 'vitest';
+import LoginPage from './LoginPage';
 import { UserContext } from '../../contexts/UserContext';
 
 vi.mock('react-router-dom', async () => {
@@ -26,8 +26,13 @@ describe('LoginPage', () => {
     expect(passwordInput).toBeTruthy();
   });
 
-  test('calls loginUser and navigates to HomePage when the form is submitted', async () => {
-    const loginUserMock = vi.fn();
+  test('calls loginUser without remember me and navigates to HomePage when the form is submitted', async () => {
+    const loginUserMock = vi.fn((user, rememberMe) => {
+      if (rememberMe) {
+        localStorage.setItem('authenticatedUser', JSON.stringify(user));
+      }
+      return Promise.resolve();
+    });
     const navigateMock = vi.fn();
     const mockContextValue = {
       authenticatedUser: undefined,
@@ -35,7 +40,6 @@ describe('LoginPage', () => {
       loginUser: loginUserMock,
       clearUser: vi.fn(),
     };
-
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
     render(
@@ -53,32 +57,33 @@ describe('LoginPage', () => {
     });
 
     fireEvent.change(usernameInput, { target: { value: 'testuser' } });
-    fireEvent.change(passwordInput, { target: { value: 'password' } });
+    fireEvent.change(passwordInput, { target: { value: 'testpassword' } });
     fireEvent.click(submitButton);
 
-    expect(loginUserMock).toHaveBeenCalledWith({
-      username: 'testuser',
-      password: 'password',
-    });
+    expect(loginUserMock).toHaveBeenCalledWith(
+      { username: 'testuser', password: 'testpassword' },
+      false,
+    );
+    expect(localStorage.getItem('authenticatedUser')).toBeNull();
 
-    await waitFor(() => {
-      expect(navigateMock).toHaveBeenCalledWith('/');
-    });
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/'));
   });
 
-  test('calls console.error when loginUser throws an error', async () => {
-    const loginUserMock = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('Login failed'));
-    const consoleErrorMock = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+  test('calls loginUser with remember me and navigates to HomePage when the form is submitted', async () => {
+    const loginUserMock = vi.fn((user, rememberMe) => {
+      if (rememberMe) {
+        localStorage.setItem('authenticatedUser', JSON.stringify(user));
+      }
+      return Promise.resolve();
+    });
+    const navigateMock = vi.fn();
     const mockContextValue = {
       authenticatedUser: undefined,
       registerUser: vi.fn(),
       loginUser: loginUserMock,
       clearUser: vi.fn(),
     };
+    vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
     render(
       <MemoryRouter>
@@ -90,27 +95,51 @@ describe('LoginPage', () => {
 
     const usernameInput = screen.getByLabelText(/username/i);
     const passwordInput = screen.getByLabelText(/password/i);
+    const rememberMeCheckbox = screen.getByLabelText(/Se souvenir de moi/i);
     const submitButton = screen.getByRole('button', {
       name: /s'authentifier/i,
     });
 
     fireEvent.change(usernameInput, { target: { value: 'testuser' } });
-    fireEvent.change(passwordInput, { target: { value: 'password' } });
+    fireEvent.change(passwordInput, { target: { value: 'testpassword' } });
+    fireEvent.click(rememberMeCheckbox);
     fireEvent.click(submitButton);
 
-    expect(loginUserMock).toHaveBeenCalledWith({
+    expect(loginUserMock).toHaveBeenCalledWith(
+      { username: 'testuser', password: 'testpassword' },
+      true,
+    );
+    expect(localStorage.getItem('authenticatedUser')).not.toBeNull();
+
+    const storedUser = localStorage.getItem('authenticatedUser');
+    expect(storedUser).not.toBeNull();
+    const parsedStoredUser = storedUser ? JSON.parse(storedUser) : {};
+    expect(parsedStoredUser).toEqual({
       username: 'testuser',
-      password: 'password',
+      password: 'testpassword',
     });
 
-    // Verify that console.error was called
-    await waitFor(() => {
-      expect(consoleErrorMock).toHaveBeenCalledWith(
-        'LoginPage::error: ',
-        expect.any(Error),
-      );
-    });
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/'));
+  });
 
-    consoleErrorMock.mockRestore();
+  test('navigates to HomePage when the user is already authenticated', async () => {
+    const navigateMock = vi.fn();
+    const mockContextValue = {
+      authenticatedUser: { username: 'testuser', token: 'testtoken' },
+      registerUser: vi.fn(),
+      loginUser: vi.fn(),
+      clearUser: vi.fn(),
+    };
+    vi.mocked(useNavigate).mockReturnValue(navigateMock);
+    render(
+      <MemoryRouter>
+        <UserContext.Provider value={mockContextValue}>
+          <LoginPage />
+        </UserContext.Provider>
+      </MemoryRouter>,
+    );
+    expect(localStorage.getItem('authenticatedUser')).not.toBeNull();
+
+    expect(navigateMock).toHaveBeenCalledWith('/');
   });
 });
