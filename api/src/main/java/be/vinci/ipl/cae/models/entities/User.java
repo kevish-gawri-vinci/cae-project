@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
+import java.util.Date;
 import lombok.NoArgsConstructor;
 
 /**
@@ -28,4 +29,21 @@ public class User {
   @Column(nullable = false)
   private String password;
 
+  @Column(nullable = false)
+  private String adress;
+
+  @Column(nullable = false)
+  private String email;
+
+  @Column(nullable = false)
+  private String firstName;
+
+  @Column(nullable = false)
+  private String lastName;
+
+  @Column(nullable = false)
+  private int phoneNumber;
+
+  @Column(nullable = false)
+  private Date inscriptionDate;
 }

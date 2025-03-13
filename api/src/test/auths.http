@@ -9,6 +9,21 @@ Content-Type: application/json
   "password":"admin"
 }
 
+###Register a new user
+POST http://localhost:3000/auths/register
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "password": "SecurePass123",
+  "adress": "123 Street",
+  "phoneNumber": 123456789,
+  "inscriptionDate": "2024-03-11T10:00:00Z",
+  "email": "johndoe@example.com"
+}
+
+
 ### Create the default admin
 POST {{baseUrl}}/auths/register
 Content-Type: application/json

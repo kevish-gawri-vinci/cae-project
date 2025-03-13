@@ -17,4 +17,12 @@ public interface UserRepository extends CrudRepository<User, Long> {
    * @return the user
    */
   User findByUsername(String username);
+
+  /**
+   * Find a user by its email.
+   *
+   * @param email the email
+   * @return the user
+   */
+  User findByEmail(String email);
 }

@@ -30,8 +30,8 @@ public class AuthController {
 
   private boolean isInvalidCredentials(Credentials credentials) {
     return credentials == null
-        || credentials.getUsername() == null
-        || credentials.getUsername().isBlank()
+        || credentials.getEmail() == null
+        || credentials.getEmail().isBlank()
         || credentials.getPassword() == null
         || credentials.getPassword().isBlank();
   }
@@ -48,9 +48,13 @@ public class AuthController {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
 
-    AuthenticatedUser user = userService.register(credentials.getUsername(),
-        credentials.getPassword());
-
+    AuthenticatedUser user = userService.register(credentials.getFirstName(),
+            credentials.getLastName(),
+            credentials.getPassword(),
+            credentials.getAdress(),
+            credentials.getPhoneNumber(),
+            credentials.getInscriptionDate(),
+            credentials.getEmail());
     if (user == null) {
       throw new ResponseStatusException(HttpStatus.CONFLICT);
     }
@@ -69,7 +73,7 @@ public class AuthController {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
 
-    AuthenticatedUser user = userService.login(credentials.getUsername(),
+    AuthenticatedUser user = userService.login(credentials.getEmail(),
         credentials.getPassword());
 
     if (user == null) {

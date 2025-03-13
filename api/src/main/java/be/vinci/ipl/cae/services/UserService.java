@@ -15,8 +15,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserService {
 
-  private int unusedVariable = 0;
-
   private static final String jwtSecret = "ilovemypizza!";
   private static final long lifetimeJwt = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -39,16 +37,16 @@ public class UserService {
   /**
    * Create a JWT token.
    *
-   * @param username the username to included in the claim
+   * @param username the username to be included in the claim
    * @return the JWT token
    */
   public AuthenticatedUser createJwtToken(String username) {
     String token = JWT.create()
-        .withIssuer("auth0")
-        .withClaim("username", username)
-        .withIssuedAt(new Date())
-        .withExpiresAt(new Date(System.currentTimeMillis() + lifetimeJwt))
-        .sign(algorithm);
+            .withIssuer("auth0")
+            .withClaim("username", username)
+            .withIssuedAt(new Date())
+            .withExpiresAt(new Date(System.currentTimeMillis() + lifetimeJwt))
+            .sign(algorithm);
 
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
     authenticatedUser.setUsername(username);
@@ -80,15 +78,9 @@ public class UserService {
    */
   public AuthenticatedUser login(String username, String password) {
     User user = userRepository.findByUsername(username);
-    if (user == null) {
+    if (user == null || !passwordEncoder.matches(password, user.getPassword())) {
       return null;
     }
-
-    if (!passwordEncoder.matches(password, user.getPassword())) {
-      return null;
-    }
-
-    System.out.println(createJwtToken(username));
 
     return createJwtToken(username);
   }
@@ -96,20 +88,30 @@ public class UserService {
   /**
    * Register a new user.
    *
-   * @param username the username
+   * @param firstName the first name
+   * @param lastName the last name
    * @param password the password
-   * @return the authenticated user if the registration is successful, null otherwise
+   * @param address the address
+   * @param phoneNumber the phone number
+   * @param inscriptionDate the inscription date
+   * @param email the email
+   * @return the authenticated user if registration is successful, null otherwise
    */
-  public AuthenticatedUser register(String username, String password) {
-    User user = userRepository.findByUsername(username);
-    if (user != null) {
-      return null;
+  public AuthenticatedUser register(String firstName, String lastName, String password , String address, int phoneNumber, Date inscriptionDate, String email) {
+    try {
+      User user = userRepository.findByEmail(email);
+      if (user != null) {
+        return null;
+      }
+
+      createOne(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+
+      return createJwtToken(email);
+    } catch (Exception e) {
+      throw new RuntimeException("Erreur lors de l'inscription", e);
     }
-
-    createOne(username, password);
-
-    return createJwtToken(username);
   }
+
 
   /**
    * Read a user from its username.
@@ -124,17 +126,26 @@ public class UserService {
   /**
    * Create a new user.
    *
-   * @param username the username
+   * @param firstName the first name
+   * @param lastName the last name
    * @param password the password
+   * @param address the address
+   * @param phoneNumber the phone number
+   * @param inscriptionDate the inscription date
+   * @param email the email
    */
-  public void createOne(String username, String password) {
+  public void createOne(String firstName, String lastName, String password, String address, int phoneNumber, Date inscriptionDate, String email) {
     String hashedPassword = passwordEncoder.encode(password);
 
     User user = new User();
-    user.setUsername(username);
+    user.setFirstName(firstName);
+    user.setLastName(lastName);
     user.setPassword(hashedPassword);
+    user.setAdress(address);
+    user.setPhoneNumber(phoneNumber);
+    user.setInscriptionDate(inscriptionDate);
+    user.setEmail(email);
 
     userRepository.save(user);
   }
-
 }
