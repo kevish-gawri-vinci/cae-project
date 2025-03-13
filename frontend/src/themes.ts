@@ -3,10 +3,10 @@ import { createTheme } from '@mui/material/styles';
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#f0483b',
+      main: '#8ab833',
     },
     secondary: {
-      main: '#3bf048',
+      main: '#c8ad7f',
     },
   },
 });
