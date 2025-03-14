@@ -70,7 +70,7 @@ const LoginPage = () => {
             fullWidth
             id="email"
             name="email"
-            label="email"
+            label="Email"
             variant="outlined"
             value={email}
             onChange={handleEmailInputChange}

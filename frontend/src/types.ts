@@ -13,9 +13,14 @@ interface UserContextType {
 }
 
 interface User {
+  lastname?: string;
+  firstname?: string;
+  adress?: string;
+  phone?: string;
   email: string;
   password: string;
-}
+};
+
 
 interface AuthenticatedUser {
   email: string;

@@ -4,7 +4,7 @@ import './index.css';
 
 import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import App from './components/App/index.tsx';
-import HomePage from './components/pages/HomePage.tsx';
+import HomePage from './components/Homepage/HomePage.tsx';
 import RegisterPage from './components/pages/RegisterPage.tsx';
 import LoginPage from './components/pages/LoginPage.tsx';
 import '@fontsource/roboto/700.css';

@@ -27,7 +27,7 @@ const NavBar = () => {
         ) : (
           <>
             <Button color="inherit" onClick={() => navigate('/register')}>
-              d'inscrire
+              s'inscrire
             </Button>
             <Button color="inherit" onClick={() => navigate('/login')}>
               Se connecter
