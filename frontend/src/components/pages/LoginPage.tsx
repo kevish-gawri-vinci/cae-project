@@ -16,7 +16,7 @@ import { getAuthenticatedUser } from '../../utils/session';
 const LoginPage = () => {
   const { loginUser }: UserContextType = useContext(UserContext);
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const theme = useTheme();
@@ -31,16 +31,16 @@ const LoginPage = () => {
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
     try {
-      await loginUser({ username, password }, rememberMe);
+      await loginUser({ email, password }, rememberMe);
       navigate('/');
     } catch (err) {
       console.error('LoginPage::error: ', err);
     }
   };
 
-  const handleUsernameInputChange = (e: SyntheticEvent) => {
+  const handleEmailInputChange = (e: SyntheticEvent) => {
     const input = e.target as HTMLInputElement;
-    setUsername(input.value);
+    setEmail(input.value);
   };
 
   const handlePasswordChange = (e: SyntheticEvent) => {
@@ -68,12 +68,12 @@ const LoginPage = () => {
         <Box sx={{ marginBottom: 2 }}>
           <TextField
             fullWidth
-            id="username"
-            name="username"
-            label="Username"
+            id="email"
+            name="email"
+            label="Email"
             variant="outlined"
-            value={username}
-            onChange={handleUsernameInputChange}
+            value={email}
+            onChange={handleEmailInputChange}
             required
             color="primary"
             sx={{
