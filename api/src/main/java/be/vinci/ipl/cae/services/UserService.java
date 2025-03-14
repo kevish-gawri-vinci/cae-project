@@ -40,7 +40,7 @@ public class UserService {
    * @param username the username to be included in the claim
    * @return the JWT token
    */
-  public AuthenticatedUser createJwtToken(String username) {
+  public String createJwtToken(String username) {
     String token = JWT.create()
             .withIssuer("auth0")
             .withClaim("username", username)
@@ -48,11 +48,7 @@ public class UserService {
             .withExpiresAt(new Date(System.currentTimeMillis() + lifetimeJwt))
             .sign(algorithm);
 
-    AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-    authenticatedUser.setFirstname(username);
-    authenticatedUser.setToken(token);
-
-    return authenticatedUser;
+    return token;
   }
 
   /**
@@ -82,7 +78,11 @@ public class UserService {
       return null;
     }
     String firstname = user.getFirstName();
-    return createJwtToken(email);
+    String token = createJwtToken(email);
+    AuthenticatedUser authenticatedUser = new AuthenticatedUser();
+    authenticatedUser.setFirstname(firstname);
+    authenticatedUser.setToken(token);
+    return authenticatedUser;
   }
 
   /**
@@ -106,7 +106,7 @@ public class UserService {
 
       createOne(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
 
-      return createJwtToken(email);
+      return new AuthenticatedUser();
     } catch (Exception e) {
       throw new RuntimeException("Erreur lors de l'inscription", e);
     }
