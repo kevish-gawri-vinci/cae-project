@@ -10,14 +10,6 @@ import java.util.Date;
 @Data
 @NoArgsConstructor
 public class AuthenticatedUser {
-
-  private String username;
+  private String firstname;
   private String token;
-  private String email;
-  private String password;
-  private String adress;
-  private String firstName;
-  private String lastName;
-  private int phoneNumber;
-  private Date inscriptionDate;
 }

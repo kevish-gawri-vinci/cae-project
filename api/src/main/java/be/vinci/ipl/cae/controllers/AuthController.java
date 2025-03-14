@@ -2,6 +2,7 @@ package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.dtos.Credentials;
+import be.vinci.ipl.cae.models.dtos.LoginCredentials;
 import be.vinci.ipl.cae.services.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,12 +29,28 @@ public class AuthController {
     this.userService = userService;
   }
 
-  private boolean isInvalidCredentials(Credentials credentials) {
+  private boolean isInvalidLoginCredentials(LoginCredentials credentials) {
     return credentials == null
         || credentials.getEmail() == null
         || credentials.getEmail().isBlank()
         || credentials.getPassword() == null
         || credentials.getPassword().isBlank();
+  }
+
+  private boolean isInvalidRegisterCredentials(Credentials credentials){
+    return credentials == null
+            || credentials.getEmail() == null
+            || credentials.getEmail().isBlank()
+            || credentials.getAdress() == null
+            || credentials.getAdress().isBlank()
+            || credentials.getLastName() == null
+            || credentials.getLastName().isBlank()
+            || credentials.getFirstName() == null
+            || credentials.getFirstName().isBlank()
+            || credentials.getPhoneNumber() == null
+            || credentials.getPhoneNumber().isBlank()
+            || credentials.getPassword() == null
+            || credentials.getPassword().isBlank();
   }
 
   /**
@@ -44,7 +61,7 @@ public class AuthController {
    */
   @PostMapping("/register")
   public AuthenticatedUser register(@RequestBody Credentials credentials) {
-    if (isInvalidCredentials(credentials)) {
+    if (isInvalidRegisterCredentials(credentials)) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
 
@@ -68,8 +85,8 @@ public class AuthController {
    * @return the authenticated user.
    */
   @PostMapping("/login")
-  public AuthenticatedUser login(@RequestBody Credentials credentials) {
-    if (isInvalidCredentials(credentials)) {
+  public AuthenticatedUser login(@RequestBody LoginCredentials credentials) {
+    if (isInvalidLoginCredentials(credentials)) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
 
