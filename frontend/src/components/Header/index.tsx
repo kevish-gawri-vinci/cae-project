@@ -1,7 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { Box, Container, Typography, useTheme } from '@mui/material';
 
-
 const Header = () => {
   const theme = useTheme();
 
@@ -16,10 +15,9 @@ const Header = () => {
             : theme.palette.primary.dark,
         color: (theme) => theme.palette.primary.contrastText,
       }}
-
     >
       <Container maxWidth="sm">
-        <Typography variant="h1" sx={{ fontSize : '6rem' }}>
+        <Typography variant="h1" sx={{ fontSize: '6rem' }}>
           Terroir & Cie
         </Typography>
       </Container>

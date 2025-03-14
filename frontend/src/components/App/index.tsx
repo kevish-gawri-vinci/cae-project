@@ -10,10 +10,8 @@ import pizza from '../../assets/images/pizza.jpg';
 import { Container } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 
-
 const App = () => {
   /*const [, setActionToBePerformed] = useState(false);*/
-
 
   return (
     <Box
@@ -25,14 +23,13 @@ const App = () => {
         backgroundSize: 'cover',
       }}
     >
-      <Header/>
+      <Header />
       <Container
         component="main"
         sx={{
           flex: '1',
         }}
       >
-
         <NavBar />
         <Outlet /> {}
       </Container>
