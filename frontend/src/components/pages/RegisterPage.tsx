@@ -16,7 +16,7 @@ const RegisterPage = () => {
     number: "",
     zipCode: "",
     city: "",
-    phone: "",
+    phoneNumber: "",
     email: "",
     password: "",
   });
@@ -88,7 +88,7 @@ const RegisterPage = () => {
         <Typography variant="body1" fontWeight="bold">
           <i>Numéro de téléphone</i>
         </Typography>
-        <TextField fullWidth name="phone" value={formData.phone} onChange={handleChange} required />
+        <TextField fullWidth name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} required />
 
         {/* Email */}
         <Typography variant="body1" fontWeight="bold">

@@ -92,9 +92,6 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
         );
 
       const createdUser: AuthenticatedUser = await response.json();
-
-      setAuthenticatedUser(createdUser);
-      storeAuthenticatedUser(createdUser);
       console.log('createdUser: ', createdUser);
     } catch (err) {
       console.error('registerUser::error: ', err);

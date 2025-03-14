@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.Date;
 
 /**
  * AuthController to handle user authentication.
@@ -64,7 +65,8 @@ public class AuthController {
     if (isInvalidRegisterCredentials(credentials)) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
-
+    Date inscriptionDate = new Date();
+    credentials.setInscriptionDate(inscriptionDate);
     AuthenticatedUser user = userService.register(credentials.getFirstName(),
             credentials.getLastName(),
             credentials.getPassword(),
