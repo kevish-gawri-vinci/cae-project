@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { Box, Container, Typography, useTheme } from '@mui/material';
 
 const Footer = () => {
@@ -22,7 +23,7 @@ const Footer = () => {
             color: theme.palette.secondary.contrastText,
           }}
         >
-          <Typography variant="body1">WE LOVE LOCAL</Typography>
+          <Typography variant="body1">Contactez nous : contact@terroiretcie.be / +32 84 987 654</Typography>
         </Box>
       </Container>
     </Box>

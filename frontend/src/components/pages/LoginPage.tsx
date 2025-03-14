@@ -1,37 +1,22 @@
-import { useState, SyntheticEvent, useContext, useEffect } from 'react';
+/* eslint-disable prettier/prettier */
+import { useState, SyntheticEvent, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Box,
-  Button,
-  Checkbox,
-  FormControlLabel,
-  TextField,
-  useTheme,
-} from '@mui/material';
+import { Box, Button, TextField, useTheme } from '@mui/material';
 import { UserContextType } from '../../types';
 import { UserContext } from '../../contexts/UserContext';
 import './index.css';
-import { getAuthenticatedUser } from '../../utils/session';
 
 const LoginPage = () => {
   const { loginUser }: UserContextType = useContext(UserContext);
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
   const theme = useTheme();
-
-  useEffect(() => {
-    const savedUser = getAuthenticatedUser();
-    if (savedUser) {
-      navigate('/');
-    }
-  }, [navigate]);
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
     try {
-      await loginUser({ username, password }, rememberMe);
+      await loginUser({ username, password }, false);
       navigate('/');
     } catch (err) {
       console.error('LoginPage::error: ', err);
@@ -48,11 +33,6 @@ const LoginPage = () => {
     setPassword(input.value);
   };
 
-  const handleRememberMechange = (e: SyntheticEvent) => {
-    const input = e.target as HTMLInputElement;
-    setRememberMe(input.checked);
-  };
-
   return (
     <Box
       sx={{
@@ -63,14 +43,14 @@ const LoginPage = () => {
         boxShadow: 2,
       }}
     >
-      <h1>Connectez un utilisateur</h1>
+      <h1>Connecter un utilisateur</h1>
       <form onSubmit={handleSubmit}>
         <Box sx={{ marginBottom: 2 }}>
           <TextField
             fullWidth
             id="username"
             name="username"
-            label="Username"
+            label="Adresse email"
             variant="outlined"
             value={username}
             onChange={handleUsernameInputChange}
@@ -86,7 +66,7 @@ const LoginPage = () => {
             fullWidth
             id="password"
             name="password"
-            label="Password"
+            label="Mot de passe"
             variant="outlined"
             value={password}
             onChange={handlePasswordChange}
@@ -97,16 +77,6 @@ const LoginPage = () => {
             }}
           />
         </Box>
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={rememberMe}
-              onChange={handleRememberMechange}
-              color="primary"
-            />
-          }
-          label="Se souvenir de moi"
-        />
         <Button type="submit" variant="contained" color="primary">
           S'authentifier
         </Button>

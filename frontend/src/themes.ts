@@ -1,12 +1,13 @@
+/* eslint-disable prettier/prettier */
 import { createTheme } from '@mui/material/styles';
 
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#8ab833',
+      main: '#d9b99b',
     },
     secondary: {
-      main: '#c8ad7f',
+      main: '#FFAF42',
     },
   },
 });
