@@ -18,7 +18,7 @@ Content-Type: application/json
   "lastName": "Doe",
   "password": "SecurePass123",
   "adress": "123 Street",
-  "phoneNumber": 123456789,
+  "phoneNumber": "123456789",
   "inscriptionDate": "2024-03-11T10:00:00Z",
   "email": "johndoe@example.com"
 }
@@ -59,4 +59,13 @@ Content-Type: application/json
 {
   "username":"manager",
   "password":"manager"
+}
+
+### Login client with correct credentials
+POST {{baseUrl}}/auths/login
+Content-Type: application/json
+
+{
+  "email":"johndoe@example.com",
+  "password":"SecurePass123"
 }

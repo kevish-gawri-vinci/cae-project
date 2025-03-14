@@ -9,15 +9,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface UserRepository extends CrudRepository<User, Long> {
-
-  /**
-   * Find a user by its username.
-   *
-   * @param username the username
-   * @return the user
-   */
-  User findByUsername(String username);
-
   /**
    * Find a user by its email.
    *

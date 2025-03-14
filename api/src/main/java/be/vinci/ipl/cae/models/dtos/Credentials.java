@@ -16,6 +16,6 @@ public class Credentials {
   private String adress;
   private String firstName;
   private String lastName;
-  private int phoneNumber;
+  private String phoneNumber;
   private Date inscriptionDate;
 }

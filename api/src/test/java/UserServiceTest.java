@@ -33,7 +33,7 @@ class UserServiceTest {
     private final String hashedPassword = "hashedSecurePassword";
     private final String email = "johndoe@example.com";
     private final String address = "123 Street";
-    private final int phoneNumber = 123456789;
+    private final String phoneNumber = "123456789";
     private final Date inscriptionDate = new Date();
 
     @BeforeEach

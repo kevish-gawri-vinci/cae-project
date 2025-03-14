@@ -24,9 +24,6 @@ public class User {
   private Long id;
 
   @Column(nullable = false)
-  private String username;
-
-  @Column(nullable = false)
   private String password;
 
   @Column(nullable = false)
@@ -42,7 +39,7 @@ public class User {
   private String lastName;
 
   @Column(nullable = false)
-  private int phoneNumber;
+  private String phoneNumber;
 
   @Column(nullable = false)
   private Date inscriptionDate;

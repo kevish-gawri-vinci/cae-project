@@ -49,7 +49,7 @@ public class UserService {
             .sign(algorithm);
 
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-    authenticatedUser.setUsername(username);
+    authenticatedUser.setFirstname(username);
     authenticatedUser.setToken(token);
 
     return authenticatedUser;
@@ -72,17 +72,17 @@ public class UserService {
   /**
    * Login a user.
    *
-   * @param username the username
+   * @param email the username
    * @param password the password
    * @return the authenticated user if the login is successful, null otherwise
    */
-  public AuthenticatedUser login(String username, String password) {
-    User user = userRepository.findByUsername(username);
+  public AuthenticatedUser login(String email, String password) {
+    User user = userRepository.findByEmail(email);
     if (user == null || !passwordEncoder.matches(password, user.getPassword())) {
       return null;
     }
-
-    return createJwtToken(username);
+    String firstname = user.getFirstName();
+    return createJwtToken(email);
   }
 
   /**
@@ -97,7 +97,7 @@ public class UserService {
    * @param email the email
    * @return the authenticated user if registration is successful, null otherwise
    */
-  public AuthenticatedUser register(String firstName, String lastName, String password , String address, int phoneNumber, Date inscriptionDate, String email) {
+  public AuthenticatedUser register(String firstName, String lastName, String password , String address, String phoneNumber, Date inscriptionDate, String email) {
     try {
       User user = userRepository.findByEmail(email);
       if (user != null) {
@@ -116,11 +116,11 @@ public class UserService {
   /**
    * Read a user from its username.
    *
-   * @param username the username
+   * @param email the username
    * @return the user if it exists, null otherwise
    */
-  public User readOneFromUsername(String username) {
-    return userRepository.findByUsername(username);
+  public User readOneFromEmail(String email) {
+    return userRepository.findByEmail(email);
   }
 
   /**
@@ -134,7 +134,7 @@ public class UserService {
    * @param inscriptionDate the inscription date
    * @param email the email
    */
-  public void createOne(String firstName, String lastName, String password, String address, int phoneNumber, Date inscriptionDate, String email) {
+  public void createOne(String firstName, String lastName, String password, String address, String phoneNumber, Date inscriptionDate, String email) {
     String hashedPassword = passwordEncoder.encode(password);
 
     User user = new User();
