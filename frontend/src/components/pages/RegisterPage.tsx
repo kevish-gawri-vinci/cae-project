@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { useState, SyntheticEvent, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Button, TextField, useTheme } from '@mui/material';

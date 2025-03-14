@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
 import { AppBar, Toolbar, Button, Typography } from '@mui/material';
@@ -28,7 +27,7 @@ const NavBar = () => {
         ) : (
           <>
             <Button color="inherit" onClick={() => navigate('/register')}>
-              S'inscrire
+              s'inscrire
             </Button>
             <Button color="inherit" onClick={() => navigate('/login')}>
               Se connecter
