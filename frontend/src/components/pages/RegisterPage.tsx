@@ -8,14 +8,14 @@ import './index.css';
 const RegisterPage = () => {
   const { registerUser }: UserContextType = useContext(UserContext);
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const theme = useTheme();
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
     try {
-      await registerUser({ username, password });
+      await registerUser({ email, password });
       navigate('/');
     } catch (err) {
       console.error('RegisterPage::error: ', err);
@@ -24,7 +24,7 @@ const RegisterPage = () => {
 
   const handleUsernameInputChange = (e: SyntheticEvent) => {
     const input = e.target as HTMLInputElement;
-    setUsername(input.value);
+    setEmail(input.value);
   };
 
   const handlePasswordChange = (e: SyntheticEvent) => {
@@ -51,7 +51,7 @@ const RegisterPage = () => {
             name="username"
             label="Username"
             variant="outlined"
-            value={username}
+            value={email}
             onChange={handleUsernameInputChange}
             required
             color="primary"
