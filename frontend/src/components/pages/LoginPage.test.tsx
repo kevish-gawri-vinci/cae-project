@@ -19,10 +19,10 @@ describe('LoginPage', () => {
         <LoginPage />
       </MemoryRouter>,
     );
-    const usernameInput = screen.getByLabelText(/username/i);
+    const emailInput = screen.getByLabelText(/email/i);
     const passwordInput = screen.getByLabelText(/password/i);
 
-    expect(usernameInput).toBeTruthy();
+    expect(emailInput).toBeTruthy();
     expect(passwordInput).toBeTruthy();
   });
 
@@ -50,18 +50,18 @@ describe('LoginPage', () => {
       </MemoryRouter>,
     );
 
-    const usernameInput = screen.getByLabelText(/username/i);
+    const emailInput = screen.getByLabelText(/email/i);
     const passwordInput = screen.getByLabelText(/password/i);
     const submitButton = screen.getByRole('button', {
       name: /s'authentifier/i,
     });
 
-    fireEvent.change(usernameInput, { target: { value: 'testuser' } });
+    fireEvent.change(emailInput, { target: { value: 'testuser' } });
     fireEvent.change(passwordInput, { target: { value: 'testpassword' } });
     fireEvent.click(submitButton);
 
     expect(loginUserMock).toHaveBeenCalledWith(
-      { username: 'testuser', password: 'testpassword' },
+      { email: 'testuser', password: 'testpassword' },
       false,
     );
     expect(localStorage.getItem('authenticatedUser')).toBeNull();
@@ -93,20 +93,20 @@ describe('LoginPage', () => {
       </MemoryRouter>,
     );
 
-    const usernameInput = screen.getByLabelText(/username/i);
+    const emailInput = screen.getByLabelText(/email/i);
     const passwordInput = screen.getByLabelText(/password/i);
     const rememberMeCheckbox = screen.getByLabelText(/Se souvenir de moi/i);
     const submitButton = screen.getByRole('button', {
       name: /s'authentifier/i,
     });
 
-    fireEvent.change(usernameInput, { target: { value: 'testuser' } });
+    fireEvent.change(emailInput, { target: { value: 'testuser' } });
     fireEvent.change(passwordInput, { target: { value: 'testpassword' } });
     fireEvent.click(rememberMeCheckbox);
     fireEvent.click(submitButton);
 
     expect(loginUserMock).toHaveBeenCalledWith(
-      { username: 'testuser', password: 'testpassword' },
+      { email: 'testuser', password: 'testpassword' },
       true,
     );
     expect(localStorage.getItem('authenticatedUser')).not.toBeNull();
@@ -115,7 +115,7 @@ describe('LoginPage', () => {
     expect(storedUser).not.toBeNull();
     const parsedStoredUser = storedUser ? JSON.parse(storedUser) : {};
     expect(parsedStoredUser).toEqual({
-      username: 'testuser',
+      email: 'testuser',
       password: 'testpassword',
     });
 
@@ -125,7 +125,7 @@ describe('LoginPage', () => {
   test('navigates to HomePage when the user is already authenticated', async () => {
     const navigateMock = vi.fn();
     const mockContextValue = {
-      authenticatedUser: { username: 'testuser', token: 'testtoken' },
+      authenticatedUser: { email: 'testuser', lastName: 'Test', token: 'testtoken' },
       registerUser: vi.fn(),
       loginUser: vi.fn(),
       clearUser: vi.fn(),

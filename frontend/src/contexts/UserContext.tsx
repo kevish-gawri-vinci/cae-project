@@ -9,6 +9,7 @@ import {
 import {
   clearAuthenticatedUser,
   storeAuthenticatedUser,
+  getAuthenticatedUser,
 } from '../utils/session';
 
 import { useNavigate } from 'react-router-dom';
@@ -33,18 +34,24 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const refreshToken = async () => {
-      try {
-        const storedUser = JSON.parse(
-          localStorage.getItem('authenticatedUser') || '{}',
-        );
+      console.log('refreshToken::start');
+      const storedUser = getAuthenticatedUser();
+      console.log('storedUser: ', storedUser);
+      if (storedUser) {
+        try {
         const options = {
           method: 'POST',
-          body: JSON.stringify(storedUser.token),
           headers: {
             'Content-Type': 'application/json',
+            'Authorization': `Bearer ${storedUser.token}`,
           },
+          
         };
+        console.log('token: ', storedUser.token);
+        
         const response = await fetch(`${apiBaseUrlUsers}/me`, options);
+        console.log('response: ', response);
+        
 
         if (!response.ok) {
           throw new Error('token is invalid or expired');
@@ -57,6 +64,11 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
         console.error('refreshToken::error: ', err);
         clearAuthenticatedUser();
         navigate('/login');
+      }
+      }else{
+        navigate('/');
+        console.log('no user found in localStorage');
+        
       }
     };
     refreshToken();
@@ -90,8 +102,10 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const loginUser = async (user: User) => {
+  const loginUser = async (user: User, rememberMe: boolean) => {
     try {
+      console.log("donnee envoyer: ", user);
+      
       const options = {
         method: 'POST',
         body: JSON.stringify(user),
@@ -111,7 +125,12 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
       console.log('authenticatedUser: ', authenticatedUser);
 
       setAuthenticatedUser(authenticatedUser);
-      storeAuthenticatedUser(authenticatedUser);
+      if (rememberMe) {
+        storeAuthenticatedUser(authenticatedUser);
+      } else {
+        localStorage.removeItem('authenticatedUser');
+      }
+      
     } catch (err) {
       console.error('loginUser::error: ', err);
       throw err;
