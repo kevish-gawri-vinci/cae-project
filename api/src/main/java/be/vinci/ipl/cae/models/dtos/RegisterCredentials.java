@@ -9,7 +9,7 @@ import java.util.Date;
  */
 @Data
 @NoArgsConstructor
-public class Credentials {
+public class RegisterCredentials {
 
   private String email;
   private String password;
