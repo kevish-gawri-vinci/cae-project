@@ -3,7 +3,7 @@ package be.vinci.ipl.cae.controllers;
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
 import be.vinci.ipl.cae.models.dtos.LoginCredentials;
-import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
+import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -63,7 +63,7 @@ public class AuthController {
    * @return an empty success response if the user is created
    */
   @PostMapping("/register")
-  public ResponseEntity register(@RequestBody RegisterCredentials credentials) {
+  public ResponseEntity<User> register(@RequestBody RegisterCredentials credentials) {
     if (isInvalidRegisterCredentials(credentials)) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }

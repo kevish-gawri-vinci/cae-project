@@ -7,7 +7,6 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import java.util.Date;
 
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -43,14 +42,12 @@ public class UserService {
    * @return the JWT token
    */
   public String createJwtToken(String username) {
-    String token = JWT.create()
+    return JWT.create()
             .withIssuer("auth0")
             .withClaim("username", username)
             .withIssuedAt(new Date())
             .withExpiresAt(new Date(System.currentTimeMillis() + lifetimeJwt))
             .sign(algorithm);
-
-    return token;
   }
 
   /**
