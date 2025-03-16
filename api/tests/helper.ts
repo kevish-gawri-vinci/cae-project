@@ -3,7 +3,7 @@ import { Page, expect } from "@playwright/test";
 /**
  * Navigate from the home page to the register page
  */
-const goFromHomaPageToRegisterPage = async (page: Page) => {
+const goFromHomePageToRegisterPage = async (page: Page) => {
   await page.goto("http://localhost:5173/");
   await page.getByText("créer un utilisateur").click();
   await expect(page).toHaveURL("http://localhost:5173/register");
@@ -48,4 +48,4 @@ const loginWith = async (page: Page, email: string, password: string) => {
   await page.getByRole("button", { name: "Se connecter" }).click();
 };
 
-export { goFromHomaPageToRegisterPage, registerWith, goFromHomePageToLoginPage, loginWith };
+export { goFromHomePageToRegisterPage, registerWith, goFromHomePageToLoginPage, loginWith };
