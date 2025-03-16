@@ -49,7 +49,7 @@ const RegisterPage = () => {
             fullWidth
             id="username"
             name="username"
-            label="Username"
+            label="E-mail"
             variant="outlined"
             value={email}
             onChange={handleUsernameInputChange}
@@ -65,7 +65,7 @@ const RegisterPage = () => {
             fullWidth
             id="password"
             name="password"
-            label="Password"
+            label="Mot de passe"
             variant="outlined"
             value={password}
             onChange={handlePasswordChange}
