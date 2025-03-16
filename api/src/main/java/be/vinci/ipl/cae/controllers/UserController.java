@@ -21,8 +21,6 @@ public class UserController {
     public ResponseEntity<AuthenticatedUser> updateToken(@RequestHeader("Authorization") String token) {
         String extractedToken = token.replace("Bearer ", "");
         String email = userService.verifyJwtToken(extractedToken);
-        System.out.println(email);
-        System.out.println("verification token: " + token);
 
         if (email == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -32,7 +30,7 @@ public class UserController {
         User user = userService.readOneFromEmail(email);
         String firstName = user.getFirstName();
         authenticatedUser.setToken(newToken);
-        authenticatedUser.setFirstname(firstName);
+        authenticatedUser.setFirstName(firstName);
         return ResponseEntity.ok(authenticatedUser);
     }
 }

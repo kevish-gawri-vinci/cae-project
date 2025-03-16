@@ -21,7 +21,7 @@ const NavBar = () => {
               Se déconnecter
             </Button>
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-              Hello dear {authenticatedUser.lastName}
+              Hello dear {authenticatedUser.firstName}
             </Typography>
           </>
         ) : (

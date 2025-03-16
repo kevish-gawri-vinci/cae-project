@@ -1,16 +1,18 @@
 package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
-import be.vinci.ipl.cae.models.dtos.Credentials;
+import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
 import be.vinci.ipl.cae.models.dtos.LoginCredentials;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.Date;
 
 /**
  * AuthController to handle user authentication.
@@ -38,7 +40,7 @@ public class AuthController {
         || credentials.getPassword().isBlank();
   }
 
-  private boolean isInvalidRegisterCredentials(Credentials credentials){
+  private boolean isInvalidRegisterCredentials(RegisterCredentials credentials){
     return credentials == null
             || credentials.getEmail() == null
             || credentials.getEmail().isBlank()
@@ -58,25 +60,26 @@ public class AuthController {
    * Register a new user.
    *
    * @param credentials the user credentials from the request body.
-   * @return the authenticated user.
+   * @return an empty success response if the user is created
    */
   @PostMapping("/register")
-  public AuthenticatedUser register(@RequestBody Credentials credentials) {
+  public ResponseEntity<User> register(@RequestBody RegisterCredentials credentials) {
     if (isInvalidRegisterCredentials(credentials)) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
-
-    AuthenticatedUser user = userService.register(credentials.getFirstName(),
+    Date inscriptionDate = new Date();
+    credentials.setInscriptionDate(inscriptionDate);
+    boolean isCreated = userService.register(credentials.getFirstName(),
             credentials.getLastName(),
             credentials.getPassword(),
             credentials.getAdress(),
             credentials.getPhoneNumber(),
             credentials.getInscriptionDate(),
             credentials.getEmail());
-    if (user == null) {
+    if (!isCreated) {
       throw new ResponseStatusException(HttpStatus.CONFLICT);
     }
-    return user;
+    return ResponseEntity.ok(null);
   }
 
   /**

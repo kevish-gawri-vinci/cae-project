@@ -49,10 +49,10 @@ class UserServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(existingUser);
 
         // Act
-        AuthenticatedUser result = userService.register(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+        boolean result = userService.register(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
 
         // Assert
-        assertNull(result, "L'inscription doit échouer si l'email existe déjà.");
+        assertFalse(result, "L'inscription doit échouer si l'email existe déjà.");
         verify(userRepository, never()).save(any(User.class)); // Vérifie que save n'est pas appelé
     }
 
@@ -63,11 +63,12 @@ class UserServiceTest {
         when(passwordEncoder.encode(password)).thenReturn(hashedPassword);
 
         // Act
-        AuthenticatedUser result = userService.register(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+        boolean result = userService.register(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
 
         // Assert
-        assertNotNull(result, "L'inscription doit réussir pour un nouvel utilisateur.");
-        assertNotNull(result.getToken(), "Le token JWT ne doit pas être null.");
+        assertTrue(result, "L'inscription doit réussir pour un nouvel utilisateur.");
+        User newUser = userRepository.findByEmail(email);
+        assertEquals(newUser.getEmail(), email);
         verify(userRepository, times(1)).save(any(User.class)); // Vérifie que save est bien appelé
     }
 

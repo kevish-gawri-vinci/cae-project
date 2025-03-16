@@ -88,11 +88,8 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
           `fetch error : ${response.status} : ${response.statusText}`,
         );
 
-      const createdUser: AuthenticatedUser = await response.json();
-
-      setAuthenticatedUser(createdUser);
-      storeAuthenticatedUser(createdUser);
-      console.log('createdUser: ', createdUser);
+      const statusCode = response.status;
+      console.log('Status: ', statusCode);
     } catch (err) {
       console.error('registerUser::error: ', err);
       throw err;

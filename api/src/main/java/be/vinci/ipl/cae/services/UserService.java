@@ -6,6 +6,7 @@ import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import java.util.Date;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -41,14 +42,12 @@ public class UserService {
    * @return the JWT token
    */
   public String createJwtToken(String username) {
-    String token = JWT.create()
+    return JWT.create()
             .withIssuer("auth0")
             .withClaim("username", username)
             .withIssuedAt(new Date())
             .withExpiresAt(new Date(System.currentTimeMillis() + lifetimeJwt))
             .sign(algorithm);
-
-    return token;
   }
 
   /**
@@ -80,7 +79,7 @@ public class UserService {
     String firstname = user.getFirstName();
     String token = createJwtToken(email);
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-    authenticatedUser.setFirstname(firstname);
+    authenticatedUser.setFirstName(firstname);
     authenticatedUser.setToken(token);
     return authenticatedUser;
   }
@@ -95,18 +94,18 @@ public class UserService {
    * @param phoneNumber the phone number
    * @param inscriptionDate the inscription date
    * @param email the email
-   * @return the authenticated user if registration is successful, null otherwise
+   * @return true if registration is successful, false otherwise
    */
-  public AuthenticatedUser register(String firstName, String lastName, String password , String address, String phoneNumber, Date inscriptionDate, String email) {
+  public boolean register(String firstName, String lastName, String password , String address, String phoneNumber, Date inscriptionDate, String email) {
     try {
       User user = userRepository.findByEmail(email);
       if (user != null) {
-        return null;
+        return false;
       }
 
       createOne(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
 
-      return new AuthenticatedUser();
+      return true;
     } catch (Exception e) {
       throw new RuntimeException("Erreur lors de l'inscription", e);
     }
