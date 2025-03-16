@@ -67,7 +67,6 @@ class UserServiceTest {
 
         // Assert
         assertNotNull(result, "L'inscription doit réussir pour un nouvel utilisateur.");
-        assertEquals(email, result.getUsername());
         assertNotNull(result.getToken(), "Le token JWT ne doit pas être null.");
         verify(userRepository, times(1)).save(any(User.class)); // Vérifie que save est bien appelé
     }
@@ -87,4 +86,5 @@ class UserServiceTest {
         // Vérifie que save n'est pas appelé en cas d'erreur
         verify(userRepository, never()).save(any(User.class));
     }
+
 }

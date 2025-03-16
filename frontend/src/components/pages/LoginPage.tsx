@@ -19,6 +19,9 @@ const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [error, setError] = useState('');
   const theme = useTheme();
 
   useEffect(() => {
@@ -30,11 +33,26 @@ const LoginPage = () => {
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
+    setEmailError('');
+    setPasswordError('');
+    setError('');
     try {
       await loginUser({ email, password }, rememberMe);
       navigate('/');
     } catch (err) {
       console.error('LoginPage::error: ', err);
+      if (err instanceof Error) {
+        if (err.message.includes('User not found')) {
+          setEmailError("Cet email n'existe pas. Veuillez créer un compte.");
+          setEmail(''); // Effacer le champ email
+          setPassword(''); // Effacer le champ mot de passe
+        } else if (err.message.includes('Password incorrect')) {
+          setPasswordError('Mot de passe incorrect.');
+          setPassword(''); // Effacer le champ mot de passe
+        } else {
+          setError('Une erreur est survenue. Veuillez réessayer.');
+        }
+      }
     }
   };
 
@@ -80,6 +98,13 @@ const LoginPage = () => {
               input: { color: theme.palette.secondary.contrastText },
             }}
           />
+          {emailError && (
+            <Box
+              sx={{ color: 'red', fontSize: '0.875rem', marginTop: '0.5rem' }}
+            >
+              {emailError}
+            </Box>
+          )}
         </Box>
         <Box sx={{ marginBottom: 2 }}>
           <TextField
@@ -88,7 +113,7 @@ const LoginPage = () => {
             name="password"
             label="Password"
             variant="outlined"
-            type='password'
+            type="password"
             value={password}
             onChange={handlePasswordChange}
             required
@@ -97,7 +122,19 @@ const LoginPage = () => {
               input: { color: theme.palette.secondary.contrastText },
             }}
           />
+          {passwordError && (
+            <Box
+              sx={{ color: 'red', fontSize: '0.875rem', marginTop: '0.5rem' }}
+            >
+              {passwordError}
+            </Box>
+          )}
         </Box>
+        {error && (
+          <Box sx={{ color: 'red', fontSize: '0.875rem', marginTop: '0.5rem' }}>
+            {error}
+          </Box>
+        )}
         <FormControlLabel
           control={
             <Checkbox

@@ -39,36 +39,33 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
       console.log('storedUser: ', storedUser);
       if (storedUser) {
         try {
-        const options = {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${storedUser.token}`,
-          },
-          
-        };
-        console.log('token: ', storedUser.token);
-        
-        const response = await fetch(`${apiBaseUrlUsers}/me`, options);
-        console.log('response: ', response);
-        
+          const options = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${storedUser.token}`,
+            },
+          };
+          console.log('token: ', storedUser.token);
 
-        if (!response.ok) {
-          throw new Error('token is invalid or expired');
+          const response = await fetch(`${apiBaseUrlUsers}/me`, options);
+          console.log('response: ', response);
+
+          if (!response.ok) {
+            throw new Error('token is invalid or expired');
+          }
+
+          const authenticatedUser = await response.json();
+          setAuthenticatedUser(authenticatedUser);
+          storeAuthenticatedUser(authenticatedUser);
+        } catch (err) {
+          console.error('refreshToken::error: ', err);
+          clearAuthenticatedUser();
+          navigate('/login');
         }
-
-        const authenticatedUser = await response.json();
-        setAuthenticatedUser(authenticatedUser);
-        storeAuthenticatedUser(authenticatedUser);
-      } catch (err) {
-        console.error('refreshToken::error: ', err);
-        clearAuthenticatedUser();
-        navigate('/login');
-      }
-      }else{
+      } else {
         navigate('/');
         console.log('no user found in localStorage');
-        
       }
     };
     refreshToken();
@@ -104,8 +101,8 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
 
   const loginUser = async (user: User, rememberMe: boolean) => {
     try {
-      console.log("donnee envoyer: ", user);
-      
+      console.log('donnee envoyer: ', user);
+
       const options = {
         method: 'POST',
         body: JSON.stringify(user),
@@ -116,10 +113,17 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
 
       const response = await fetch(`${API_BASE_URL}/login`, options);
 
-      if (!response.ok)
-        throw new Error(
-          `fetch error : ${response.status} : ${response.statusText}`,
-        );
+      if (!response.ok) {
+        const errorMessage = await response.text();
+        console.error('loginUser::errorMessage: ', errorMessage);
+        if (response.status === 404) {
+          throw new Error('User not found');
+        } else if (response.status === 401) {
+          throw new Error('Password incorrect');
+        } else {
+          throw new Error('Une erreur est survenue. Veuillez réessayer.');
+        }
+      }
 
       const authenticatedUser: AuthenticatedUser = await response.json();
       console.log('authenticatedUser: ', authenticatedUser);
@@ -130,10 +134,9 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
       } else {
         localStorage.removeItem('authenticatedUser');
       }
-      
-    } catch (err) {
-      console.error('loginUser::error: ', err);
-      throw err;
+    } catch (error) {
+      console.error('loginUser::error: ', error);
+      throw error;
     }
   };
 

@@ -3,6 +3,7 @@ package be.vinci.ipl.cae.controllers;
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.dtos.Credentials;
 import be.vinci.ipl.cae.models.dtos.LoginCredentials;
+import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -94,9 +95,13 @@ public class AuthController {
         credentials.getPassword());
 
     if (user == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+      User existeingUser = userService.readOneFromEmail(credentials.getEmail());
+      if (existeingUser == null) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+      }else {
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Password incorrect");
+      }
     }
-
     return user;
   }
 
