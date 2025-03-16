@@ -1,0 +1,43 @@
+@baseUrl = http://localhost:3000
+
+### Inscription d'un nouvel utilisateur
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "password": "SecurePass123",
+  "address": "123 Street",
+  "phoneNumber": "123456789",
+  "inscriptionDate": "2024-03-11T10:00:00Z",
+  "email": "johndoe@example.com"
+}
+
+### Création de l'administrateur par défaut
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Admin",
+  "lastName": "User",
+  "password": "admin",
+  "address": "Admin Street",
+  "phoneNumber": "000000000",
+  "inscriptionDate": "2024-03-11T10:00:00Z",
+  "email": "admin@example.com"
+}
+
+### Création d'un utilisateur manager
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Manager",
+  "lastName": "User",
+  "password": "manager",
+  "address": "Manager Street",
+  "phoneNumber": "111111111",
+  "inscriptionDate": "2024-03-11T10:00:00Z",
+  "email": "manager@example.com"
+}
