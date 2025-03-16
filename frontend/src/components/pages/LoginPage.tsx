@@ -86,7 +86,7 @@ const LoginPage = () => {
             fullWidth
             id="password"
             name="password"
-            label="Password"
+            label="Mot de passe"
             variant="outlined"
             type='password'
             value={password}
