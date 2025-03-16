@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:3000
+
+### Connexion avec un utilisateur inconnu
+POST {{baseUrl}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "unknown@example.com",
+  "password": "wrongpassword"
+}
+
+### Connexion de l'administrateur par défaut
+POST {{baseUrl}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "admin"
+}
+
+### Connexion de l'utilisateur manager
+POST {{baseUrl}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "manager@example.com",
+  "password": "manager"
+}
