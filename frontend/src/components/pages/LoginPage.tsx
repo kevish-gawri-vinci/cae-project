@@ -5,6 +5,7 @@ import {
   Button,
   Checkbox,
   FormControlLabel,
+  Snackbar,
   TextField,
   useTheme,
 } from '@mui/material';
@@ -19,6 +20,7 @@ const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
+  const [open, setOpen] = useState(false);
   const theme = useTheme();
 
   useEffect(() => {
@@ -32,6 +34,7 @@ const LoginPage = () => {
     e.preventDefault();
     try {
       await loginUser({ email, password }, rememberMe);
+      setOpen(true)
       navigate('/');
     } catch (err) {
       console.error('LoginPage::error: ', err);
@@ -54,7 +57,7 @@ const LoginPage = () => {
   };
 
   return (
-    <Box
+    <><Box
       sx={{
         margin: 2,
         padding: 3,
@@ -78,8 +81,7 @@ const LoginPage = () => {
             color="primary"
             sx={{
               input: { color: theme.palette.secondary.contrastText },
-            }}
-          />
+            }} />
         </Box>
         <Box sx={{ marginBottom: 2 }}>
           <TextField
@@ -95,24 +97,19 @@ const LoginPage = () => {
             color="primary"
             sx={{
               input: { color: theme.palette.secondary.contrastText },
-            }}
-          />
+            }} />
         </Box>
         <FormControlLabel
-          control={
-            <Checkbox
-              checked={rememberMe}
-              onChange={handleRememberMechange}
-              color="primary"
-            />
-          }
-          label="Se souvenir de moi"
-        />
+          control={<Checkbox
+            checked={rememberMe}
+            onChange={handleRememberMechange}
+            color="primary" />}
+          label="Se souvenir de moi" />
         <Button type="submit" variant="contained" color="primary">
           S'authentifier
         </Button>
       </form>
-    </Box>
+    </Box><Snackbar open={open} autoHideDuration={6000} message="Vous êtes connectés" /></>
   );
 };
 

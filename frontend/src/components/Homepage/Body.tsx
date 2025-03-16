@@ -1,6 +1,22 @@
-import { Container, Typography } from '@mui/material';
+import { Container, Snackbar, Typography } from '@mui/material';
+import { useContext, useEffect, useState } from 'react';
+import { UserContextType } from '../../types';
+import { UserContext } from '../../contexts/UserContext';
 
 const Body = () => {
+  const [connected, setConnected] = useState(false);
+  const { authenticatedUser } =
+    useContext<UserContextType>(UserContext);
+  useEffect(() => {
+    if (authenticatedUser != null){
+      setConnected(true);
+    }
+  }, [authenticatedUser]);
+
+  const handleSnackbarClose = () => {
+    setConnected(false);
+  }
+
   return (
     <Container component="main" sx={{ mt: 8, mb: 2, flex: '1' }} maxWidth="sm">
       <Typography
@@ -32,6 +48,12 @@ const Body = () => {
         Ceci est la plus belle tomate du monde <br />
         prix unitaire : 5€
       </Typography>
+      <Snackbar
+        open={connected}
+        autoHideDuration={2500}
+        message="Vous êtes connectés"
+        onClose={handleSnackbarClose}
+      />
     </Container>
   );
 };
