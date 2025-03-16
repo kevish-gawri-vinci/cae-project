@@ -10,8 +10,8 @@ const RegisterPage = () => {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    lastname: "",
-    firstname: "",
+    lastName: "",
+    firstName: "",
     street: "",
     number: "",
     zipCode: "",
@@ -67,13 +67,13 @@ const RegisterPage = () => {
         <Typography variant="body1" fontWeight="bold">
           <i>Nom</i>
         </Typography>
-        <TextField fullWidth name="lastname" value={formData.lastname} onChange={handleChange} required />
+        <TextField fullWidth name="lastName" value={formData.lastName} onChange={handleChange} required />
 
         {/* Prénom */}
         <Typography variant="body1" fontWeight="bold">
           <i>Prénom</i>
         </Typography>
-        <TextField fullWidth name="firstname" value={formData.firstname} onChange={handleChange} required />
+        <TextField fullWidth name="firstName" value={formData.firstName} onChange={handleChange} required />
 
         {/* Adresse */}
         <Typography variant="body1" fontWeight="bold">

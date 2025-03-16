@@ -63,13 +63,12 @@ class UserServiceTest {
         when(passwordEncoder.encode(password)).thenReturn(hashedPassword);
 
         // Act
-        AuthenticatedUser result = userService.register(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+        boolean result = userService.register(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
 
         // Assert
-        assertNotNull(result, "L'inscription doit réussir pour un nouvel utilisateur.");
+        assertTrue(result, "L'inscription doit réussir pour un nouvel utilisateur.");
         User newUser = userRepository.findByEmail(email);
         assertEquals(newUser.getEmail(), email);
-        assertNotNull(result.getToken(), "Le token JWT ne doit pas être null.");
         verify(userRepository, times(1)).save(any(User.class)); // Vérifie que save est bien appelé
     }
 

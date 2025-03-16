@@ -79,7 +79,7 @@ public class UserService {
     String firstname = user.getFirstName();
     String token = createJwtToken(email);
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-    authenticatedUser.setFirstname(firstname);
+    authenticatedUser.setFirstName(firstname);
     authenticatedUser.setToken(token);
     return authenticatedUser;
   }

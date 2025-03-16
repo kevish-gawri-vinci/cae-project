@@ -30,7 +30,7 @@ public class UserController {
         User user = userService.readOneFromEmail(email);
         String firstName = user.getFirstName();
         authenticatedUser.setToken(newToken);
-        authenticatedUser.setFirstname(firstName);
+        authenticatedUser.setFirstName(firstName);
         return ResponseEntity.ok(authenticatedUser);
     }
 }
