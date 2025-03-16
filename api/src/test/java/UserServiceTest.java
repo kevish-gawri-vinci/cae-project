@@ -87,4 +87,5 @@ class UserServiceTest {
         // Vérifie que save n'est pas appelé en cas d'erreur
         verify(userRepository, never()).save(any(User.class));
     }
+
 }

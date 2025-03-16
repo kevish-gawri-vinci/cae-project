@@ -3,6 +3,8 @@ import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
 import LoginPage from './LoginPage';
 import { UserContext } from '../../contexts/UserContext';
+import '@testing-library/jest-dom';
+
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -142,4 +144,78 @@ describe('LoginPage', () => {
 
     expect(navigateMock).toHaveBeenCalledWith('/');
   });
+
+  test('return not found error when the user is not found', async () => {
+    const loginUserMock = vi.fn().mockRejectedValueOnce(new Error('User not found'));
+
+    const navigateMock = vi.fn();
+
+    const mockContextValue = {
+      authenticatedUser: undefined,
+      registerUser: vi.fn(),
+      loginUser: loginUserMock,
+      clearUser: vi.fn(),
+    };
+
+    render(
+      <MemoryRouter>
+        <UserContext.Provider value={mockContextValue}>
+          <LoginPage />
+        </UserContext.Provider>
+      </MemoryRouter>,
+    );
+
+    
+    const emailInput = screen.getByLabelText(/email/i);
+    const passwordInput = screen.getByLabelText(/password/i);
+    const submitButton = screen.getByRole('button', {
+      name: /s'authentifier/i,
+    });
+
+    fireEvent.change(emailInput, { target: { value: 'nonexistent@example.com' } });
+    fireEvent.change(passwordInput, { target: { value: 'testpassword' } });
+    fireEvent.click(submitButton);
+
+    await waitFor(() => expect(screen.getByText(/Cet email n'existe pas. Veuillez créer un compte./i)).toBeInTheDocument());
+
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  test('return password incorrect error when the password dont match the email', async () => {
+    const loginUserMock = vi.fn().mockRejectedValueOnce(new Error('Password incorrect'));
+
+    const navigateMock = vi.fn();
+
+    const mockContextValue = {
+      authenticatedUser: undefined,
+      registerUser: vi.fn(),
+      loginUser: loginUserMock,
+      clearUser: vi.fn(),
+    };
+
+    render(
+      <MemoryRouter>
+        <UserContext.Provider value={mockContextValue}>
+          <LoginPage />
+        </UserContext.Provider>
+      </MemoryRouter>,
+    );
+
+    
+    const emailInput = screen.getByLabelText(/email/i);
+    const passwordInput = screen.getByLabelText(/password/i);
+    const submitButton = screen.getByRole('button', {
+      name: /s'authentifier/i,
+    });
+
+    fireEvent.change(emailInput, { target: { value: 'existent@example.com' } });
+    fireEvent.change(passwordInput, { target: { value: 'wrongpassword' } });
+    fireEvent.click(submitButton);
+
+    await waitFor(() => expect(screen.getByText(/Mot de passe incorrect./i)).toBeInTheDocument());
+
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
 });
+

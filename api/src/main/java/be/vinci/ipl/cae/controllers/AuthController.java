@@ -98,9 +98,13 @@ public class AuthController {
         credentials.getPassword());
 
     if (user == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+      User existeingUser = userService.readOneFromEmail(credentials.getEmail());
+      if (existeingUser == null) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+      }else {
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Password incorrect");
+      }
     }
-
     return user;
   }
 
