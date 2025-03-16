@@ -1,6 +1,7 @@
+/* eslint-disable no-fallthrough */
 import { useState, ChangeEvent, FormEvent, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Button, TextField, Typography } from "@mui/material";
+import { Box, Button, Alert, TextField, Typography, Backdrop, CircularProgress } from "@mui/material";
 import { UserContextType } from "../../types";
 import { UserContext } from "../../contexts/UserContext";
 import "./index.css";
@@ -8,6 +9,9 @@ import "./index.css";
 const RegisterPage = () => {
   const { registerUser }: UserContextType = useContext(UserContext);
   const navigate = useNavigate();
+  const [error, setError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     lastName: "",
@@ -27,6 +31,33 @@ const RegisterPage = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setError(false)
+
+    // Check of all fields
+
+    let emptyFields = [];
+
+    if (formData.lastName.length === 0) emptyFields.push('Nom');
+    if (formData.firstName.length === 0) emptyFields.push('Prénom');
+    if (formData.street.length === 0) emptyFields.push('Rue');
+    if (formData.number.length === 0) emptyFields.push('Numéro de bâtiment');
+    if (formData.zipCode.length === 0) emptyFields.push('Code postal');
+    if (formData.city.length === 0) emptyFields.push('Ville');
+    if (formData.email.length === 0) emptyFields.push('Email');
+    if (formData.password.length === 0) emptyFields.push('Mot de passe');
+
+    if (emptyFields.length > 0) {
+      // Set error message
+      let emptyFieldError = 'Veuillez remplir les champs suivants: \n';
+      emptyFields.forEach((field) => {
+        emptyFieldError += `-  ${field} \n`;
+      });
+      setError(true);
+      console.log(emptyFieldError)
+      setErrorMessage(emptyFieldError);
+      return;
+    }
+
   
     // Concaténation des champs en une seule adresse
     const adress = `${formData.street} ${formData.number} ${formData.zipCode} ${formData.city}`;
@@ -38,19 +69,26 @@ const RegisterPage = () => {
     };
   
     console.log("Utilisateur enregistré:", userData);
-  
+    setIsLoading(true);
     try {
       await registerUser(userData);
       navigate("/login"); // Redirection si l'inscription est réussie
     } catch (error) {
       console.error("Erreur lors de l'inscription :", error);
+      setError(true);
+      setErrorMessage(String(error));
     }
+    setIsLoading(false);
   };
   
   
 
   return (
-    <Box
+    <>
+      <Backdrop open={isLoading}>
+        <CircularProgress />
+      </Backdrop>
+      <Box
       sx={{
         margin: 2,
         padding: 3,
@@ -67,49 +105,53 @@ const RegisterPage = () => {
         <Typography variant="body1" fontWeight="bold">
           <i>Nom</i>
         </Typography>
-        <TextField fullWidth name="lastName" value={formData.lastName} onChange={handleChange} required />
+        <TextField fullWidth name="lastName" value={formData.lastName} onChange={handleChange} />
 
         {/* Prénom */}
         <Typography variant="body1" fontWeight="bold">
           <i>Prénom</i>
         </Typography>
-        <TextField fullWidth name="firstName" value={formData.firstName} onChange={handleChange} required />
+        <TextField fullWidth name="firstName" value={formData.firstName} onChange={handleChange} />
 
         {/* Adresse */}
         <Typography variant="body1" fontWeight="bold">
           <i>Adresse</i>
         </Typography>
-        <TextField fullWidth name="street" placeholder="Rue" value={formData.street} onChange={handleChange} required />
-        <TextField fullWidth name="number" placeholder="Numéro" value={formData.number} onChange={handleChange} required />
-        <TextField fullWidth name="zipCode" placeholder="Code Postal" value={formData.zipCode} onChange={handleChange} required />
-        <TextField fullWidth name="city" placeholder="Ville" value={formData.city} onChange={handleChange} required />
+        <TextField fullWidth name="street" placeholder="Rue" value={formData.street} onChange={handleChange} />
+        <TextField fullWidth name="number" placeholder="Numéro" value={formData.number} onChange={handleChange} />
+        <TextField fullWidth name="zipCode" placeholder="Code Postal" value={formData.zipCode} onChange={handleChange} />
+        <TextField fullWidth name="city" placeholder="Ville" value={formData.city} onChange={handleChange} />
 
         {/* Téléphone */}
         <Typography variant="body1" fontWeight="bold">
           <i>Numéro de téléphone</i>
         </Typography>
-        <TextField fullWidth name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} required />
+        <TextField fullWidth name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} />
 
         {/* Email */}
         <Typography variant="body1" fontWeight="bold">
           <i>Adresse mail</i>
         </Typography>
-        <TextField fullWidth type="email" name="email" value={formData.email} onChange={handleChange} required />
+        <TextField fullWidth type="email" name="email" value={formData.email} onChange={handleChange} />
 
         {/* Mot de passe */}
         <Typography variant="body1" fontWeight="bold">
           <i>Mot de passe</i>
         </Typography>
-        <TextField fullWidth type="password" name="password" value={formData.password} onChange={handleChange} required />
+        <TextField fullWidth type="password" name="password" value={formData.password} onChange={handleChange} />
 
         {/* Bouton d'inscription */}
         <Box mt={2}>
           <Button type="submit" variant="contained" color="primary" fullWidth>
             Créer le compte
           </Button>
+          {error ? <Alert severity="error"><Typography sx={{ whiteSpace: 'pre-line' }}>
+            {errorMessage}
+          </Typography></Alert> : <></>}
         </Box>
       </form>
-    </Box>
+    </Box></>
+      
   );
 };
 

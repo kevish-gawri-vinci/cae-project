@@ -38,7 +38,6 @@ const LoginPage = () => {
     setError('');
     try {
       await loginUser({ email, password }, rememberMe);
-      setOpen(true)
       navigate('/');
     } catch (err) {
       console.error('LoginPage::error: ', err);
@@ -73,7 +72,7 @@ const LoginPage = () => {
   };
 
   return (
-    <><Box
+    <Box
       sx={{
         margin: 2,
         padding: 3,
@@ -146,6 +145,7 @@ const LoginPage = () => {
           S'authentifier
         </Button>
       </form>
+    </Box>
   );
 };
 
