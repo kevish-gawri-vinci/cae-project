@@ -19,8 +19,7 @@ interface User {
   phoneNumber?: string;
   email: string;
   password: string;
-};
-
+}
 
 interface AuthenticatedUser {
   email: string;

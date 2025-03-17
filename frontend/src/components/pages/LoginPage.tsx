@@ -88,7 +88,7 @@ const LoginPage = () => {
             name="password"
             label="Mot de passe"
             variant="outlined"
-            type='password'
+            type="password"
             value={password}
             onChange={handlePasswordChange}
             required

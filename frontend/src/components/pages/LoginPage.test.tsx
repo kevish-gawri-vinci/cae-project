@@ -125,7 +125,11 @@ describe('LoginPage', () => {
   test('navigates to HomePage when the user is already authenticated', async () => {
     const navigateMock = vi.fn();
     const mockContextValue = {
-      authenticatedUser: { email: 'testuser', firstName: 'Test', token: 'testtoken' },
+      authenticatedUser: {
+        email: 'testuser',
+        firstName: 'Test',
+        token: 'testtoken',
+      },
       registerUser: vi.fn(),
       loginUser: vi.fn(),
       clearUser: vi.fn(),
