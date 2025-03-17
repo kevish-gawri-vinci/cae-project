@@ -82,11 +82,14 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
       };
 
       const response = await fetch(`${API_BASE_URL}/register`, options);
-
+      console.log(response.statusText);
       if (!response.ok)
-        throw new Error(
-          `fetch error : ${response.status} : ${response.statusText}`,
-        );
+        if (response.status == 409) {
+          throw new Error(
+            `${response.status} : Un compte avec cette adresse email existe déjà`,
+          );
+        }
+      throw new Error(`${response.status} : ${response.statusText}`);
 
       const statusCode = response.status;
       console.log('Status: ', statusCode);
