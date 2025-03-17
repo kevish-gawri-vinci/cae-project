@@ -19,6 +19,7 @@
 stages:          # List of stages for jobs, and their order of execution
   - build
   - test
+  - e2e
   - deploy
 
 build-job:       # This job runs in the build stage, which runs first.
@@ -40,6 +41,36 @@ lint-test-job:   # This job also runs in the test stage.
     - echo "Linting code... This will take about 10 seconds."
     - sleep 10
     - echo "No lint issues found."
+
+e2e tests:
+  stage: e2e
+  image: mcr.microsoft.com/playwright:v1.50.0-jammy
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+  before_script:   
+    - apt update -y
+    - wget https://download.oracle.com/java/21/latest/jdk-21_linux-x64_bin.deb
+    - apt install ./jdk-21_linux-x64_bin.deb
+    - apt install -y maven docker-compose-v2
+    - docker compose -f api/docker-compose.yaml up --build -d
+    - sleep 5
+    - cd api
+    - mvn clean spring-boot:run -Dspring-boot.run.profiles=test &
+    - sleep 30
+    - cd ../frontend
+    - npm install
+    - npm run dev &
+    - sleep 30
+    - cd ../e2e
+    - npm install
+  script:
+    - npx playwright test
+  artifacts:
+    paths:
+      - e2e/playwright-report/
+      - e2e/test-results/
 
 deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
