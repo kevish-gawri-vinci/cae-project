@@ -44,7 +44,7 @@ lint-test-job:   # This job also runs in the test stage.
 
 e2e tests:
   stage: e2e
-  image: mcr.microsoft.com/playwright:v1.50.0-jammy
+  image: mcr.microsoft.com/playwright:v1.51.0-jammy
   services:
     - docker:dind
   variables:
