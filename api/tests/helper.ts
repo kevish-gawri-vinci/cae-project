@@ -6,8 +6,13 @@ const goFromHomePageToRegisterPage = async (page: Page) => {
   await expect(page).toHaveURL("http://localhost:5173/register");
 };
 
+const goFromHomePageToLoginPage = async (page: Page) => {
+  await page.goto("http://localhost:5173/");
+  await page.getByText("se connecter").click();
+  await expect(page).toHaveURL("http://localhost:5173/login");
+}
+
 const registerWith = async (page: Page, lastName: string, firstName: string, street: string, number: string, zipcode: string, city: string, phoneNumber: string, email: string, password: string) => {
-  // Utilisation des attributs name corrects au lieu du texte affiché
   await page.locator('input[name="lastName"]').fill(lastName);
   await page.locator('input[name="firstName"]').fill(firstName);
   await page.locator('input[name="street"]').fill(street);
@@ -20,4 +25,10 @@ const registerWith = async (page: Page, lastName: string, firstName: string, str
   await page.getByRole("button", { name: "Créer le compte" }).click();
 };
 
-export { registerWith, goFromHomePageToRegisterPage };
+const loginWith = async (page: Page, email: string, password: string) => {
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+}
+
+export { registerWith, goFromHomePageToRegisterPage, goFromHomePageToLoginPage, loginWith };
