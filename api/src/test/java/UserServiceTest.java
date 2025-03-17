@@ -27,6 +27,7 @@ class UserServiceTest {
     @InjectMocks
     private UserService userService;
 
+    private final String title = "other";
     private final String firstName = "John";
     private final String lastName = "Doe";
     private final String password = "securePassword";
@@ -49,7 +50,7 @@ class UserServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(existingUser);
 
         // Act
-        boolean result = userService.register(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+        boolean result = userService.register(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
 
         // Assert
         assertFalse(result, "L'inscription doit échouer si l'email existe déjà.");
@@ -63,7 +64,7 @@ class UserServiceTest {
         when(passwordEncoder.encode(password)).thenReturn(hashedPassword);
 
         // Act
-        boolean result = userService.register(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+        boolean result = userService.register(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
 
         // Assert
         assertTrue(result, "L'inscription doit réussir pour un nouvel utilisateur.");
@@ -81,7 +82,7 @@ class UserServiceTest {
 
         // Act & Assert : Vérifie qu'une RuntimeException est levée
         assertThrows(RuntimeException.class, () ->
-                userService.register(firstName, lastName, password, address, phoneNumber, inscriptionDate, email)
+                userService.register(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email)
         );
 
         // Vérifie que save n'est pas appelé en cas d'erreur

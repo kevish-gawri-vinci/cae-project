@@ -84,7 +84,7 @@ class AuthControllerTest {
 
         // Créer un utilisateur authentifié simulé
         AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-        authenticatedUser.setFirstname("John");
+        authenticatedUser.setFirstName("John");
         authenticatedUser.setToken("valid.jwt.token");
 
         // Définir ce que userService doit faire quand la méthode `login` est appelée
@@ -95,7 +95,7 @@ class AuthControllerTest {
 
         // Vérifie que l'utilisateur authentifié retourné est correct
         assertNotNull(result);
-        assertEquals("John", result.getFirstname());
+        assertEquals("John", result.getFirstName());
         assertEquals("valid.jwt.token", result.getToken());
     }
 }

@@ -24,10 +24,13 @@ public class User {
   private Long id;
 
   @Column(nullable = false)
+  private String title;
+
+  @Column(nullable = false)
   private String password;
 
   @Column(nullable = false)
-  private String adress;
+  private String address;
 
   @Column(nullable = false)
   private String email;

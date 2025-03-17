@@ -5,6 +5,7 @@ POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
 {
+  "title": "mister",
   "firstName": "John",
   "lastName": "Doe",
   "password": "SecurePass123",
@@ -19,6 +20,7 @@ POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
 {
+  "title": "other",
   "firstName": "Admin",
   "lastName": "User",
   "password": "admin",
@@ -33,6 +35,7 @@ POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
 {
+  "title": "other",
   "firstName": "Manager",
   "lastName": "User",
   "password": "manager",

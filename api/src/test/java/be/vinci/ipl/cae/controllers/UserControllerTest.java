@@ -43,7 +43,7 @@ class UserControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals(newToken, response.getBody().getToken());
-        assertEquals("John", response.getBody().getFirstname());
+        assertEquals("John", response.getBody().getFirstName());
 
         verify(userService, times(1)).verifyJwtToken(validToken);
         verify(userService, times(1)).createJwtToken(email);

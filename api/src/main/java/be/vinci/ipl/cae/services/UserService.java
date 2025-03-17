@@ -87,6 +87,7 @@ public class UserService {
   /**
    * Register a new user.
    *
+   * @param title is the title of the client
    * @param firstName the first name
    * @param lastName the last name
    * @param password the password
@@ -96,14 +97,14 @@ public class UserService {
    * @param email the email
    * @return true if registration is successful, false otherwise
    */
-  public boolean register(String firstName, String lastName, String password , String address, String phoneNumber, Date inscriptionDate, String email) {
+  public boolean register(String title, String firstName, String lastName, String password , String address, String phoneNumber, Date inscriptionDate, String email) {
     try {
       User user = userRepository.findByEmail(email);
       if (user != null) {
         return false;
       }
 
-      createOne(firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+      createOne(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
 
       return true;
     } catch (Exception e) {
@@ -125,6 +126,7 @@ public class UserService {
   /**
    * Create a new user.
    *
+   * @param title is the title of the client
    * @param firstName the first name
    * @param lastName the last name
    * @param password the password
@@ -133,14 +135,15 @@ public class UserService {
    * @param inscriptionDate the inscription date
    * @param email the email
    */
-  public void createOne(String firstName, String lastName, String password, String address, String phoneNumber, Date inscriptionDate, String email) {
+  public void createOne(String title, String firstName, String lastName, String password, String address, String phoneNumber, Date inscriptionDate, String email) {
     String hashedPassword = passwordEncoder.encode(password);
 
     User user = new User();
+    user.setTitle(title);
     user.setFirstName(firstName);
     user.setLastName(lastName);
     user.setPassword(hashedPassword);
-    user.setAdress(address);
+    user.setAddress(address);
     user.setPhoneNumber(phoneNumber);
     user.setInscriptionDate(inscriptionDate);
     user.setEmail(email);

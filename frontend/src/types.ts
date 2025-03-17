@@ -13,6 +13,7 @@ interface UserContextType {
 }
 
 interface User {
+  title?: string,
   lastName?: string;
   firstName?: string;
   adress?: string;

@@ -44,8 +44,8 @@ public class AuthController {
     return credentials == null
             || credentials.getEmail() == null
             || credentials.getEmail().isBlank()
-            || credentials.getAdress() == null
-            || credentials.getAdress().isBlank()
+            || credentials.getAddress() == null
+            || credentials.getAddress().isBlank()
             || credentials.getLastName() == null
             || credentials.getLastName().isBlank()
             || credentials.getFirstName() == null
@@ -53,7 +53,9 @@ public class AuthController {
             || credentials.getPhoneNumber() == null
             || credentials.getPhoneNumber().isBlank()
             || credentials.getPassword() == null
-            || credentials.getPassword().isBlank();
+            || credentials.getPassword().isBlank()
+            || credentials.getTitle() == null
+            || credentials.getTitle().isBlank();
   }
 
   /**
@@ -69,15 +71,17 @@ public class AuthController {
     }
     Date inscriptionDate = new Date();
     credentials.setInscriptionDate(inscriptionDate);
-    boolean isCreated = userService.register(credentials.getFirstName(),
+    boolean isCreated = userService.register(
+            credentials.getTitle(),
+            credentials.getFirstName(),
             credentials.getLastName(),
             credentials.getPassword(),
-            credentials.getAdress(),
+            credentials.getAddress(),
             credentials.getPhoneNumber(),
             credentials.getInscriptionDate(),
             credentials.getEmail());
     if (!isCreated) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT);
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette adresse email est déjà utilisée");
     }
     return ResponseEntity.ok(null);
   }

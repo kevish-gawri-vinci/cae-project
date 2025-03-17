@@ -10,10 +10,10 @@ import java.util.Date;
 @Data
 @NoArgsConstructor
 public class RegisterCredentials {
-
+  private String title;
   private String email;
   private String password;
-  private String adress;
+  private String address;
   private String firstName;
   private String lastName;
   private String phoneNumber;
