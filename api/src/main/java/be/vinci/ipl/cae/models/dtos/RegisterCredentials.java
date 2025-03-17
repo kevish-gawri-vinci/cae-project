@@ -1,8 +1,8 @@
 package be.vinci.ipl.cae.models.dtos;
 
+import java.util.Date;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.util.Date;
 
 /**
  * Credentials DTO.

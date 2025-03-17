@@ -22,6 +22,13 @@ public class Application {
     SpringApplication.run(Application.class, args);
   }
 
+  /**
+   * Creates a command-line runner bean.
+   * This method is executed at application startup.
+   *
+   * @param userService the user service used in the application
+   * @return a CommandLineRunner instance
+   */
   @Bean
   public CommandLineRunner demo(UserService userService) {
     return (args) -> {

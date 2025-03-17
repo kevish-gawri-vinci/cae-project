@@ -6,7 +6,6 @@ import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import java.util.Date;
-
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -97,7 +96,15 @@ public class UserService {
    * @param email the email
    * @return true if registration is successful, false otherwise
    */
-  public boolean register(String title, String firstName, String lastName, String password , String address, String phoneNumber, Date inscriptionDate, String email) {
+  public boolean register(
+      String title,
+      String firstName,
+      String lastName,
+      String password,
+      String address,
+      String phoneNumber,
+      Date inscriptionDate,
+      String email) {
     try {
       User user = userRepository.findByEmail(email);
       if (user != null) {
@@ -135,7 +142,15 @@ public class UserService {
    * @param inscriptionDate the inscription date
    * @param email the email
    */
-  public void createOne(String title, String firstName, String lastName, String password, String address, String phoneNumber, Date inscriptionDate, String email) {
+  public void createOne(
+      String title,
+      String firstName,
+      String lastName,
+      String password,
+      String address,
+      String phoneNumber,
+      Date inscriptionDate,
+      String email) {
     String hashedPassword = passwordEncoder.encode(password);
 
     User user = new User();

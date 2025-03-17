@@ -1,10 +1,11 @@
 package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
-import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
 import be.vinci.ipl.cae.models.dtos.LoginCredentials;
+import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
+import java.util.Date;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import java.util.Date;
 
 /**
  * AuthController to handle user authentication.
@@ -40,7 +40,7 @@ public class AuthController {
         || credentials.getPassword().isBlank();
   }
 
-  private boolean isInvalidRegisterCredentials(RegisterCredentials credentials){
+  private boolean isInvalidRegisterCredentials(RegisterCredentials credentials) {
     return credentials == null
             || credentials.getEmail() == null
             || credentials.getEmail().isBlank()
@@ -81,7 +81,10 @@ public class AuthController {
             credentials.getInscriptionDate(),
             credentials.getEmail());
     if (!isCreated) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette adresse email est déjà utilisée");
+      throw new ResponseStatusException(
+              HttpStatus.CONFLICT,
+              "Cette adresse email est déjà utilisée"
+      );
     }
     return ResponseEntity.ok(null);
   }
@@ -105,7 +108,7 @@ public class AuthController {
       User existeingUser = userService.readOneFromEmail(credentials.getEmail());
       if (existeingUser == null) {
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
-      }else {
+      } else {
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Password incorrect");
       }
     }
