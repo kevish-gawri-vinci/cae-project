@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { goFromHomePageToRegisterPage, registerWith, goFromHomePageToLoginPage, loginWith } from "./helper";
+import { goFromHomePageToLoginPage, loginWith } from "./helper";
 
 test.describe("Login", () => {
     test.beforeEach(async ({ page }) => {
@@ -9,8 +9,8 @@ test.describe("Login", () => {
     test("TC1.1: should login a user when valid data", async ({
       page,
     }) => {
-      const email = "john.shepardN7@alliance.com";
-        const password = "Normandy";
+      const email = "marie.dubois89@valmont.be";
+        const password = "Mdp.123!";
         await loginWith(page, email, password);
     });
     test("TC2.1: should not login a user when invalid data", async ({
