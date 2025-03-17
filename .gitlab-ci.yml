@@ -64,6 +64,7 @@ e2e tests:
     - npm run dev &
     - sleep 30
     - cd ../api
+    - npm install
   script:
     - npx playwright test
   artifacts:
