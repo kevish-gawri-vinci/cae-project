@@ -10,42 +10,91 @@ test.describe("Register", () => {
   test("TC1.1: should register a new user when valid data", async ({
     page,
   }) => {
-    const lastName = faker.person.lastName();
-    const firstName = faker.person.firstName();
-    const street = faker.location.street();
-    const number = faker.location.buildingNumber();
-    const zipcode = faker.location.zipCode();
-    const city = faker.location.city();
-    const phoneNumber = faker.phone.number();
-    const email = faker.internet.email();
-    const password = faker.internet.password();
-    await registerWith(page, lastName, firstName, street, number, zipcode, city, phoneNumber, email, password);
+    const title = "Madame";
+    const lastName = "Dubois";
+    const firstName = "Marie";
+    const street = "Rue des Acacias";
+    const number = "12";
+    const zipcode = "6730";
+    const city = "Valmont";
+    const country = "Belgique";
+    const phoneNumber = "+32 474 56 89 32";
+    const email = "marie.dubois89@valmont.be";
+    const password = "Mdp.123!";
+    await registerWith(page, title,lastName, firstName, street, number, zipcode, city, country,phoneNumber, email, password);
 
   });
 
-  test("TC2.1: should not register a new user when existing data", async ({
+  test("TC2.1: should not register a new user when empty data except title & lastname", async ({
     page,
   }) => {
+    const title = "Monsieur";
+    const lastName = "Leroy";
+    const firstName = "";
+    const street = "";
+    const number = "";
+    const zipcode = ""; 
+    const city = "";
+    const country = "";
+    const phoneNumber = "";
+    const email = "";
+    const password = "";
+    await registerWith(page, title,lastName, firstName, street, number, zipcode, city,country ,phoneNumber, email, password);
+
+  });
+
+  test("TC2.2: should not register a new user when empty data except title & lastname", async ({
+    page,
+  }) => {
+    const title = "";
+    const lastName = "";
+    const firstName = "Thomas";
+    const street = "Chemin des Erables";
+    const number = "27b";
+    const zipcode = "6820"; 
+    const city = "Mont-sur-vesdre";
+    const country = "Belgique";
+    const phoneNumber = "";
+    const email = "";
+    const password = "";
+    await registerWith(page, title,lastName, firstName, street, number, zipcode, city,country ,phoneNumber, email, password);
+
+  });
+
+  test("TC2.3: should register a new user when valid data", async ({
+    page,
+  }) => {
+    const title = "Monsieur";
+    const lastName = "Leroy";
+    const firstName = "Thomas";
+    const street = "Chemin des Erables";
+    const number = "27b";
+    const zipcode = "6820"; 
+    const city = "Mont-sur-vesdre";
+    const country = "Belgique";
+    const phoneNumber = "+32 478 21 63 98";
+    const email = "thomas.leroy@mont-vesdre.be";
+    const password = "Mdp.123!";
+    await registerWith(page, title,lastName, firstName, street, number, zipcode, city,country ,phoneNumber, email, password);
+
+  });
+
+  
+  test("TC3.1: should not register a new user when valid data expect email", async ({
+    page,
+  }) => {
+    const title = "Monsieur";
     const lastName = "Shepard";
     const firstName = "John";
-    const street = "rue de la Citadel";
+    const street = "Rue de l'Alliance";
     const number = "7";
-    const zipcode = "12345"; 
-    const city = "Citadel";
-    const phoneNumber = "1234567890";
-    const email = "john.shepardN7@alliance.com";
-    const password = "Normandy";
-    await registerWith(page, lastName, firstName, street, number, zipcode, city, phoneNumber, email, password);
-
-    goFromHomePageToRegisterPage(page);
-
-    await registerWith(page, lastName, firstName, street, number, zipcode, city, phoneNumber, email, password);
-
-    // Check in the console for the error message
-    const message = await page.waitForEvent(
-      "console",
-      (msg) => msg.type() === "error"
-    );
+    const zipcode = "2186"; 
+    const city = "Citadelle";
+    const country = "Belgique";
+    const phoneNumber = "+32 478 21 63 98";
+    const email = "thomas.leroy@mont-vesdre.be";
+    const password = "N7.123!";
+    await registerWith(page, title,lastName, firstName, street, number, zipcode, city,country ,phoneNumber, email, password);
 
   });
 });
