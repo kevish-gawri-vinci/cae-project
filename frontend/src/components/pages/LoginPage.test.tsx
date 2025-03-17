@@ -19,8 +19,8 @@ describe('LoginPage', () => {
         <LoginPage />
       </MemoryRouter>,
     );
-    const emailInput = screen.getByLabelText(/email/i);
-    const passwordInput = screen.getByLabelText(/password/i);
+    const emailInput = screen.getByLabelText(/Email/i);
+    const passwordInput = screen.getByLabelText(/Mot de passe/i);
 
     expect(emailInput).toBeTruthy();
     expect(passwordInput).toBeTruthy();
@@ -50,8 +50,8 @@ describe('LoginPage', () => {
       </MemoryRouter>,
     );
 
-    const emailInput = screen.getByLabelText(/email/i);
-    const passwordInput = screen.getByLabelText(/password/i);
+    const emailInput = screen.getByLabelText(/Email/i);
+    const passwordInput = screen.getByLabelText(/Mot de passe/i);
     const submitButton = screen.getByRole('button', {
       name: /s'authentifier/i,
     });
@@ -93,8 +93,8 @@ describe('LoginPage', () => {
       </MemoryRouter>,
     );
 
-    const emailInput = screen.getByLabelText(/email/i);
-    const passwordInput = screen.getByLabelText(/password/i);
+    const emailInput = screen.getByLabelText(/Email/i);
+    const passwordInput = screen.getByLabelText(/Mot de passe/i);
     const rememberMeCheckbox = screen.getByLabelText(/Se souvenir de moi/i);
     const submitButton = screen.getByRole('button', {
       name: /s'authentifier/i,
