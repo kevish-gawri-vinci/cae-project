@@ -1,7 +1,7 @@
 /* eslint-disable no-fallthrough */
 import { useState, ChangeEvent, FormEvent, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Button, Alert, TextField, Typography, Backdrop, Select, MenuItem, SelectChangeEvent, CircularProgress } from "@mui/material";
+import { Box, Button, Alert, TextField, Typography, Backdrop, CircularProgress } from "@mui/material";
 import { UserContextType } from "../../types";
 import { UserContext } from "../../contexts/UserContext";
 import "./index.css";
@@ -31,12 +31,6 @@ const RegisterPage = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSelect = (e: SelectChangeEvent) => {
-    const tmp = formData;
-    console.log(e.target.value);
-    tmp.title = e.target.value;
-    setFormData({ ...formData, ['title']: e.target.value });
-  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -135,20 +129,7 @@ const RegisterPage = () => {
       <form onSubmit={handleSubmit}>
         <Typography variant="body1" fontWeight="bold">
           <i>Civilité</i>
-        <Select
-          labelId="select-title-register"
-          id="select-title-register"
-          label="Title"
-          defaultValue={formData.title}
-          fullWidth
-          name="title"
-          value={formData.title}
-          onChange={handleSelect}
-        >
-          <MenuItem value="mister">Monsieur</MenuItem>
-          <MenuItem value="madam">Madame</MenuItem>
-          <MenuItem value="other">Autre</MenuItem>
-        </Select>
+          <TextField fullWidth name="title" value={formData.title} onChange={handleChange} />
         </Typography>
         {/* Nom */}
         <Typography variant="body1" fontWeight="bold">
@@ -170,7 +151,7 @@ const RegisterPage = () => {
         <TextField fullWidth name="number" placeholder="Numéro" value={formData.number} onChange={handleChange} />
         <TextField fullWidth name="zipCode" placeholder="Code Postal" value={formData.zipCode} onChange={handleChange} />
         <TextField fullWidth name="city" placeholder="Ville" value={formData.city} onChange={handleChange} />
-	      <TextField fullWidth name="city" placeholder="Pays" value="Belgique" aria-readonly/>
+	      <TextField fullWidth name="country" placeholder="Pays" value="Belgique" aria-readonly/>
 
         {/* Téléphone */}
         <Typography variant="body1" fontWeight="bold">
