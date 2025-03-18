@@ -5,7 +5,6 @@ import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types';
 import logo from '../../assets/images/logo.png';
 
-
 const NavBar = () => {
   const { authenticatedUser, clearUser } =
     useContext<UserContextType>(UserContext);
@@ -15,11 +14,7 @@ const NavBar = () => {
     <AppBar position="sticky">
       <Toolbar>
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
-          <img
-            src={logo}
-            alt="Logo"
-            style={{ height: 100}}
-          />
+          <img src={logo} alt="Logo" style={{ height: 100 }} />
         </Button>
         <Button color="inherit" onClick={() => navigate('/')}>
           Accueil

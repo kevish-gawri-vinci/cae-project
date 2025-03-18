@@ -132,133 +132,138 @@ const RegisterPage = () => {
           Ajoutez un utilisateur
         </Typography>
         <form onSubmit={handleSubmit}>
-        <Stack spacing={1.5}>
-          {/* Civilité */}
+          <Stack spacing={1.5}>
+            {/* Civilité */}
             <TextField
               fullWidth
               label="Civilité"
-              color='secondary'
+              color="secondary"
               name="title"
               value={formData.title}
               onChange={handleChange}
             />
-          <Stack direction="row" spacing={1.5}>
-          {/* Nom */}
-          <TextField
-            fullWidth
-            label="Nom"
-            color='secondary'
-            name="lastName"
-            value={formData.lastName}
-            onChange={handleChange}
-          />
+            <Stack direction="row" spacing={1.5}>
+              {/* Nom */}
+              <TextField
+                fullWidth
+                label="Nom"
+                color="secondary"
+                name="lastName"
+                value={formData.lastName}
+                onChange={handleChange}
+              />
 
-          {/* Prénom */}
-          <TextField
-            fullWidth
-            label="Prénom"
-            color='secondary'
-            name="firstName"
-            value={formData.firstName}
-            onChange={handleChange}
-          />
-          </Stack>
+              {/* Prénom */}
+              <TextField
+                fullWidth
+                label="Prénom"
+                color="secondary"
+                name="firstName"
+                value={formData.firstName}
+                onChange={handleChange}
+              />
+            </Stack>
 
-          {/* Adresse */}
-          <Stack direction="row" spacing={1.5}>
-          <TextField
-            fullWidth
-            name="street"
-            color='secondary'
-            placeholder="Rue"
-            value={formData.street}
-            onChange={handleChange}
-          />
-          <TextField
-            fullWidth
-            name="number"
-            color='secondary'
-            placeholder="Numéro"
-            value={formData.number}
-            onChange={handleChange}
-          />
-          </Stack>
-          <Stack direction="row" spacing={1.5}>
-          <TextField
-            fullWidth
-            name="zipCode"
-            color='secondary'
-            placeholder="Code Postal"
-            value={formData.zipCode}
-            onChange={handleChange}
-          />
-          <TextField
-            fullWidth
-            name="city"
-            color='secondary'
-            placeholder="Ville"
-            value={formData.city}
-            onChange={handleChange}
-          />
-          <TextField
-            fullWidth
-            name="country"
-            placeholder="Pays"
-            color='secondary'
-            value="Belgique"
-            aria-readonly
-          />
-             </Stack>
-             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-          {/* Téléphone */}
-          <TextField
-            fullWidth
-            label="Numero de téléphone"
-            color='secondary'
-            name="phoneNumber"
-            value={formData.phoneNumber}
-            onChange={handleChange}
-          />
+            {/* Adresse */}
+            <Stack direction="row" spacing={1.5}>
+              <TextField
+                fullWidth
+                name="street"
+                color="secondary"
+                placeholder="Rue"
+                value={formData.street}
+                onChange={handleChange}
+              />
+              <TextField
+                fullWidth
+                name="number"
+                color="secondary"
+                placeholder="Numéro"
+                value={formData.number}
+                onChange={handleChange}
+              />
+            </Stack>
+            <Stack direction="row" spacing={1.5}>
+              <TextField
+                fullWidth
+                name="zipCode"
+                color="secondary"
+                placeholder="Code Postal"
+                value={formData.zipCode}
+                onChange={handleChange}
+              />
+              <TextField
+                fullWidth
+                name="city"
+                color="secondary"
+                placeholder="Ville"
+                value={formData.city}
+                onChange={handleChange}
+              />
+              <TextField
+                fullWidth
+                name="country"
+                placeholder="Pays"
+                color="secondary"
+                value="Belgique"
+                aria-readonly
+              />
+            </Stack>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+              {/* Téléphone */}
+              <TextField
+                fullWidth
+                label="Numero de téléphone"
+                color="secondary"
+                name="phoneNumber"
+                value={formData.phoneNumber}
+                onChange={handleChange}
+              />
 
-          {/* Email */}
-          <TextField
-            fullWidth
-            label="Email"
-            color='secondary'
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            sx={{ backgroundColor: 'inherit' }}
-          />
-          </Stack>
+              {/* Email */}
+              <TextField
+                fullWidth
+                label="Email"
+                color="secondary"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                sx={{ backgroundColor: 'inherit' }}
+              />
+            </Stack>
 
-          {/* Mot de passe */}
-          <TextField
-            fullWidth
-            label="Mot de passe"
-            color='secondary'
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-          />
+            {/* Mot de passe */}
+            <TextField
+              fullWidth
+              label="Mot de passe"
+              color="secondary"
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+            />
 
-          {/* Bouton d'inscription */}
-          <Box mt={2}>
-            <Button type="submit" variant="contained" color="secondary" fullWidth>
-              Créer le compte
-            </Button>
-            {error ? (
-              <Alert severity="error">
-                <Typography sx={{ whiteSpace: 'pre-line' }}>
-                  {errorMessage}
-                </Typography>
-              </Alert>
-            ) : (
-              <></>
-            )}
-          </Box>
+            {/* Bouton d'inscription */}
+            <Box mt={2}>
+              <Button
+                type="submit"
+                variant="contained"
+                color="secondary"
+                fullWidth
+              >
+                Créer le compte
+              </Button>
+              {error ? (
+                <Alert severity="error">
+                  <Typography sx={{ whiteSpace: 'pre-line' }}>
+                    {errorMessage}
+                  </Typography>
+                </Alert>
+              ) : (
+                <></>
+              )}
+            </Box>
           </Stack>
         </form>
       </Box>
