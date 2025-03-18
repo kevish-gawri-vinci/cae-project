@@ -22,6 +22,9 @@ const RegisterPage = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccessful, setIsSuccessful] = useState(false);
+  const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
+    {},
+  );
 
   const [formData, setFormData] = useState({
     title: '',
@@ -44,28 +47,16 @@ const RegisterPage = () => {
     e.preventDefault();
     setError(false);
 
-    // Check of all fields
+    // Vérification des champs vides
+    const newErrorFields: { [key: string]: boolean } = {};
+    Object.keys(formData).forEach((key) => {
+      if (formData[key as keyof typeof formData].length === 0) {
+        newErrorFields[key] = true;
+      }
+    });
 
-    const emptyFields = [];
-    if (formData.title.length == 0) emptyFields.push('Civilité');
-    if (formData.lastName.length === 0) emptyFields.push('Nom');
-    if (formData.firstName.length === 0) emptyFields.push('Prénom');
-    if (formData.street.length === 0) emptyFields.push('Rue');
-    if (formData.number.length === 0) emptyFields.push('Numéro de bâtiment');
-    if (formData.zipCode.length === 0) emptyFields.push('Code postal');
-    if (formData.city.length === 0) emptyFields.push('Ville');
-    if (formData.email.length === 0) emptyFields.push('Email');
-    if (formData.password.length === 0) emptyFields.push('Mot de passe');
-
-    if (emptyFields.length > 0) {
-      // Set error message
-      let emptyFieldError = 'Veuillez remplir les champs suivants: \n';
-      emptyFields.forEach((field) => {
-        emptyFieldError += `-  ${field} \n`;
-      });
-      setError(true);
-      console.log(emptyFieldError);
-      setErrorMessage(emptyFieldError);
+    if (Object.values(newErrorFields).some((val) => val)) {
+      setErrorFields(newErrorFields);
       return;
     }
 
@@ -141,6 +132,7 @@ const RegisterPage = () => {
               name="title"
               value={formData.title}
               onChange={handleChange}
+              error={errorFields.title}
             />
             <Stack direction="row" spacing={1.5}>
               {/* Nom */}
@@ -151,6 +143,7 @@ const RegisterPage = () => {
                 name="lastName"
                 value={formData.lastName}
                 onChange={handleChange}
+                error={errorFields.lastName}
               />
 
               {/* Prénom */}
@@ -161,6 +154,7 @@ const RegisterPage = () => {
                 name="firstName"
                 value={formData.firstName}
                 onChange={handleChange}
+                error={errorFields.firstName}
               />
             </Stack>
 
@@ -173,6 +167,7 @@ const RegisterPage = () => {
                 placeholder="Rue"
                 value={formData.street}
                 onChange={handleChange}
+                error={errorFields.street}
               />
               <TextField
                 fullWidth
@@ -181,6 +176,7 @@ const RegisterPage = () => {
                 placeholder="Numéro"
                 value={formData.number}
                 onChange={handleChange}
+                error={errorFields.number}
               />
             </Stack>
             <Stack direction="row" spacing={1.5}>
@@ -191,6 +187,7 @@ const RegisterPage = () => {
                 placeholder="Code Postal"
                 value={formData.zipCode}
                 onChange={handleChange}
+                error={errorFields.zipCode}
               />
               <TextField
                 fullWidth
@@ -199,6 +196,7 @@ const RegisterPage = () => {
                 placeholder="Ville"
                 value={formData.city}
                 onChange={handleChange}
+                error={errorFields.city}
               />
               <TextField
                 fullWidth
@@ -218,6 +216,7 @@ const RegisterPage = () => {
                 name="phoneNumber"
                 value={formData.phoneNumber}
                 onChange={handleChange}
+                error={errorFields.phoneNumber}
               />
 
               {/* Email */}
@@ -229,6 +228,7 @@ const RegisterPage = () => {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
+                error={errorFields.email}
                 sx={{ backgroundColor: 'inherit' }}
               />
             </Stack>
@@ -241,6 +241,7 @@ const RegisterPage = () => {
               type="password"
               name="password"
               value={formData.password}
+              error={errorFields.password}
               onChange={handleChange}
             />
 
