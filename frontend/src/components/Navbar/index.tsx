@@ -3,6 +3,8 @@ import { useContext } from 'react';
 import { AppBar, Toolbar, Button, Typography } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types';
+import logo from '../../assets/images/logo.png';
+
 
 const NavBar = () => {
   const { authenticatedUser, clearUser } =
@@ -10,10 +12,17 @@ const NavBar = () => {
   const navigate = useNavigate();
 
   return (
-    <AppBar position="static">
+    <AppBar position="sticky">
       <Toolbar>
+        <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
+          <img
+            src={logo}
+            alt="Logo"
+            style={{ height: 100}}
+          />
+        </Button>
         <Button color="inherit" onClick={() => navigate('/')}>
-          Home
+          Accueil
         </Button>
         {authenticatedUser ? (
           <>
@@ -21,7 +30,7 @@ const NavBar = () => {
               Se déconnecter
             </Button>
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-              Hello dear {authenticatedUser.firstName}
+              Bonjour cher{authenticatedUser.firstName}
             </Typography>
           </>
         ) : (

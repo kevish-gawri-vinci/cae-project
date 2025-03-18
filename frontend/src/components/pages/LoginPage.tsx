@@ -136,11 +136,15 @@ const LoginPage = () => {
           </Box>
         )}
         <FormControlLabel
-          control={<Checkbox
-            checked={rememberMe}
-            onChange={handleRememberMechange}
-            color="primary" />}
-          label="Se souvenir de moi" />
+          control={
+            <Checkbox
+              checked={rememberMe}
+              onChange={handleRememberMechange}
+              color="primary"
+            />
+          }
+          label="Se souvenir de moi"
+        />
         <Button type="submit" variant="contained" color="primary">
           S'authentifier
         </Button>

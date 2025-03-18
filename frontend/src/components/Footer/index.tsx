@@ -10,8 +10,8 @@ const Footer = () => {
         py: 3,
         backgroundColor:
           theme.palette.mode === 'light'
-            ? theme.palette.secondary.light
-            : theme.palette.secondary.dark,
+            ? theme.palette.primary.light
+            : theme.palette.primary.dark,
       }}
     >
       <Container maxWidth="sm">
@@ -19,7 +19,7 @@ const Footer = () => {
           sx={{
             display: 'inline-block',
             paddingRight: 2,
-            color: theme.palette.secondary.contrastText,
+            color: theme.palette.primary.contrastText,
           }}
         >
           <Typography variant="body1">

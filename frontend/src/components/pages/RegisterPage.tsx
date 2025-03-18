@@ -1,10 +1,19 @@
 /* eslint-disable no-fallthrough */
-import { useState, ChangeEvent, FormEvent, useContext } from "react";
-import { useNavigate } from "react-router-dom";
-import { Box, Button, Alert, TextField, Typography, Backdrop, CircularProgress } from "@mui/material";
-import { UserContextType } from "../../types";
-import { UserContext } from "../../contexts/UserContext";
-import "./index.css";
+import { useState, ChangeEvent, FormEvent, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Box,
+  Button,
+  Alert,
+  TextField,
+  Typography,
+  Backdrop,
+  CircularProgress,
+  Stack,
+} from '@mui/material';
+import { UserContextType } from '../../types';
+import { UserContext } from '../../contexts/UserContext';
+import './index.css';
 
 const RegisterPage = () => {
   const { registerUser }: UserContextType = useContext(UserContext);
@@ -15,31 +24,30 @@ const RegisterPage = () => {
   const [isSuccessful, setIsSuccessful] = useState(false);
 
   const [formData, setFormData] = useState({
-    title: "",
-    lastName: "",
-    firstName: "",
-    street: "",
-    number: "",
-    zipCode: "",
-    city: "",
-    phoneNumber: "",
-    email: "",
-    password: "",
+    title: '',
+    lastName: '',
+    firstName: '',
+    street: '',
+    number: '',
+    zipCode: '',
+    city: '',
+    phoneNumber: '',
+    email: '',
+    password: '',
   });
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError(false)
+    setError(false);
 
     // Check of all fields
 
     const emptyFields = [];
-    if (formData.title.length == 0) emptyFields.push('Civilité')
+    if (formData.title.length == 0) emptyFields.push('Civilité');
     if (formData.lastName.length === 0) emptyFields.push('Nom');
     if (formData.firstName.length === 0) emptyFields.push('Prénom');
     if (formData.street.length === 0) emptyFields.push('Rue');
@@ -56,22 +64,21 @@ const RegisterPage = () => {
         emptyFieldError += `-  ${field} \n`;
       });
       setError(true);
-      console.log(emptyFieldError)
+      console.log(emptyFieldError);
       setErrorMessage(emptyFieldError);
       return;
     }
 
-  
     // Concaténation des champs en une seule adresse
     const address = `${formData.street} ${formData.number}, ${formData.zipCode} ${formData.city}, Belgique`;
-  
+
     // Création d'un nouvel objet avec l'adresse fusionnée
-    const userData = { 
-      ...formData, 
+    const userData = {
+      ...formData,
       address, // Ajout de l'adresse concaténée
     };
-  
-    console.log("Utilisateur enregistré:", userData);
+
+    console.log('Utilisateur enregistré:', userData);
     setIsLoading(true);
     try {
       await registerUser(userData);
@@ -87,8 +94,6 @@ const RegisterPage = () => {
       setErrorMessage(String(error));
     }
   };
-  
-  
 
   return (
     <>
@@ -115,77 +120,150 @@ const RegisterPage = () => {
         </Box> */}
       </Backdrop>
       <Box
-      sx={{
-        margin: 2,
-        padding: 3,
-        backgroundColor: "secondary.light",
-        borderRadius: 4,
-        boxShadow: 2,
-      }}
-    >
-      <Typography variant="h5" fontWeight="bold" gutterBottom>
-        Ajoutez un utilisateur
-      </Typography>
-      <form onSubmit={handleSubmit}>
-        <Typography variant="body1" fontWeight="bold">
-          <i>Civilité</i>
-          <TextField fullWidth name="title" value={formData.title} onChange={handleChange} />
+        sx={{
+          margin: 2,
+          padding: 3,
+          backgroundColor: 'primary.light',
+          borderRadius: 4,
+          boxShadow: 2,
+        }}
+      >
+        <Typography variant="h5" fontWeight="bold" gutterBottom>
+          Ajoutez un utilisateur
         </Typography>
-        {/* Nom */}
-        <Typography variant="body1" fontWeight="bold">
-          <i>Nom</i>
-        </Typography>
-        <TextField fullWidth name="lastName" value={formData.lastName} onChange={handleChange} />
+        <form onSubmit={handleSubmit}>
+        <Stack spacing={1.5}>
+          {/* Civilité */}
+            <TextField
+              fullWidth
+              label="Civilité"
+              color='secondary'
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+            />
+          <Stack direction="row" spacing={1.5}>
+          {/* Nom */}
+          <TextField
+            fullWidth
+            label="Nom"
+            color='secondary'
+            name="lastName"
+            value={formData.lastName}
+            onChange={handleChange}
+          />
 
-        {/* Prénom */}
-        <Typography variant="body1" fontWeight="bold">
-          <i>Prénom</i>
-        </Typography>
-        <TextField fullWidth name="firstName" value={formData.firstName} onChange={handleChange} />
+          {/* Prénom */}
+          <TextField
+            fullWidth
+            label="Prénom"
+            color='secondary'
+            name="firstName"
+            value={formData.firstName}
+            onChange={handleChange}
+          />
+          </Stack>
 
-        {/* Adresse */}
-        <Typography variant="body1" fontWeight="bold">
-          <i>Adresse</i>
-        </Typography>
-        <TextField fullWidth name="street" placeholder="Rue" value={formData.street} onChange={handleChange} />
-        <TextField fullWidth name="number" placeholder="Numéro" value={formData.number} onChange={handleChange} />
-        <TextField fullWidth name="zipCode" placeholder="Code Postal" value={formData.zipCode} onChange={handleChange} />
-        <TextField fullWidth name="city" placeholder="Ville" value={formData.city} onChange={handleChange} />
-	      <TextField fullWidth name="country" placeholder="Pays" value="Belgique" aria-readonly/>
+          {/* Adresse */}
+          <Stack direction="row" spacing={1.5}>
+          <TextField
+            fullWidth
+            name="street"
+            color='secondary'
+            placeholder="Rue"
+            value={formData.street}
+            onChange={handleChange}
+          />
+          <TextField
+            fullWidth
+            name="number"
+            color='secondary'
+            placeholder="Numéro"
+            value={formData.number}
+            onChange={handleChange}
+          />
+          </Stack>
+          <Stack direction="row" spacing={1.5}>
+          <TextField
+            fullWidth
+            name="zipCode"
+            color='secondary'
+            placeholder="Code Postal"
+            value={formData.zipCode}
+            onChange={handleChange}
+          />
+          <TextField
+            fullWidth
+            name="city"
+            color='secondary'
+            placeholder="Ville"
+            value={formData.city}
+            onChange={handleChange}
+          />
+          <TextField
+            fullWidth
+            name="country"
+            placeholder="Pays"
+            color='secondary'
+            value="Belgique"
+            aria-readonly
+          />
+             </Stack>
+             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          {/* Téléphone */}
+          <TextField
+            fullWidth
+            label="Numero de téléphone"
+            color='secondary'
+            name="phoneNumber"
+            value={formData.phoneNumber}
+            onChange={handleChange}
+          />
 
-        {/* Téléphone */}
-        <Typography variant="body1" fontWeight="bold">
-          <i>Numéro de téléphone</i>
-        </Typography>
-        <TextField fullWidth name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} />
+          {/* Email */}
+          <TextField
+            fullWidth
+            label="Email"
+            color='secondary'
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            sx={{ backgroundColor: 'inherit' }}
+          />
+          </Stack>
 
-        {/* Email */}
-        <Typography variant="body1" fontWeight="bold">
-          <i>Adresse mail</i>
-        </Typography>
-        <TextField fullWidth type="email" name="email" value={formData.email} onChange={handleChange} sx={{ backgroundColor: "inherit" }} />
+          {/* Mot de passe */}
+          <TextField
+            fullWidth
+            label="Mot de passe"
+            color='secondary'
+            type="password"
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
+          />
 
-        {/* Mot de passe */}
-        <Typography variant="body1" fontWeight="bold">
-          <i>Mot de passe</i>
-        </Typography>
-        <TextField fullWidth type="password" name="password" value={formData.password} onChange={handleChange} />
-
-        {/* Bouton d'inscription */}
-        <Box mt={2}>
-          <Button type="submit" variant="contained" color="primary" fullWidth>
-            Créer le compte
-          </Button>
-          {error ? <Alert severity="error"><Typography sx={{ whiteSpace: 'pre-line' }}>
-            {errorMessage}
-          </Typography></Alert> : <></>}
-        </Box>
-      </form>
-    </Box></>
-      
+          {/* Bouton d'inscription */}
+          <Box mt={2}>
+            <Button type="submit" variant="contained" color="secondary" fullWidth>
+              Créer le compte
+            </Button>
+            {error ? (
+              <Alert severity="error">
+                <Typography sx={{ whiteSpace: 'pre-line' }}>
+                  {errorMessage}
+                </Typography>
+              </Alert>
+            ) : (
+              <></>
+            )}
+          </Box>
+          </Stack>
+        </form>
+      </Box>
+    </>
   );
 };
 
 export default RegisterPage;
-
-

@@ -5,17 +5,16 @@ import { UserContext } from '../../contexts/UserContext';
 
 const Body = () => {
   const [connected, setConnected] = useState(false);
-  const { authenticatedUser } =
-    useContext<UserContextType>(UserContext);
+  const { authenticatedUser } = useContext<UserContextType>(UserContext);
   useEffect(() => {
-    if (authenticatedUser != null){
+    if (authenticatedUser != null) {
       setConnected(true);
     }
   }, [authenticatedUser]);
 
   const handleSnackbarClose = () => {
     setConnected(false);
-  }
+  };
 
   return (
     <Container component="main" sx={{ mt: 8, mb: 2, flex: '1' }} maxWidth="sm">
