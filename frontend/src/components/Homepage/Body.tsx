@@ -42,24 +42,30 @@ const Body = () => {
       maxWidth="sm"
     >
       <Card sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}>
-      <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire"/>
-      <CardContent>
-        <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-          Rue du Bon Terroir, 7, 6980 Valfontain, Belgique
-        </Typography>
-        <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-          Heures d'ouverture du magasin :
-        </Typography>
-        <Typography variant="body2" sx={{ color: 'secondary.main' }} marginTop={2}>
-          - Mardi de 16h à 20h
-          <br></br>
-          - Jeudi de 18h à 21h
-        </Typography>
-      </CardContent>
+        <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire" />
+        <CardContent>
+          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
+            Rue du Bon Terroir, 7, 6980 Valfontain, Belgique
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
+            Heures d'ouverture du magasin :
+          </Typography>
+          <Typography
+            variant="body2"
+            sx={{ color: 'secondary.main' }}
+            marginTop={2}
+          >
+            - Mardi de 16h à 20h
+            <br></br>- Jeudi de 18h à 21h
+          </Typography>
+        </CardContent>
       </Card>
       <br></br>
       <Card sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}>
-        <CardHeader title="La tomate Fandango" subheader="mise en vente le 18 mars 2025" />
+        <CardHeader
+          title="La tomate Fandango"
+          subheader="mise en vente le 18 mars 2025"
+        />
         <CardMedia
           component="img"
           height="194"
