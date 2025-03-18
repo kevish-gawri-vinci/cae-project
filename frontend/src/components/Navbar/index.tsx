@@ -11,7 +11,7 @@ const NavBar = () => {
   const navigate = useNavigate();
 
   return (
-    <AppBar position="sticky">
+    <AppBar position="sticky" sx={{ marginBottom: 2, padding: 1 }}>
       <Toolbar>
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
           <img src={logo} alt="Logo" style={{ height: 100 }} />

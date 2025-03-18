@@ -11,12 +11,15 @@ const HomePage = () => {
   return (
     <Container sx={{ marginTop: '20px' }}>
       <FormControl fullWidth>
-        <InputLabel id="select-product-type">Type de produit</InputLabel>
+        <InputLabel id="select-product-type" color="secondary">
+          Type de produit
+        </InputLabel>
         <Select
           labelId="select-product-type"
           id="select-type"
           label="ProductType"
           defaultValue="legumes"
+          color="secondary"
           /*onChange={handleChange}*/
         >
           <MenuItem value="legumes">Légumes</MenuItem>
