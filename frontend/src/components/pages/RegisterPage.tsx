@@ -32,8 +32,10 @@ const RegisterPage = () => {
     firstName: '',
     street: '',
     number: '',
+    letterbox: '',
     zipCode: '',
     city: '',
+    country: 'Belgique',
     phoneNumber: '',
     email: '',
     password: '',
@@ -61,7 +63,7 @@ const RegisterPage = () => {
     }
 
     // Concaténation des champs en une seule adresse
-    const address = `${formData.street} ${formData.number}, ${formData.zipCode} ${formData.city}, Belgique`;
+    const address = `${formData.street} ${formData.number}+${formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
 
     // Création d'un nouvel objet avec l'adresse fusionnée
     const userData = {
@@ -178,6 +180,14 @@ const RegisterPage = () => {
                 onChange={handleChange}
                 error={errorFields.number}
               />
+              <TextField
+                fullWidth
+                name="letterbox"
+                color="secondary"
+                placeholder="Boîte"
+                value={formData.letterbox}
+                onChange={handleChange}
+              />
             </Stack>
             <Stack direction="row" spacing={1.5}>
               <TextField
@@ -203,7 +213,8 @@ const RegisterPage = () => {
                 name="country"
                 placeholder="Pays"
                 color="secondary"
-                value="Belgique"
+                value={formData.country}
+                onChange={handleChange}
                 aria-readonly
               />
             </Stack>
