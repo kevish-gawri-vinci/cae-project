@@ -25,6 +25,7 @@ const RegisterPage = () => {
   const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
     {},
   );
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const [formData, setFormData] = useState({
     title: '',
@@ -41,6 +42,11 @@ const RegisterPage = () => {
     password: '',
   });
 
+  /* verifier si le mot de passe est bien ecrit 2 fois */
+  const handleConfirmPassword = (e: ChangeEvent<HTMLInputElement>) => {
+    setConfirmPassword(e.target.value);
+  };
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -49,13 +55,17 @@ const RegisterPage = () => {
     e.preventDefault();
     setError(false);
 
-    // Vérification des champs vides
     const newErrorFields: { [key: string]: boolean } = {};
     Object.keys(formData).forEach((key) => {
       if (formData[key as keyof typeof formData].length === 0) {
         newErrorFields[key] = true;
       }
     });
+
+    const confirmPasswordError = formData.password !== confirmPassword;
+    if (confirmPasswordError) {
+      newErrorFields.password = true;
+    }
 
     if (Object.values(newErrorFields).some((val) => val)) {
       setErrorFields(newErrorFields);
@@ -243,18 +253,29 @@ const RegisterPage = () => {
                 sx={{ backgroundColor: 'inherit' }}
               />
             </Stack>
-
-            {/* Mot de passe */}
-            <TextField
-              fullWidth
-              label="Mot de passe"
-              color="secondary"
-              type="password"
-              name="password"
-              value={formData.password}
-              error={errorFields.password}
-              onChange={handleChange}
-            />
+            <Stack direction="row" spacing={1.5}>
+              {/* Mot de passe */}
+              <TextField
+                fullWidth
+                label="Mot de passe"
+                color="secondary"
+                type="password"
+                name="password"
+                value={formData.password}
+                error={errorFields.password}
+                onChange={handleChange}
+              />
+              {/* Confirmation du mot de passe */}
+              <TextField
+                fullWidth
+                label="Confirmez le mot de passe"
+                color="secondary"
+                type="password"
+                value={confirmPassword}
+                error={errorFields.password}
+                onChange={handleConfirmPassword}
+              />
+            </Stack>
 
             {/* Bouton d'inscription */}
             <Box mt={2}>
