@@ -42,11 +42,9 @@ const RegisterPage = () => {
     password: '',
   });
 
-  /* verifier si le mot de passe est bien ecrit 2 fois */
   const handleConfirmPassword = (e: ChangeEvent<HTMLInputElement>) => {
     setConfirmPassword(e.target.value);
   };
-
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
