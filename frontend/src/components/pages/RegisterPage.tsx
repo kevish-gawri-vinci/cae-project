@@ -48,39 +48,37 @@ const RegisterPage = () => {
     const hasUpperCase = /[A-Z]/.test(password);
     const hasLowerCase = /[a-z]/.test(password);
     const hasNumber = /[0-9]/.test(password);
-    const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(
-      password,
-    );
+    const hasSpecialChar = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
 
     if (password.length < minLength) {
       setPasswordError(
-        `Le mot de passe doit contenir au moins ${minLength} caractères.`,
+        `Le mot de passe doit contenir au moins ${minLength} caractères`,
       );
       return false;
     }
 
     if (!hasUpperCase) {
       setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre majuscule.',
+        'Le mot de passe doit contenir au moins une lettre majuscule',
       );
       return false;
     }
 
     if (!hasLowerCase) {
       setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre minuscule.',
+        'Le mot de passe doit contenir au moins une lettre minuscule',
       );
       return false;
     }
 
     if (!hasNumber) {
-      setPasswordError('Le mot de passe doit contenir au moins un chiffre.');
+      setPasswordError('Le mot de passe doit contenir au moins un chiffre');
       return false;
     }
 
     if (!hasSpecialChar) {
       setPasswordError(
-        'Le mot de passe doit contenir au moins un caractère spécial.',
+        'Le mot de passe doit contenir au moins un caractère spécial',
       );
       return false;
     }
@@ -122,6 +120,7 @@ const RegisterPage = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    console.log('handleSubmit appelé');
     setError(false);
 
     const newErrorFields: { [key: string]: boolean } = {};
@@ -148,7 +147,7 @@ const RegisterPage = () => {
     const confirmPasswordError = formData.password !== confirmPassword;
     if (confirmPasswordError) {
       newErrorFields.password = true;
-      setPasswordError('Les mots de passe ne correspondent pas.');
+      setPasswordError('Les mots de passe ne correspondent pas');
       setErrorFields(newErrorFields);
       return;
     }
@@ -165,11 +164,19 @@ const RegisterPage = () => {
       return;
     }
 
-    const address = `${formData.street} ${formData.number}+${formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
+    const address = `${formData.street} ${formData.number + formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
 
     const userData = {
-      ...formData,
-      address,
+      //...formData,
+      //address,
+        title: formData.title,
+    lastName: formData.lastName,
+    firstName: formData.firstName,
+    phoneNumber: formData.phoneNumber,
+    email: formData.email,
+    password: formData.password,
+        address,
+      
     };
 
     console.log('Utilisateur enregistré:', userData);

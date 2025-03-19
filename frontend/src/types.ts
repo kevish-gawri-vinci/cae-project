@@ -16,7 +16,7 @@ interface User {
   title?: string;
   lastName?: string;
   firstName?: string;
-  adress?: string;
+  address?: string;
   phoneNumber?: string;
   email: string;
   password: string;
