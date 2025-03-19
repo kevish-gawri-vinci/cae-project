@@ -1,21 +1,20 @@
 @baseUrl = http://localhost:3000
 
-### Inscription d'un nouvel utilisateur
+### Registering of a new user with empty credentials
 POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
 {
-  "title": "mister",
+  "title": "",
   "firstName": "John",
   "lastName": "Doe",
   "password": "SecurePass123",
   "address": "123 Street",
   "phoneNumber": "123456789",
-  "inscriptionDate": "2024-03-11T10:00:00Z",
-  "email": "johndoe@example.com"
+  "email": "john.doe@example.com"
 }
 
-### Création de l'administrateur par défaut
+### Registering of a new user with good credentials
 POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
@@ -26,11 +25,10 @@ Content-Type: application/json
   "password": "admin",
   "address": "Admin Street",
   "phoneNumber": "000000000",
-  "inscriptionDate": "2024-03-11T10:00:00Z",
-  "email": "admin@example.com"
+  "email": "john.doe@example.com"
 }
 
-### Création d'un utilisateur manager
+### Registering of a user with a email that has been already used
 POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
@@ -41,6 +39,5 @@ Content-Type: application/json
   "password": "manager",
   "address": "Manager Street",
   "phoneNumber": "111111111",
-  "inscriptionDate": "2024-03-11T10:00:00Z",
-  "email": "manager@example.com"
+  "email": "john.doe@example.com"
 }
