@@ -21,7 +21,9 @@ const RegisterPage = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccessful, setIsSuccessful] = useState(false);
-  const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>({});
+  const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
+    {},
+  );
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
@@ -46,33 +48,43 @@ const RegisterPage = () => {
     const hasUpperCase = /[A-Z]/.test(password);
     const hasLowerCase = /[a-z]/.test(password);
     const hasNumber = /[0-9]/.test(password);
-    const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
-    
+    const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(
+      password,
+    );
+
     if (password.length < minLength) {
-      setPasswordError(`Le mot de passe doit contenir au moins ${minLength} caractères.`);
+      setPasswordError(
+        `Le mot de passe doit contenir au moins ${minLength} caractères.`,
+      );
       return false;
     }
-    
+
     if (!hasUpperCase) {
-      setPasswordError('Le mot de passe doit contenir au moins une lettre majuscule.');
+      setPasswordError(
+        'Le mot de passe doit contenir au moins une lettre majuscule.',
+      );
       return false;
     }
-    
+
     if (!hasLowerCase) {
-      setPasswordError('Le mot de passe doit contenir au moins une lettre minuscule.');
+      setPasswordError(
+        'Le mot de passe doit contenir au moins une lettre minuscule.',
+      );
       return false;
     }
-    
+
     if (!hasNumber) {
       setPasswordError('Le mot de passe doit contenir au moins un chiffre.');
       return false;
     }
-    
+
     if (!hasSpecialChar) {
-      setPasswordError('Le mot de passe doit contenir au moins un caractère spécial.');
+      setPasswordError(
+        'Le mot de passe doit contenir au moins un caractère spécial.',
+      );
       return false;
     }
-    
+
     setPasswordError('');
     return true;
   };
@@ -80,10 +92,13 @@ const RegisterPage = () => {
   const validateNoDigits = (value: string, fieldName: string): boolean => {
     const hasDigits = /\d/.test(value);
     if (hasDigits) {
-      setFieldErrors(prev => ({ ...prev, [fieldName]: 'Ce champ ne doit pas contenir de chiffres.' }));
+      setFieldErrors((prev) => ({
+        ...prev,
+        [fieldName]: 'Ce champ ne doit pas contenir de chiffres.',
+      }));
       return false;
     }
-    setFieldErrors(prev => ({ ...prev, [fieldName]: '' }));
+    setFieldErrors((prev) => ({ ...prev, [fieldName]: '' }));
     return true;
   };
 
@@ -93,14 +108,14 @@ const RegisterPage = () => {
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    
+
     // Vérification pour les champs qui ne doivent pas contenir de chiffres
     if (['lastName', 'firstName', 'city', 'country'].includes(name)) {
       validateNoDigits(value, name);
     }
-    
+
     setFormData({ ...formData, [name]: value });
-    
+
     // Valider le mot de passe en temps réel
     if (name === 'password') {
       validatePassword(value);
@@ -365,7 +380,8 @@ const RegisterPage = () => {
 
             {/* Informations sur les critères de mot de passe */}
             <Typography variant="caption" color="text.secondary">
-              Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.
+              Le mot de passe doit contenir au moins 8 caractères, une
+              majuscule, une minuscule, un chiffre et un caractère spécial.
             </Typography>
 
             {/* Bouton d'inscription */}
