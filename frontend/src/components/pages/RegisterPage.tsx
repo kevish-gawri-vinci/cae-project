@@ -1,4 +1,3 @@
-/* eslint-disable no-fallthrough */
 import { useState, ChangeEvent, FormEvent, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -22,10 +21,9 @@ const RegisterPage = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccessful, setIsSuccessful] = useState(false);
-  const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
-    {},
-  );
+  const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>({});
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
 
   const [formData, setFormData] = useState({
     title: '',
@@ -42,11 +40,54 @@ const RegisterPage = () => {
     password: '',
   });
 
+  const validatePassword = (password: string): boolean => {
+    const minLength = 8;
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasLowerCase = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+    
+    if (password.length < minLength) {
+      setPasswordError(`Le mot de passe doit contenir au moins ${minLength} caractères.`);
+      return false;
+    }
+    
+    if (!hasUpperCase) {
+      setPasswordError('Le mot de passe doit contenir au moins une lettre majuscule.');
+      return false;
+    }
+    
+    if (!hasLowerCase) {
+      setPasswordError('Le mot de passe doit contenir au moins une lettre minuscule.');
+      return false;
+    }
+    
+    if (!hasNumber) {
+      setPasswordError('Le mot de passe doit contenir au moins un chiffre.');
+      return false;
+    }
+    
+    if (!hasSpecialChar) {
+      setPasswordError('Le mot de passe doit contenir au moins un caractère spécial.');
+      return false;
+    }
+    
+    setPasswordError('');
+    return true;
+  };
+
   const handleConfirmPassword = (e: ChangeEvent<HTMLInputElement>) => {
     setConfirmPassword(e.target.value);
   };
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    
+    // Valider le mot de passe en temps réel
+    if (name === 'password') {
+      validatePassword(value);
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -60,9 +101,19 @@ const RegisterPage = () => {
       }
     });
 
+    // Vérifier la confirmation du mot de passe
     const confirmPasswordError = formData.password !== confirmPassword;
     if (confirmPasswordError) {
       newErrorFields.password = true;
+      setPasswordError('Les mots de passe ne correspondent pas.');
+      return;
+    }
+
+    // Vérifier que le mot de passe répond aux critères
+    const isPasswordValid = validatePassword(formData.password);
+    if (!isPasswordValid) {
+      newErrorFields.password = true;
+      return;
     }
 
     if (Object.values(newErrorFields).some((val) => val)) {
@@ -116,9 +167,6 @@ const RegisterPage = () => {
         ) : (
           <CircularProgress />
         )}
-        {/* <Box>
-          <Typography>Testing</Typography>
-        </Box> */}
       </Backdrop>
       <Box
         sx={{
@@ -260,8 +308,9 @@ const RegisterPage = () => {
                 type="password"
                 name="password"
                 value={formData.password}
-                error={errorFields.password}
+                error={errorFields.password || passwordError !== ''}
                 onChange={handleChange}
+                helperText={passwordError}
               />
               {/* Confirmation du mot de passe */}
               <TextField
@@ -270,10 +319,15 @@ const RegisterPage = () => {
                 color="secondary"
                 type="password"
                 value={confirmPassword}
-                error={errorFields.password}
+                error={errorFields.password || passwordError !== ''}
                 onChange={handleConfirmPassword}
               />
             </Stack>
+
+            {/* Informations sur les critères de mot de passe */}
+            <Typography variant="caption" color="text.secondary">
+              Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.
+            </Typography>
 
             {/* Bouton d'inscription */}
             <Box mt={2}>
