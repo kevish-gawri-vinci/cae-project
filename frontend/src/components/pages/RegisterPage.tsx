@@ -24,6 +24,7 @@ const RegisterPage = () => {
   const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>({});
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
 
   const [formData, setFormData] = useState({
     title: '',
@@ -76,12 +77,28 @@ const RegisterPage = () => {
     return true;
   };
 
+  const validateNoDigits = (value: string, fieldName: string): boolean => {
+    const hasDigits = /\d/.test(value);
+    if (hasDigits) {
+      setFieldErrors(prev => ({ ...prev, [fieldName]: 'Ce champ ne doit pas contenir de chiffres.' }));
+      return false;
+    }
+    setFieldErrors(prev => ({ ...prev, [fieldName]: '' }));
+    return true;
+  };
+
   const handleConfirmPassword = (e: ChangeEvent<HTMLInputElement>) => {
     setConfirmPassword(e.target.value);
   };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    
+    // Vérification pour les champs qui ne doivent pas contenir de chiffres
+    if (['lastName', 'firstName', 'city', 'country'].includes(name)) {
+      validateNoDigits(value, name);
+    }
+    
     setFormData({ ...formData, [name]: value });
     
     // Valider le mot de passe en temps réel
@@ -101,11 +118,27 @@ const RegisterPage = () => {
       }
     });
 
+    // Vérifications supplémentaires pour les champs sans chiffres
+    let hasFieldErrors = false;
+    ['lastName', 'firstName', 'city', 'country'].forEach((field) => {
+      const value = formData[field as keyof typeof formData];
+      if (value && !validateNoDigits(value, field)) {
+        newErrorFields[field] = true;
+        hasFieldErrors = true;
+      }
+    });
+
+    if (hasFieldErrors) {
+      setErrorFields(newErrorFields);
+      return;
+    }
+
     // Vérifier la confirmation du mot de passe
     const confirmPasswordError = formData.password !== confirmPassword;
     if (confirmPasswordError) {
       newErrorFields.password = true;
       setPasswordError('Les mots de passe ne correspondent pas.');
+      setErrorFields(newErrorFields);
       return;
     }
 
@@ -113,6 +146,7 @@ const RegisterPage = () => {
     const isPasswordValid = validatePassword(formData.password);
     if (!isPasswordValid) {
       newErrorFields.password = true;
+      setErrorFields(newErrorFields);
       return;
     }
 
@@ -201,7 +235,8 @@ const RegisterPage = () => {
                 name="lastName"
                 value={formData.lastName}
                 onChange={handleChange}
-                error={errorFields.lastName}
+                error={errorFields.lastName || Boolean(fieldErrors.lastName)}
+                helperText={fieldErrors.lastName}
               />
 
               {/* Prénom */}
@@ -212,7 +247,8 @@ const RegisterPage = () => {
                 name="firstName"
                 value={formData.firstName}
                 onChange={handleChange}
-                error={errorFields.firstName}
+                error={errorFields.firstName || Boolean(fieldErrors.firstName)}
+                helperText={fieldErrors.firstName}
               />
             </Stack>
 
@@ -262,7 +298,8 @@ const RegisterPage = () => {
                 placeholder="Ville"
                 value={formData.city}
                 onChange={handleChange}
-                error={errorFields.city}
+                error={errorFields.city || Boolean(fieldErrors.city)}
+                helperText={fieldErrors.city}
               />
               <TextField
                 fullWidth
@@ -271,6 +308,8 @@ const RegisterPage = () => {
                 color="secondary"
                 value={formData.country}
                 onChange={handleChange}
+                error={errorFields.country || Boolean(fieldErrors.country)}
+                helperText={fieldErrors.country}
                 aria-readonly
               />
             </Stack>
