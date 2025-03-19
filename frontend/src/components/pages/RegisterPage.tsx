@@ -109,14 +109,12 @@ const RegisterPage = () => {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
-    // Vérification pour les champs qui ne doivent pas contenir de chiffres
     if (['lastName', 'firstName', 'city', 'country'].includes(name)) {
       validateNoDigits(value, name);
     }
 
     setFormData({ ...formData, [name]: value });
 
-    // Valider le mot de passe en temps réel
     if (name === 'password') {
       validatePassword(value);
     }
@@ -133,7 +131,6 @@ const RegisterPage = () => {
       }
     });
 
-    // Vérifications supplémentaires pour les champs sans chiffres
     let hasFieldErrors = false;
     ['lastName', 'firstName', 'city', 'country'].forEach((field) => {
       const value = formData[field as keyof typeof formData];
@@ -148,7 +145,6 @@ const RegisterPage = () => {
       return;
     }
 
-    // Vérifier la confirmation du mot de passe
     const confirmPasswordError = formData.password !== confirmPassword;
     if (confirmPasswordError) {
       newErrorFields.password = true;
@@ -157,7 +153,6 @@ const RegisterPage = () => {
       return;
     }
 
-    // Vérifier que le mot de passe répond aux critères
     const isPasswordValid = validatePassword(formData.password);
     if (!isPasswordValid) {
       newErrorFields.password = true;
@@ -170,13 +165,11 @@ const RegisterPage = () => {
       return;
     }
 
-    // Concaténation des champs en une seule adresse
     const address = `${formData.street} ${formData.number}+${formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
 
-    // Création d'un nouvel objet avec l'adresse fusionnée
     const userData = {
       ...formData,
-      address, // Ajout de l'adresse concaténée
+      address,
     };
 
     console.log('Utilisateur enregistré:', userData);
