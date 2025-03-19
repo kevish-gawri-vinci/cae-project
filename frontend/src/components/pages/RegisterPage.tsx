@@ -195,7 +195,6 @@ const RegisterPage = () => {
                 placeholder="Boîte"
                 value={formData.letterbox}
                 onChange={handleChange}
-                error={errorFields.letterbox}
               />
             </Stack>
             <Stack direction="row" spacing={1.5}>
