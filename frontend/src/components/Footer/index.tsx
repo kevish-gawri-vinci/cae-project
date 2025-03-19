@@ -6,6 +6,7 @@ const Footer = () => {
   return (
     <Box
       component="footer"
+      marginTop={2}
       sx={{
         py: 3,
         backgroundColor:
