@@ -43,52 +43,55 @@ const RegisterPage = () => {
     password: '',
   });
 
+  // Fonction pour vérifier si le mot de passe est valide
   const validatePassword = (password: string): boolean => {
-    const minLength = 8;
-    const hasUpperCase = /[A-Z]/.test(password);
-    const hasLowerCase = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-    const hasSpecialChar = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
+    // Vérifier la longueur minimale
+    if (password.length < 8) {
+      setPasswordError('Le mot de passe doit contenir au moins 8 caractères.');
+      return false;
+    }
 
-    if (password.length < minLength) {
+    // Vérifier s'il y a une majuscule
+    if (!/[A-Z]/.test(password)) {
       setPasswordError(
-        `Le mot de passe doit contenir au moins ${minLength} caractères`,
+        'Le mot de passe doit contenir au moins une lettre majuscule.',
       );
       return false;
     }
 
-    if (!hasUpperCase) {
+    // Vérifier s'il y a une minuscule
+    if (!/[a-z]/.test(password)) {
       setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre majuscule',
+        'Le mot de passe doit contenir au moins une lettre minuscule.',
       );
       return false;
     }
 
-    if (!hasLowerCase) {
+    // Vérifier s'il y a un chiffre
+    if (!/[0-9]/.test(password)) {
+      setPasswordError('Le mot de passe doit contenir au moins un chiffre.');
+      return false;
+    }
+
+    // Vérifier s'il y a un caractère spécial
+    if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
       setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre minuscule',
+        'Le mot de passe doit contenir au moins un caractère spécial.',
       );
       return false;
     }
 
-    if (!hasNumber) {
-      setPasswordError('Le mot de passe doit contenir au moins un chiffre');
-      return false;
-    }
-
-    if (!hasSpecialChar) {
-      setPasswordError(
-        'Le mot de passe doit contenir au moins un caractère spécial',
-      );
-      return false;
-    }
-
+    // Si tout est bon
     setPasswordError('');
     return true;
   };
 
+  // Fonction pour vérifier qu'un champ ne contient pas de chiffres
   const validateNoDigits = (value: string, fieldName: string): boolean => {
+    // Chercher si des chiffres sont présents
     const hasDigits = /\d/.test(value);
+
+    // Si oui, afficher l'erreur
     if (hasDigits) {
       setFieldErrors((prev) => ({
         ...prev,
@@ -96,7 +99,12 @@ const RegisterPage = () => {
       }));
       return false;
     }
-    setFieldErrors((prev) => ({ ...prev, [fieldName]: '' }));
+
+    // Si non, tout va bien
+    setFieldErrors((prev) => ({
+      ...prev,
+      [fieldName]: '',
+    }));
     return true;
   };
 
@@ -120,9 +128,9 @@ const RegisterPage = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log('handleSubmit appelé');
     setError(false);
 
+    // Marquer les champs vides comme ayant une erreur
     const newErrorFields: { [key: string]: boolean } = {};
     Object.keys(formData).forEach((key) => {
       if (formData[key as keyof typeof formData].length === 0) {
@@ -130,15 +138,19 @@ const RegisterPage = () => {
       }
     });
 
+    // Vérifier que les noms, prénoms, ville et pays n'ont pas de chiffres
     let hasFieldErrors = false;
-    ['lastName', 'firstName', 'city', 'country'].forEach((field) => {
+    const fieldsToCheck = ['lastName', 'firstName', 'city', 'country'];
+    fieldsToCheck.forEach((field) => {
       const value = formData[field as keyof typeof formData];
+      // Si le champ contient des chiffres
       if (value && !validateNoDigits(value, field)) {
         newErrorFields[field] = true;
         hasFieldErrors = true;
       }
     });
 
+    // Si des erreurs sont trouvées, afficher les erreurs et arrêter
     if (hasFieldErrors) {
       setErrorFields(newErrorFields);
       return;
@@ -147,7 +159,7 @@ const RegisterPage = () => {
     const confirmPasswordError = formData.password !== confirmPassword;
     if (confirmPasswordError) {
       newErrorFields.password = true;
-      setPasswordError('Les mots de passe ne correspondent pas');
+      setPasswordError('Les mots de passe ne correspondent pas.');
       setErrorFields(newErrorFields);
       return;
     }
@@ -164,19 +176,11 @@ const RegisterPage = () => {
       return;
     }
 
-    const address = `${formData.street} ${formData.number + formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
+    const address = `${formData.street} ${formData.number}+${formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
 
     const userData = {
-      //...formData,
-      //address,
-        title: formData.title,
-    lastName: formData.lastName,
-    firstName: formData.firstName,
-    phoneNumber: formData.phoneNumber,
-    email: formData.email,
-    password: formData.password,
-        address,
-      
+      ...formData,
+      address,
     };
 
     console.log('Utilisateur enregistré:', userData);
