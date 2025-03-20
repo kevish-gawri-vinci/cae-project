@@ -165,10 +165,7 @@ const RegisterPage = () => {
     }
 
     const address = `${formData.street} ${formData.number + formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
-
     const userData = {
-      //...formData,
-      //address,
         title: formData.title,
     lastName: formData.lastName,
     firstName: formData.firstName,
