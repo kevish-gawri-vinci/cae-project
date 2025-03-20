@@ -63,7 +63,7 @@ e2e-tests:
     - npm install
     - npm run dev &
     - sleep 30
-    - cd ../api
+    - cd ../e2e
     - npm install
   script:
     - npx playwright test
