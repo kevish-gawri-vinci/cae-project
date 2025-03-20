@@ -41,6 +41,7 @@ frontend test:
   script:
     - cd frontend
     - npm install
+    - npm run format
     - npm run lint
     - npm run coverage
   artifacts:
