@@ -44,33 +44,41 @@ const RegisterPage = () => {
   });
 
   const validatePassword = (password: string): boolean => {
-    if (password.length < 8) {
-      setPasswordError('Le mot de passe doit contenir au moins 8 caractères.');
-      return false;
-    }
+    const minLength = 8;
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasLowerCase = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecialChar = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
 
-    if (!/[A-Z]/.test(password)) {
+    if (password.length < minLength) {
       setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre majuscule.',
+        `Le mot de passe doit contenir au moins ${minLength} caractères`,
       );
       return false;
     }
 
-    if (!/[a-z]/.test(password)) {
+    if (!hasUpperCase) {
       setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre minuscule.',
+        'Le mot de passe doit contenir au moins une lettre majuscule',
       );
       return false;
     }
 
-    if (!/[0-9]/.test(password)) {
-      setPasswordError('Le mot de passe doit contenir au moins un chiffre.');
+    if (!hasLowerCase) {
+      setPasswordError(
+        'Le mot de passe doit contenir au moins une lettre minuscule',
+      );
       return false;
     }
 
-    if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+    if (!hasNumber) {
+      setPasswordError('Le mot de passe doit contenir au moins un chiffre');
+      return false;
+    }
+
+    if (!hasSpecialChar) {
       setPasswordError(
-        'Le mot de passe doit contenir au moins un caractère spécial.',
+        'Le mot de passe doit contenir au moins un caractère spécial',
       );
       return false;
     }
@@ -81,7 +89,6 @@ const RegisterPage = () => {
 
   const validateNoDigits = (value: string, fieldName: string): boolean => {
     const hasDigits = /\d/.test(value);
-
     if (hasDigits) {
       setFieldErrors((prev) => ({
         ...prev,
@@ -89,11 +96,7 @@ const RegisterPage = () => {
       }));
       return false;
     }
-
-    setFieldErrors((prev) => ({
-      ...prev,
-      [fieldName]: '',
-    }));
+    setFieldErrors((prev) => ({ ...prev, [fieldName]: '' }));
     return true;
   };
 
@@ -117,6 +120,7 @@ const RegisterPage = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    console.log('handleSubmit appelé');
     setError(false);
 
     const newErrorFields: { [key: string]: boolean } = {};
@@ -127,10 +131,8 @@ const RegisterPage = () => {
     });
 
     let hasFieldErrors = false;
-    const fieldsToCheck = ['lastName', 'firstName', 'city', 'country'];
-    fieldsToCheck.forEach((field) => {
+    ['lastName', 'firstName', 'city', 'country'].forEach((field) => {
       const value = formData[field as keyof typeof formData];
-
       if (value && !validateNoDigits(value, field)) {
         newErrorFields[field] = true;
         hasFieldErrors = true;
@@ -145,7 +147,7 @@ const RegisterPage = () => {
     const confirmPasswordError = formData.password !== confirmPassword;
     if (confirmPasswordError) {
       newErrorFields.password = true;
-      setPasswordError('Les mots de passe ne correspondent pas.');
+      setPasswordError('Les mots de passe ne correspondent pas');
       setErrorFields(newErrorFields);
       return;
     }
@@ -162,11 +164,19 @@ const RegisterPage = () => {
       return;
     }
 
-    const address = `${formData.street} ${formData.number}+${formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
+    const address = `${formData.street} ${formData.number + formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
 
     const userData = {
-      ...formData,
-      address,
+      //...formData,
+      //address,
+        title: formData.title,
+    lastName: formData.lastName,
+    firstName: formData.firstName,
+    phoneNumber: formData.phoneNumber,
+    email: formData.email,
+    password: formData.password,
+        address,
+      
     };
 
     console.log('Utilisateur enregistré:', userData);
