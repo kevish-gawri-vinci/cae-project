@@ -39,7 +39,7 @@ frontend test:
   stage: test
   image: node:20
   script:
-    - cd frontend
+    - cd ../frontend
     - npm install
     - npm run lint
     - npm run coverage
