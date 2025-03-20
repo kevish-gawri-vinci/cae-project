@@ -30,7 +30,7 @@ const products = [
     price: '1,50 €',
   },
   {
-    title: 'Steak de Wagyu de la ferme de la Vallée',
+    title: 'Steak de Wagyu de la ferme',
     subheader: 'Mise en vente le 20 mars 2025',
     image: wagyu,
     description:
@@ -84,33 +84,12 @@ const Body = () => {
       }}
       maxWidth="sm"
     >
-      <Card sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}>
-        <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire" />
-        <CardContent>
-          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-            Rue du Bon Terroir, 7, 6980 Valfontain, Belgique
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-            Heures d'ouverture du magasin :
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{ color: 'secondary.main' }}
-            marginTop={2}
-          >
-            - Mardi de 16h à 20h
-            <br />- Jeudi de 18h à 21h
-          </Typography>
-        </CardContent>
-      </Card>
-      <br />
-
       <div style={{ maxWidth: 345 }}>
         <Slider {...settings}>
           {products.map((product, index) => (
             <Card
               key={index}
-              sx={{ bgcolor: 'primary.main', color: 'secondary' }}
+              sx={{ maxWidth: 400, bgcolor: 'primary.main', color: 'secondary' }}
             >
               <CardHeader title={product.title} subheader={product.subheader} />
               <CardMedia
@@ -140,6 +119,29 @@ const Body = () => {
           ))}
         </Slider>
       </div>
+      <br></br>
+      <br></br>
+      <Card sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}>
+        <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire" />
+        <CardContent>
+          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
+            Rue du Bon Terroir, 7, 6980 Valfontain, Belgique
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
+            Heures d'ouverture du magasin :
+          </Typography>
+          <Typography
+            variant="body2"
+            sx={{ color: 'secondary.main' }}
+            marginTop={2}
+          >
+            - Mardi de 16h à 20h
+            <br />- Jeudi de 18h à 21h
+          </Typography>
+        </CardContent>
+      </Card>
+      <br />
+
 
       <Snackbar
         open={connected}

@@ -14,6 +14,8 @@ const App = () => {
           sx={{
             flex: '1',
           }}
+          disableGutters
+          maxWidth={false}
         >
           <NavBar />
           <Outlet /> {}
