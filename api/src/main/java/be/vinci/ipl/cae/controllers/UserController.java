@@ -3,11 +3,15 @@ package be.vinci.ipl.cae.controllers;
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Controller to handle requests related to users.
@@ -26,6 +30,12 @@ public class UserController {
     this.userService = userService;
   }
 
+  // Extracted method to handle token verification and user retrieval
+  private String extractAndVerifyToken(String token) {
+    String extractedToken = token.replace("Bearer ", "");
+    return userService.verifyJwtToken(extractedToken);
+  }
+
   /**
    * Controller of the POST /users/me request.
    *
@@ -35,38 +45,31 @@ public class UserController {
   @PostMapping("/me")
   public ResponseEntity<AuthenticatedUser> updateToken(
       @RequestHeader("Authorization") String token) {
-    String extractedToken = token.replace("Bearer ", "");
-    String email = userService.verifyJwtToken(extractedToken);
-
+    String email = extractAndVerifyToken(token);
     if (email == null) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
+
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
     String newToken = userService.createJwtToken(email);
     User user = userService.readOneFromEmail(email);
-    String firstName = user.getFirstName();
-    String lastname = user.getLastName();
-    String address = user.getAddress();
-    String password = user.getPassword();
-    String phoneNumber = user.getPhoneNumber();
-    authenticatedUser.setLastName(lastname);
-    authenticatedUser.setAddress(address);
-    authenticatedUser.setPhoneNumber(phoneNumber);
+    authenticatedUser.setFirstName(user.getFirstName());
+    authenticatedUser.setLastName(user.getLastName());
+    authenticatedUser.setAddress(user.getAddress());
+    authenticatedUser.setPhoneNumber(user.getPhoneNumber());
     authenticatedUser.setToken(newToken);
-    authenticatedUser.setFirstName(firstName);
+
     return ResponseEntity.ok(authenticatedUser);
   }
 
   /**
    * Change the user's password.
    *
-   * @param request contains "email", "currentPassword", and "newPassword"
    * @return 200 OK if successful, 400 BAD REQUEST otherwise
    */
   @GetMapping("/profile")
   public ResponseEntity<User> getProfile(@RequestHeader("Authorization") String token) {
-    String extractedToken = token.replace("Bearer ", "");
-    String email = userService.verifyJwtToken(extractedToken);
+    String email = extractAndVerifyToken(token);
 
     if (email == null) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -84,13 +87,9 @@ public class UserController {
    * Endpoint to change the password of a user.
    *
    * @param request a map containing:
-   *        - "email": the email of the user requesting the password change
-   *        - "currentPassword": the user's current password
-   *        - "newPassword": the new password to be set
-   * @return ResponseEntity<String>:
-   *         - 200 OK if the password is successfully changed
-   *         - 400 BAD REQUEST if an error occurs (e.g., incorrect password, user not found,
-   *           or invalid new password)
+   *                - "email": the email of the user requesting the password change
+   *                - "currentPassword": the user's current password
+   *                - "newPassword": the new password to be set
    */
   @PostMapping("/change-password")
   public ResponseEntity<String> changePassword(@RequestBody Map<String, String> request) {
@@ -107,5 +106,4 @@ public class UserController {
       return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
   }
-
 }

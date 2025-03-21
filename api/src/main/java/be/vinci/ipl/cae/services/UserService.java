@@ -6,8 +6,6 @@ import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import java.util.Date;
-import java.util.Optional;
-
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -185,9 +183,9 @@ public class UserService {
    * @throws RuntimeException if the user is not found, the current password is incorrect,
    *         or the new password does not meet the required security criteria
    */
+
   public boolean changePassword(String email, String currentPassword, String newPassword) {
     User user = userRepository.findByEmail(email);
-
     if (user == null) {
       throw new RuntimeException("Utilisateur non trouvé");
     }
