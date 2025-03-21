@@ -33,6 +33,27 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
 
   const navigate = useNavigate();
 
+  const fetchUserProfile = async (token: string) => {
+    try {
+      const response = await fetch(`${apiBaseUrlUsers}/profile`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+  
+      if (!response.ok) {
+        throw new Error("Échec de la récupération du profil");
+      }
+  
+      const userProfile = await response.json();
+      setAuthenticatedUser(userProfile);
+    } catch (error) {
+      console.error("fetchUserProfile::error:", error);
+      clearUser();
+    }
+  };
+
   useEffect(() => {
     const refreshToken = async () => {
       console.log('refreshToken::start');
@@ -178,27 +199,6 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error('loginUser::error: ', error);
       throw error;
-    }
-  };
-
-  const fetchUserProfile = async (token: string) => {
-    try {
-      const response = await fetch(`${apiBaseUrlUsers}/profile`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-  
-      if (!response.ok) {
-        throw new Error("Échec de la récupération du profil");
-      }
-  
-      const userProfile = await response.json();
-      setAuthenticatedUser(userProfile);
-    } catch (error) {
-      console.error("fetchUserProfile::error:", error);
-      clearUser();
     }
   };
 
