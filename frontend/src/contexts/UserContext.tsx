@@ -22,6 +22,7 @@ const defaultUserContext: UserContextType = {
   registerUser: async () => {},
   loginUser: async () => {},
   clearUser: () => {},
+  changePassword: async () => {},
 };
 
 const UserContext = createContext<UserContextType>(defaultUserContext);
@@ -58,6 +59,8 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
           const authenticatedUser = await response.json();
           setAuthenticatedUser(authenticatedUser);
           storeAuthenticatedUser(authenticatedUser);
+
+          await fetchUserProfile(authenticatedUser.token);
         } catch (err) {
           console.error('refreshToken::error: ', err);
           clearAuthenticatedUser();
@@ -70,6 +73,64 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     };
     refreshToken();
   }, [navigate]);
+
+  const fetchUserProfile = async (token: string) => {
+    try {
+      const response = await fetch(`${apiBaseUrlUsers}/profile`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+  
+      if (!response.ok) {
+        throw new Error("Échec de la récupération du profil");
+      }
+  
+      const userProfile = await response.json();
+      setAuthenticatedUser(userProfile);
+    } catch (error) {
+      console.error("fetchUserProfile::error:", error);
+      clearUser();
+    }
+  };
+
+  const changePassword = async (email: string, currentPassword: string, newPassword: string) => {
+    try {
+      if (!authenticatedUser) {
+        throw new Error('Utilisateur non authentifié');
+      }
+  
+      console.log(email, currentPassword, newPassword);
+      const response = await fetch(`${apiBaseUrlUsers}/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authenticatedUser.token}`,
+        },
+        body: JSON.stringify({
+          email,
+          currentPassword,
+          newPassword,
+        }),
+      });
+  
+      if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(errorMessage);
+      }
+  
+      const data = await response.text();
+      console.log(data);
+  
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.error('Erreur lors du changement de mot de passe:', error);
+      } else {
+        console.error('Une erreur inconnue est survenue');
+      }
+    }
+  };
 
   const registerUser = async (newUser: User) => {
     try {
@@ -151,6 +212,7 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     registerUser,
     loginUser,
     clearUser,
+    changePassword,
   };
 
   return (

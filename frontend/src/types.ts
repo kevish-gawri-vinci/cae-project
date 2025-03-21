@@ -10,6 +10,7 @@ interface UserContextType {
   registerUser: (newUser: User) => Promise<void>;
   loginUser: (user: User, rememberMe: boolean) => Promise<void>;
   clearUser: () => void;
+  changePassword: (email: string, currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 interface User {
@@ -25,6 +26,9 @@ interface User {
 interface AuthenticatedUser {
   email: string;
   firstName: string;
+  lastName?: string;
+  address?: string;
+  phoneNumber?: string;
   token: string;
 }
 

@@ -7,6 +7,7 @@ import App from './components/App/index.tsx';
 import HomePage from './components/Homepage/HomePage.tsx';
 import RegisterPage from './components/pages/RegisterPage.tsx';
 import LoginPage from './components/pages/LoginPage.tsx';
+import ProfilePage from './components/ProfilePage/ProfilePage.tsx';
 import '@fontsource/roboto/700.css';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
@@ -29,6 +30,10 @@ const router = createBrowserRouter([
         path: 'login',
         element: <LoginPage />,
       },
+      {
+        path: 'profile',
+        element: <ProfilePage />,
+      }
     ],
   },
 ]);

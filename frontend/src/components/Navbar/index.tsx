@@ -24,6 +24,9 @@ const NavBar = () => {
             <Button color="inherit" onClick={() => clearUser()}>
               Se déconnecter
             </Button>
+            <Button color="inherit" onClick={() => navigate('/profile')}>
+              Mon profil
+            </Button>
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
               Bonjour cher{authenticatedUser.firstName}
             </Typography>
