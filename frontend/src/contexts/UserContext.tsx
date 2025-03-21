@@ -1,4 +1,10 @@
-import { createContext, useState, ReactNode, useEffect } from 'react';
+import {
+  createContext,
+  useState,
+  ReactNode,
+  useEffect,
+  useCallback,
+} from 'react';
 import {
   MaybeAuthenticatedUser,
   UserContextType,
@@ -33,7 +39,7 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
 
   const navigate = useNavigate();
 
-  const fetchUserProfile = async (token: string) => {
+  const fetchUserProfile = useCallback(async (token: string) => {
     try {
       const response = await fetch(`${apiBaseUrlUsers}/profile`, {
         method: 'GET',
@@ -41,18 +47,18 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
           Authorization: `Bearer ${token}`,
         },
       });
-  
+
       if (!response.ok) {
-        throw new Error("Échec de la récupération du profil");
+        throw new Error('Échec de la récupération du profil');
       }
-  
+
       const userProfile = await response.json();
       setAuthenticatedUser(userProfile);
     } catch (error) {
-      console.error("fetchUserProfile::error:", error);
+      console.error('fetchUserProfile::error:', error);
       clearUser();
     }
-  };
+  }, []); // Pas de dépendances, la fonction ne sera redéfinie que si nécessaire
 
   useEffect(() => {
     const refreshToken = async () => {
@@ -91,15 +97,20 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
         console.log('no user found in localStorage');
       }
     };
-    refreshToken();
-  }, [navigate]);
 
-  const changePassword = async (email: string, currentPassword: string, newPassword: string) => {
+    refreshToken();
+  }, [navigate, fetchUserProfile]);
+
+  const changePassword = async (
+    email: string,
+    currentPassword: string,
+    newPassword: string,
+  ) => {
     try {
       if (!authenticatedUser) {
         throw new Error('Utilisateur non authentifié');
       }
-  
+
       console.log(email, currentPassword, newPassword);
       const response = await fetch(`${apiBaseUrlUsers}/change-password`, {
         method: 'POST',
@@ -113,15 +124,14 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
           newPassword,
         }),
       });
-  
+
       if (!response.ok) {
         const errorMessage = await response.text();
         throw new Error(errorMessage);
       }
-  
+
       const data = await response.text();
       console.log(data);
-  
     } catch (error: unknown) {
       if (error instanceof Error) {
         console.error('Erreur lors du changement de mot de passe:', error);
@@ -162,7 +172,6 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
 
   const loginUser = async (user: User, rememberMe: boolean) => {
     try {
-      console.log('donnee envoyer: ', user);
 
       const options = {
         method: 'POST',
