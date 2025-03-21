@@ -80,8 +80,7 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
           const authenticatedUser = await response.json();
           setAuthenticatedUser(authenticatedUser);
           storeAuthenticatedUser(authenticatedUser);
-
-          await fetchUserProfile(authenticatedUser.token);
+          fetchUserProfile(authenticatedUser.token);
         } catch (err) {
           console.error('refreshToken::error: ', err);
           clearAuthenticatedUser();
