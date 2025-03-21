@@ -86,8 +86,9 @@ deploy-job:      # This job runs in the deploy stage.
     - echo "Deploying application..."
     - echo "Application successfully deployed."
 
-#api test:
- # image: maven:3.9.9-amazoncorretto-21
-  #script:
-   # - cd api
-    #- mvn clean test
+api-test:
+  stage: test
+  image: maven:3.9.9-amazoncorretto-21
+  script:
+    - cd api
+    - mvn clean test
