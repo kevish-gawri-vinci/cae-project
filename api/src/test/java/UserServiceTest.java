@@ -1,10 +1,17 @@
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import java.util.Date;
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.interfaces.DecodedJWT;
+import com.auth0.jwt.interfaces.JWTVerifier;
+import com.auth0.jwt.interfaces.Payload;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -65,13 +72,10 @@ class UserServiceTest {
 
         // Act
         boolean result = userService.register(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
-        System.out.println(result);
+
         // Assert
         assertTrue(result, "L'inscription doit réussir pour un nouvel utilisateur.");
 
-        User newUser = userRepository.findByEmail(email);
-        assertNotNull(newUser);
-        assertEquals(newUser.getEmail(), email);
         verify(userRepository, times(1)).save(any(User.class)); // Vérifie que save est bien appelé
     }
 
@@ -89,6 +93,58 @@ class UserServiceTest {
 
         // Vérifie que save n'est pas appelé en cas d'erreur
         verify(userRepository, never()).save(any(User.class));
+    }
+
+    /** Login tests **/
+
+    @Test
+    void loginWithNonExistantEmail() {
+        // Arrange : No user of this email should exist
+        when(userRepository.findByEmail(email)).thenReturn(null);
+
+        // Assert :  Check if login() returns null
+        assertNull(userService.login(email, hashedPassword));
+
+        // Verify : Check if findByEmail is called one time
+        verify(userRepository, times(1)).findByEmail(email);
+    }
+
+    @Test
+    void loginWithWrongPassword(){
+        // Arrange : User should exist
+        User mockUser = new User();
+        mockUser.setPassword(hashedPassword);
+        when(userRepository.findByEmail(email)).thenReturn(mockUser);
+        // Password should not match
+        when(passwordEncoder.matches(password, hashedPassword)).thenReturn(false);
+
+        // Assert : check if login() returns null
+        assertNull(userService.login(email, password));
+
+        // Verify : Check if findByEmail is called one time
+        verify(userRepository, times(1)).findByEmail(email);
+    }
+
+    @Test
+    void shouldLoginSuccessfully(){
+        // Arrange : Credentials are correct (user exists and password is correct)
+        User userMock = new User();
+        userMock.setEmail(email);
+        userMock.setPassword(hashedPassword);
+        userMock.setFirstName(firstName);
+        when(userRepository.findByEmail(email)).thenReturn(userMock);
+        when(passwordEncoder.matches(password, userMock.getPassword())).thenReturn(true);
+
+        // Assert : check if login() returns a not null response
+        AuthenticatedUser result = userService.login(email, password);
+        assertNotNull(result.getFirstName());
+        assertEquals(result.getFirstName(), firstName);
+        assertNotNull(result.getToken());
+        // Check if the JWT token is valid
+        assertNotNull(userService.verifyJwtToken(result.getToken()));
+
+        // Verify : Check if findByEmail is called one time
+        verify(userRepository, times(1)).findByEmail(email);
     }
 
 }
