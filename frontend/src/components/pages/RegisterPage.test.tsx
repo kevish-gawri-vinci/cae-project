@@ -332,8 +332,11 @@ describe('RegisterPage', () => {
         password: 'StrongPass1!',
       }),
     );
-    setTimeout(async () => {
-      await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/login'));
-    }, 3000);
+    await waitFor(
+      () => {
+        expect(navigateMock).toHaveBeenCalledWith('/login');
+      },
+      { timeout: 3000 },
+    );
   });
 });

@@ -166,13 +166,13 @@ const RegisterPage = () => {
 
     const address = `${formData.street} ${formData.number + formData.letterbox}, ${formData.zipCode} ${formData.city}, ${formData.country}`;
     const userData = {
-        title: formData.title,
-        lastName: formData.lastName,
-        firstName: formData.firstName,
-        phoneNumber: formData.phoneNumber,
-        email: formData.email,
-        password: formData.password,
-        address,
+      title: formData.title,
+      lastName: formData.lastName,
+      firstName: formData.firstName,
+      phoneNumber: formData.phoneNumber,
+      email: formData.email,
+      password: formData.password,
+      address,
     };
 
     console.log('Utilisateur enregistré:', userData);

@@ -4,7 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="2bcb9e38-a7c1-43bd-9728-b12b9514ccc7" name="Changes" comment="" />
+    <list default="true" id="2bcb9e38-a7c1-43bd-9728-b12b9514ccc7" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/components/pages/RegisterPage.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/components/pages/RegisterPage.test.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/components/pages/RegisterPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/components/pages/RegisterPage.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/contexts/UserContext.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/contexts/UserContext.tsx" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -25,6 +31,9 @@
   <component name="KubernetesApiProvider">{
   &quot;isMigrated&quot;: true
 }</component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1
 }</component>
@@ -44,13 +53,15 @@
     "RequestMappingsPanelOrder1": "1",
     "RequestMappingsPanelWidth0": "75",
     "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "Spring Boot.Application.executor": "Run",
-    "git-widget-placeholder": "main",
+    "WebServerToolWindowFactoryState": "false",
+    "git-widget-placeholder": "chore/clean-user-context",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Ecole/cae_project/cae-group-04",
+    "last_opened_file_path": "C:/VINCI/2BIN/CAE/CAE/cae-group-04/api",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -70,16 +81,16 @@
     </key>
   </component>
   <component name="RunManager" selected="Spring Boot.Application">
-    <configuration name="auths | Create the default admin" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/api/src/test/auths.http" executionIdentifier="Create the default admin" index="2" runType="Run single request">
+    <configuration name="auths | Create the default admin" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/api/src/test/auths.http" index="2" runType="Run single request">
       <method v="2" />
     </configuration>
-    <configuration name="auths | Create the manager user" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/api/src/test/auths.http" executionIdentifier="Create the manager user" index="4" runType="Run single request">
+    <configuration name="auths | Create the manager user" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/api/src/test/auths.http" index="4" runType="Run single request">
       <method v="2" />
     </configuration>
-    <configuration name="auths | Login the user client" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/api/src/test/auths.http" executionIdentifier="Login the user client" index="6" runType="Run single request">
+    <configuration name="auths | Login the user client" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/api/src/test/auths.http" index="6" runType="Run single request">
       <method v="2" />
     </configuration>
-    <configuration name="auths | Try to login an unknow user" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/api/src/test/auths.http" executionIdentifier="Try to login an unknow user" runType="Run single request">
+    <configuration name="auths | Try to login an unknow user" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/api/src/test/auths.http" runType="Run single request">
       <method v="2" />
     </configuration>
     <configuration name="Application" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" temporary="true" nameIsGenerated="true">
@@ -126,6 +137,7 @@
       <workItem from="1741111820448" duration="2898000" />
       <workItem from="1741216824677" duration="699000" />
       <workItem from="1741259748553" duration="1056000" />
+      <workItem from="1742658800961" duration="78000" />
     </task>
     <servers />
   </component>
