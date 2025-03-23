@@ -1,9 +1,19 @@
 package be.vinci.ipl.cae.models.entities;
 
-import jakarta.persistence.*;
+import be.vinci.ipl.cae.models.enums.VariationType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * StockVariation entity.
+ */
 @Entity
 @Table(name = "stock_variation")
 @Data
@@ -24,17 +34,3 @@ public class StockVariation {
   private String note;
 }
 
-enum VariationType {
-  INSTORE("in_store"),
-  RESERVATION("reservation");
-
-  private String type;
-
-  VariationType(String type){
-    this.type = type;
-  }
-
-  public String getType() {
-    return type;
-  }
-}

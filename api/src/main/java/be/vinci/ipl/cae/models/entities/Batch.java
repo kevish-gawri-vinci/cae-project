@@ -1,11 +1,22 @@
 package be.vinci.ipl.cae.models.entities;
 
-import jakarta.persistence.*;
+
+import be.vinci.ipl.cae.models.enums.BatchStatus;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.LocalDate;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 
+/**
+ * Batch entity.
+ */
 @Entity
 @Table(name = "batches")
 @NoArgsConstructor
@@ -16,7 +27,7 @@ public class Batch {
   private Long id;
 
   @ManyToOne
-  @JoinColumn(name="product", nullable = false)
+  @JoinColumn(name = "product", nullable = false)
   private Product product;
 
   @ManyToOne
@@ -31,7 +42,7 @@ public class Batch {
   @Column(name = "status", nullable = false)
   private BatchStatus status;
 
-  @Column(name="unit_price", nullable = false)
+  @Column(name = "unit_price", nullable = false)
   private double unitPrice;
 
   @Column(name = "availability_date", nullable = false)
@@ -53,22 +64,4 @@ public class Batch {
   @JoinColumn(name = "approved_by", nullable = true)
   private Manager approvedBy;
 
-}
-
-enum BatchStatus {
-  ACCEPTED("accepted"),
-  REFUSED("refused"),
-  PROPOSED("proposed"),
-  SOLDOUT("sold_out"),
-  RETRIEVED("retrieved");
-
-  private String status;
-
-  BatchStatus(String status) {
-    this.status = status;
-  }
-
-  public String getStatus() {
-    return status;
-  }
 }

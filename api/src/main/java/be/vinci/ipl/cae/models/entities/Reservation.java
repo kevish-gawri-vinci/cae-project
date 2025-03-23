@@ -1,11 +1,21 @@
 package be.vinci.ipl.cae.models.entities;
 
-import jakarta.persistence.*;
+import be.vinci.ipl.cae.models.enums.ReservationStatus;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.LocalDate;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
-
+/**
+ * Reservation entity.
+ */
 @Entity
 @Table(name = "reservations")
 @Data
@@ -33,15 +43,3 @@ public class Reservation {
   private double totalPrice;
 }
 
-enum ReservationStatus {
-  CREATED("created"),
-  CANCELED("canceled"),
-  RETRIEVED("retrieved"),
-  PAID("paid");
-
-  private String status;
-
-  ReservationStatus(String status) {
-    this.status = status;
-  }
-}

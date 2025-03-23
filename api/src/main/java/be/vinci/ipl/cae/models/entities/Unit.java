@@ -1,6 +1,11 @@
 package be.vinci.ipl.cae.models.entities;
 
-import jakarta.persistence.*;
+import be.vinci.ipl.cae.models.enums.UnitType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -8,7 +13,7 @@ import lombok.NoArgsConstructor;
  * Unit entity for product table.
  */
 @Entity
-@Table(name="units")
+@Table(name = "units")
 @Data
 @NoArgsConstructor
 public class Unit {
@@ -20,22 +25,3 @@ public class Unit {
   private UnitType unit;
 }
 
-/**
- * Enums of different units offered by the app.
- */
-enum UnitType {
-  KILOGRAM("kg"),
-  LITER("l"),
-  PIECE("pc");
-
-  private String unit;
-
-
-  UnitType(String unit) {
-    this.unit = unit;
-  }
-
-  public String getUnit() {
-    return unit;
-  }
-}

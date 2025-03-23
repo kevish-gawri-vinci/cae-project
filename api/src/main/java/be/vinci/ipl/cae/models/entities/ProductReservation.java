@@ -1,11 +1,19 @@
 package be.vinci.ipl.cae.models.entities;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
-
+/**
+ * ProductReservation entity.
+ */
 @Entity
 @Table(name = "product_reservation")
 @Data
@@ -13,21 +21,21 @@ import java.io.Serializable;
 @IdClass(ProductReservationId.class)
 public class ProductReservation {
   @Id
-  @Column(name = "reservation_id") // FK et PK en même temps
+  @Column(name = "reservation_id")
   private Long reservationId;
 
   @Id
-  @Column(name = "batch_id") // FK et PK en même temps
+  @Column(name = "batch_id")
   private Long batchId;
 
   @OneToOne
-  @MapsId // Utilisation de la PK de User comme PK de Customer
-  @JoinColumn(name = "reservation_id", referencedColumnName = "id", nullable = false) // Liaison avec User
+  @MapsId
+  @JoinColumn(name = "reservation_id", referencedColumnName = "id", nullable = false)
   private Reservation reservation;
 
   @OneToOne
-  @MapsId // Utilisation de la PK de User comme PK de Customer
-  @JoinColumn(name = "batch_id", referencedColumnName = "id", nullable = false) // Liaison avec User
+  @MapsId
+  @JoinColumn(name = "batch_id", referencedColumnName = "id", nullable = false)
   private Batch batch;
 
   @Column(name = "quantity", nullable = false)
@@ -38,7 +46,3 @@ public class ProductReservation {
 
 }
 
-class ProductReservationId implements Serializable {
-  private Long reservationId;
-  private Long batchId;
-}

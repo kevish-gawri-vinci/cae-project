@@ -1,11 +1,19 @@
 package be.vinci.ipl.cae.models.entities;
 
-import jakarta.persistence.*;
+import be.vinci.ipl.cae.models.enums.ProductTypes;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * ProducType entity.
+ */
 @Entity
-@Table(name="product_types")
+@Table(name = "product_types")
 @Data
 @NoArgsConstructor
 public class ProductType {
@@ -17,22 +25,3 @@ public class ProductType {
   private ProductTypes type;
 }
 
-enum ProductTypes{
-  VEGETABLE("vegetable"),
-  FRUIT("fruit"),
-  BAKERY("bakery"),
-  MEAT("meat"),
-  DAIRY("dairy"),
-  DRINK("drink"),
-  OTHER("other");
-
-  private String value;
-
-  ProductTypes(String value) {
-    this.value = value;
-  }
-
-  public String getValue() {
-    return value;
-  }
-}
