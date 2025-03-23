@@ -1,6 +1,12 @@
 package be.vinci.ipl.cae.models.entities;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,11 +19,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Customer {
   @Id
-  @Column(name = "user_id") // FK et PK en même temps
+  @Column(name = "user_id")
   private Long id;
 
   @OneToOne
-  @MapsId // Utilisation de la PK de User comme PK de Customer
-  @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = true) // Liaison avec User
+  @MapsId
+  @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = true)
   private User user;
 }

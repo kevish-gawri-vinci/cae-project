@@ -1,10 +1,19 @@
 package be.vinci.ipl.cae.models.entities;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import java.util.Date;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.util.Date;
 
+/**
+ * Notification entity.
+ */
 @Entity
 @Table(name = "notifications")
 @Data
