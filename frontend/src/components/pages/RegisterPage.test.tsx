@@ -264,6 +264,7 @@ describe('RegisterPage', () => {
       registerUser: registerUserMock,
       loginUser: vi.fn(),
       clearUser: vi.fn(),
+      changePassword: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
@@ -331,8 +332,11 @@ describe('RegisterPage', () => {
         password: 'StrongPass1!',
       }),
     );
-    setTimeout(async () => {
-      await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/login'));
-    }, 3000);
+    await waitFor(
+      () => {
+        expect(navigateMock).toHaveBeenCalledWith('/login');
+      },
+      { timeout: 3000 },
+    );
   });
 });

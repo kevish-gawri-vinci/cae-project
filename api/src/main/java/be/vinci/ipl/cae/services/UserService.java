@@ -76,10 +76,18 @@ public class UserService {
       return null;
     }
     String firstname = user.getFirstName();
+    String lastname = user.getLastName();
     String token = createJwtToken(email);
+    String address = user.getAddress();
+    String phoneNumber = user.getPhoneNumber();
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
     authenticatedUser.setFirstName(firstname);
+    authenticatedUser.setLastName(lastname);
+    authenticatedUser.setAddress(address);
+    authenticatedUser.setPhoneNumber(phoneNumber);
+    authenticatedUser.setEmail(email);
     authenticatedUser.setToken(token);
+
     return authenticatedUser;
   }
 
@@ -165,4 +173,37 @@ public class UserService {
 
     userRepository.save(user);
   }
+  /**
+   * Change the password of an existing user.
+   *
+   * @param email the email of the user whose password needs to be changed
+   * @param currentPassword the current password of the user
+   * @param newPassword the new password to be set
+   * @return true if the password was successfully changed
+   * @throws RuntimeException if the user is not found, the current password is incorrect,
+   *         or the new password does not meet the required security criteria
+   */
+
+  public boolean changePassword(String email, String currentPassword, String newPassword) {
+    User user = userRepository.findByEmail(email);
+    if (user == null) {
+      throw new RuntimeException("Utilisateur non trouvé");
+    }
+
+    System.out.println(currentPassword);
+    if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+      throw new RuntimeException("Ancien mot de passe incorrect");
+    }
+
+    if (newPassword.length() < 6) {
+      throw new RuntimeException("Le mot de passe doit contenir au moins 6 caractères");
+    }
+
+    user.setPassword(passwordEncoder.encode(newPassword));
+    userRepository.save(user);
+    return true;
+  }
+
+
+
 }

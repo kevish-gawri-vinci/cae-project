@@ -39,6 +39,7 @@ describe('LoginPage', () => {
       registerUser: vi.fn(),
       loginUser: loginUserMock,
       clearUser: vi.fn(),
+      changePassword: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
@@ -82,6 +83,7 @@ describe('LoginPage', () => {
       registerUser: vi.fn(),
       loginUser: loginUserMock,
       clearUser: vi.fn(),
+      changePassword: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
@@ -133,6 +135,7 @@ describe('LoginPage', () => {
       registerUser: vi.fn(),
       loginUser: vi.fn(),
       clearUser: vi.fn(),
+      changePassword: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
     render(
