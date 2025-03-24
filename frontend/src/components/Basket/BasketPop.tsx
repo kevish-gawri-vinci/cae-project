@@ -3,10 +3,12 @@ import { Popover, Box, Typography, Button, IconButton, Badge } from '@mui/materi
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { BasketContext } from '../../contexts/BasketContext';
 import { BasketContextType, Batch } from '../../types';
+import { useNavigate } from 'react-router-dom';
 
 const BasketPopover = () => {
   const { basket, removeFromBasket } = useContext<BasketContextType>(BasketContext);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const navigate = useNavigate();
 
   const handleOpenBasket = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -58,7 +60,7 @@ const BasketPopover = () => {
               color="primary" 
               fullWidth 
               sx={{ marginTop: 2 }} 
-              onClick={() => alert('Finaliser la réservation')}
+              onClick={() => navigate('/booking')}
             >
               Finaliser la réservation
             </Button>

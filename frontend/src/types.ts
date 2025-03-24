@@ -47,10 +47,12 @@ interface BasketContextType {
   addToBasket: (batch: Batch) => void;
   removeFromBasket: (id: number) => void;
   clearBasket: () => void;
+  verifyDate: (basket: Basket) => boolean;
 }
 
 interface Basket{
   basket: Batch[];
+  date: Date;
 }
 
 interface Batch {

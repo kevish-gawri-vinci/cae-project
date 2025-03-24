@@ -5,9 +5,10 @@ import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
 
 const BookingPage: React.FC = () => {
-    const { basket, clearBasket } = useContext(BasketContext);
+    const { basket, clearBasket, verifyDate } = useContext(BasketContext);
     const navigate = useNavigate();
     const [pickupDate, setPickupDate] = useState<string>('');
+
 
     const handleConfirmReservation = () => {
         if (!pickupDate) {
@@ -16,7 +17,8 @@ const BookingPage: React.FC = () => {
         }
         // Ici, tu pourrais envoyer les informations à ton backend si besoin
         console.log('Commande confirmée pour le', pickupDate);
-        
+        basket.date = new Date(pickupDate);
+        if (!verifyDate(basket)) return;
         clearBasket(); // Vide le panier après la réservation
         navigate('/'); // Redirige vers la page d'accueil
     };

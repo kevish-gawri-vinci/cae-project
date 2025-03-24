@@ -7,11 +7,60 @@ import {
   Stack,
   TextField,
   InputAdornment,
+  Button,
+  Card,
+  CardContent,
+  CardMedia,
+  Grid,
+  Typography,
 } from '@mui/material';
 import Body from './Body.tsx';
 import SearchIcon from '@mui/icons-material/Search';
+import { useContext } from 'react';
+import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { Batch } from '../../types.ts';
 
 const HomePage = () => {
+
+
+  const { addToBasket } = useContext(BasketContext);
+  // Création de deux produits
+  const batch1: Batch = {
+    id: 1,
+    produit: {
+      id: 101,
+      name: "Pommes Bio",
+      description: "Délicieuses pommes biologiques fraîchement récoltées.",
+      unite: "kg",
+      type: "Fruit",
+    },
+    unitPrice: 3.5,
+    disponibilityDate: new Date("2025-04-10"),
+    price: 3.5 * 2, // Prix pour 2 kg
+    photo: { url: "https://via.placeholder.com/150?text=Pommes" },
+    stock: 50,
+    quantitySolde: 20,
+    quantityReserved: 2,
+  };
+
+  const batch2: Batch = {
+    id: 2,
+    produit: {
+      id: 102,
+      name: "Carottes Fraîches",
+      description: "Carottes croquantes parfaites pour vos repas.",
+      unite: "kg",
+      type: "Légume",
+    },
+    unitPrice: 2.0,
+    disponibilityDate: new Date("2025-04-12"),
+    price: 2.0 * 3, // Prix pour 3 kg
+    photo: { url: "https://via.placeholder.com/150?text=Carottes" },
+    stock: 30,
+    quantitySolde: 10,
+    quantityReserved: 3,
+  };
+
   return (
     <Container sx={{ marginTop: '20px' }}>
       <Stack direction="row" spacing={2} alignItems="center">
@@ -52,6 +101,36 @@ const HomePage = () => {
           }}
         />
       </Stack>
+
+      {/* Affichage des produits */}
+      <Grid container spacing={2} sx={{ marginTop: 2 }}>
+        {[batch1, batch2].map((batch) => (
+          <Grid item xs={12} sm={6} md={4} key={batch.id}>
+            <Card sx={{ maxWidth: 300, padding: 2 }}>
+              <CardMedia
+                component="img"
+                height="140"
+                image={batch.photo.url}
+                alt={batch.produit.name}
+              />
+              <CardContent>
+                <Typography variant="h6">{batch.produit.name}</Typography>
+                <Typography variant="body2">{batch.produit.description}</Typography>
+                <Typography variant="body1">Prix: {batch.price}€</Typography>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  fullWidth
+                  sx={{ marginTop: 1 }}
+                  onClick={() => addToBasket(batch)}
+                >
+                  Ajouter au panier
+                </Button>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
 
       <Body />
     </Container>
