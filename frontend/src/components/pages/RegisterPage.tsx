@@ -45,44 +45,34 @@ const RegisterPage = () => {
 
   const validatePassword = (password: string): boolean => {
     const minLength = 8;
-    const hasUpperCase = /[A-Z]/.test(password);
-    const hasLowerCase = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-    const hasSpecialChar = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
-
     if (password.length < minLength) {
       setPasswordError(
         `Le mot de passe doit contenir au moins ${minLength} caractères`,
       );
       return false;
     }
-
-    if (!hasUpperCase) {
+    if (!/[A-Z]/.test(password)) {
       setPasswordError(
         'Le mot de passe doit contenir au moins une lettre majuscule',
       );
       return false;
     }
-
-    if (!hasLowerCase) {
+    if (!/[a-z]/.test(password)) {
       setPasswordError(
         'Le mot de passe doit contenir au moins une lettre minuscule',
       );
       return false;
     }
-
-    if (!hasNumber) {
+    if (!/[0-9]/.test(password)) {
       setPasswordError('Le mot de passe doit contenir au moins un chiffre');
       return false;
     }
-
-    if (!hasSpecialChar) {
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
       setPasswordError(
         'Le mot de passe doit contenir au moins un caractère spécial',
       );
       return false;
     }
-
     setPasswordError('');
     return true;
   };

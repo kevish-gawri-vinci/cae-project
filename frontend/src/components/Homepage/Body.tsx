@@ -89,7 +89,11 @@ const Body = () => {
           {products.map((product, index) => (
             <Card
               key={index}
-              sx={{ maxWidth: 400, bgcolor: 'primary.main', color: 'secondary' }}
+              sx={{
+                maxWidth: 400,
+                bgcolor: 'primary.main',
+                color: 'secondary',
+              }}
             >
               <CardHeader title={product.title} subheader={product.subheader} />
               <CardMedia
@@ -141,7 +145,6 @@ const Body = () => {
         </CardContent>
       </Card>
       <br />
-
 
       <Snackbar
         open={connected}
