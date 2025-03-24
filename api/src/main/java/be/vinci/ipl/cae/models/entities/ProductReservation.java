@@ -1,9 +1,8 @@
 package be.vinci.ipl.cae.models.entities;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
@@ -18,23 +17,17 @@ import lombok.NoArgsConstructor;
 @Table(name = "product_reservation")
 @Data
 @NoArgsConstructor
-@IdClass(ProductReservationId.class)
 public class ProductReservation {
-  @Id
-  @Column(name = "reservation_id")
-  private Long reservationId;
-
-  @Id
-  @Column(name = "batch_id")
-  private Long batchId;
+  @EmbeddedId
+  private ProductReservationId id;
 
   @OneToOne
-  @MapsId
+  @MapsId("reservationId")
   @JoinColumn(name = "reservation_id", referencedColumnName = "id", nullable = false)
   private Reservation reservation;
 
   @OneToOne
-  @MapsId
+  @MapsId("batchId")
   @JoinColumn(name = "batch_id", referencedColumnName = "id", nullable = false)
   private Batch batch;
 

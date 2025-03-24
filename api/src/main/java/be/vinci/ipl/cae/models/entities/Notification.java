@@ -31,6 +31,9 @@ public class Notification {
   @Column(name = "message", nullable = false)
   private String message;
 
+  @Column(name = "reason", nullable = true)
+  private String reason;
+
   @Column(name = "date_time", nullable = false)
   private Date dateTime;
 
