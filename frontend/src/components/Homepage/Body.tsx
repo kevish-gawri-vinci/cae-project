@@ -90,7 +90,7 @@ const Body = () => {
             <Card
               key={index}
               sx={{
-                maxWidth: 400,
+                width: 1000,
                 bgcolor: 'primary.main',
                 color: 'secondary',
               }}
@@ -98,7 +98,7 @@ const Body = () => {
               <CardHeader title={product.title} subheader={product.subheader} />
               <CardMedia
                 component="img"
-                height="194"
+                height="250"
                 image={product.image}
                 alt={product.title}
               />

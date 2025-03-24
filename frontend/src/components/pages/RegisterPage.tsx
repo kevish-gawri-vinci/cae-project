@@ -191,7 +191,7 @@ const RegisterPage = () => {
         sx={{
           margin: 'auto',
           padding: 3,
-          width: { xs: '100%', sm: '50%' },
+          width: { xs: '100%', sm: '60%' },
           display: 'flex',
           flexDirection: 'column',
           backgroundColor: 'primary.light',
