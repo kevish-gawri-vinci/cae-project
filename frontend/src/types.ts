@@ -1,9 +1,3 @@
-interface Drink {
-  title: string;
-  image: string;
-  volume: string;
-  price: string;
-}
 
 interface UserContextType {
   authenticatedUser: MaybeAuthenticatedUser;
@@ -26,14 +20,58 @@ interface AuthenticatedUser {
   email: string;
   firstName: string;
   token: string;
+
 }
+
+interface Photo {
+  url: string;
+}
+
 
 type MaybeAuthenticatedUser = AuthenticatedUser | undefined;
 
+interface Product {
+  id: number;
+  name: string;
+  description: string;
+  unite: string;
+  type: string;
+}
+
+interface BasketContextType {
+  basket: Basket;
+  addToBasket: (batch: Batch) => void;
+  removeFromBasket: (id: number) => void;
+  clearBasket: () => void;
+}
+
+interface Basket{
+  basket: Batch[];
+}
+
+interface Batch {
+  id: number;
+  produit: Product;
+  unitPrice: number;
+  disponibilityDate: Date;
+  price: number;
+  photo: Photo;
+  stock: number;
+  quantitySolde: number;
+  quantityReserved: number;
+}
+
+
 export type {
-  Drink,
   User,
   AuthenticatedUser,
   MaybeAuthenticatedUser,
   UserContextType,
+  Product,
+  Photo,
+  BasketContextType,
+  Batch, Basket
+
 };
+
+

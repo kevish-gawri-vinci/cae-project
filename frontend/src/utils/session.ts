@@ -1,3 +1,4 @@
+
 import { AuthenticatedUser, MaybeAuthenticatedUser } from '../types';
 
 const storeAuthenticatedUser = (authenticatedUser: AuthenticatedUser) => {
