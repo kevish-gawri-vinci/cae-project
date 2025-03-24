@@ -1,5 +1,6 @@
 package be.vinci.ipl.cae.models.entities;
 
+import be.vinci.ipl.cae.models.enums.Role;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -46,4 +47,7 @@ public class User {
 
   @Column(nullable = false)
   private Date inscriptionDate;
+
+  @Column(name = "role", nullable = false)
+  private Role role;
 }

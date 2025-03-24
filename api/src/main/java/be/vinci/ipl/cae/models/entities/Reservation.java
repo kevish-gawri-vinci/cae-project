@@ -28,7 +28,7 @@ public class Reservation {
 
   @ManyToOne
   @JoinColumn(name = "customer", nullable = false)
-  private Customer customer;
+  private User customer;
 
   @Column(name = "status", nullable = false)
   private ReservationStatus status;

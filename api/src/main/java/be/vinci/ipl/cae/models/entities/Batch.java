@@ -38,7 +38,6 @@ public class Batch {
   @JoinColumn(name = "photo", nullable = false)
   private Photo photo;
 
-  //TODO column status
   @Column(name = "status", nullable = false)
   private BatchStatus status;
 
@@ -48,7 +47,7 @@ public class Batch {
   @Column(name = "availability_date", nullable = false)
   private LocalDate availabilityDate;
 
-  @Column(name = "delivery_date", nullable = false)
+  @Column(name = "delivery_date", nullable = true)
   private LocalDate deliveryDate;
 
   @Column(name = "available_quantity", nullable = false)
