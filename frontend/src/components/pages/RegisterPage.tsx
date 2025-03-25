@@ -45,58 +45,46 @@ const RegisterPage = () => {
 
   const validatePassword = (password: string): boolean => {
     const minLength = 8;
-    const hasUpperCase = /[A-Z]/.test(password);
-    const hasLowerCase = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-    const hasSpecialChar = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
-
     if (password.length < minLength) {
       setPasswordError(
         `Le mot de passe doit contenir au moins ${minLength} caractères`,
       );
       return false;
     }
-
-    if (!hasUpperCase) {
+    if (!/[A-Z]/.test(password)) {
       setPasswordError(
         'Le mot de passe doit contenir au moins une lettre majuscule',
       );
       return false;
     }
-
-    if (!hasLowerCase) {
+    if (!/[a-z]/.test(password)) {
       setPasswordError(
         'Le mot de passe doit contenir au moins une lettre minuscule',
       );
       return false;
     }
-
-    if (!hasNumber) {
+    if (!/[0-9]/.test(password)) {
       setPasswordError('Le mot de passe doit contenir au moins un chiffre');
       return false;
     }
-
-    if (!hasSpecialChar) {
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
       setPasswordError(
         'Le mot de passe doit contenir au moins un caractère spécial',
       );
       return false;
     }
-
     setPasswordError('');
     return true;
   };
 
-  const validateNoDigits = (value: string, fieldName: string): boolean => {
-    const hasDigits = /\d/.test(value);
-    if (hasDigits) {
-      setFieldErrors((prev) => ({
-        ...prev,
+  const validateNoInt = (value: string, fieldName: string): boolean => {
+    if (/\d/.test(value)) {
+      setFieldErrors({
         [fieldName]: 'Ce champ ne doit pas contenir de chiffres.',
-      }));
+      });
       return false;
     }
-    setFieldErrors((prev) => ({ ...prev, [fieldName]: '' }));
+    setFieldErrors({ [fieldName]: '' });
     return true;
   };
 
@@ -107,8 +95,8 @@ const RegisterPage = () => {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
-    if (['lastName', 'firstName', 'city', 'country'].includes(name)) {
-      validateNoDigits(value, name);
+    if (['lastName', 'firstName', 'city', 'country', 'title'].includes(name)) {
+      validateNoInt(value, name);
     }
 
     setFormData({ ...formData, [name]: value });
@@ -129,20 +117,6 @@ const RegisterPage = () => {
         newErrorFields[key] = true;
       }
     });
-
-    let hasFieldErrors = false;
-    ['lastName', 'firstName', 'city', 'country'].forEach((field) => {
-      const value = formData[field as keyof typeof formData];
-      if (value && !validateNoDigits(value, field)) {
-        newErrorFields[field] = true;
-        hasFieldErrors = true;
-      }
-    });
-
-    if (hasFieldErrors) {
-      setErrorFields(newErrorFields);
-      return;
-    }
 
     const confirmPasswordError = formData.password !== confirmPassword;
     if (confirmPasswordError) {
@@ -215,11 +189,16 @@ const RegisterPage = () => {
       </Backdrop>
       <Box
         sx={{
-          margin: 2,
+          margin: 'auto',
           padding: 3,
+          width: { xs: '100%', sm: '60%' },
+          display: 'flex',
+          flexDirection: 'column',
           backgroundColor: 'primary.light',
           borderRadius: 4,
           boxShadow: 2,
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         <Typography variant="h5" fontWeight="bold" gutterBottom>

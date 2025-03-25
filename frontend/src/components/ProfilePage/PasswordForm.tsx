@@ -4,7 +4,11 @@ import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types';
 
 interface PasswordFormProps {
-  onSubmit: (email: string, currentPassword: string, newPassword: string) => void;
+  onSubmit: (
+    email: string,
+    currentPassword: string,
+    newPassword: string,
+  ) => void;
 }
 
 const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
@@ -23,7 +27,9 @@ const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
     const hasSpecialChar = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
 
     if (password.length < minLength) {
-      setError(`Le mot de passe doit contenir au moins ${minLength} caractères`);
+      setError(
+        `Le mot de passe doit contenir au moins ${minLength} caractères`,
+      );
       return false;
     }
 
