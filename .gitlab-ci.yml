@@ -50,35 +50,16 @@ frontend test:
       - frontend/coverage/
 
 
-e2e-tests:
-  stage: e2e
-  image: mcr.microsoft.com/playwright:v1.51.0-jammy
-  services:
-    - docker:dind
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-  before_script:   
-    - apt update -y
-    - wget https://download.oracle.com/java/21/latest/jdk-21_linux-x64_bin.deb
-    - apt install ./jdk-21_linux-x64_bin.deb
-    - apt install -y maven docker-compose-v2
-    - docker compose -f api/docker-compose.yaml up --build -d
-    - sleep 5
-    - cd api
-    - mvn clean spring-boot:run -Dspring-boot.run.profiles=test &
-    - sleep 30
-    - cd ../frontend
-    - npm install
-    - npm run dev &
-    - sleep 30
-    - cd ../e2e
-    - npm install
-  script:
-    - npx playwright test
-  artifacts:
-    paths:
-      - e2e/playwright-report/
-      - e2e/test-results/
+  e2e:
+    container_name: e2e-prod
+    image: e2e-prod
+    build: ./e2e
+    environment:
+      NODE_ENV: production
+    depends_on:
+      - api
+      - frontend
+    entrypoint: ["sh", "-c", "sleep 20 && npx playwright test"]
 
 deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
