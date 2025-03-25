@@ -54,7 +54,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     const verifyDate = (basket: Basket) => {
         const recentDate = getEarliestDisponibilityDate(basket);
         if (!recentDate) return true;
-        if (recentDate > basket.date) {
+        if (recentDate.getTime() < basket.date.getTime()) {
           alert('La date de réservation est antérieure à la date de disponibilité du produit.');
           return false;    
         } 

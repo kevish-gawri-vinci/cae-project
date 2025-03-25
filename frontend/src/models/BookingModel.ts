@@ -2,11 +2,14 @@ import { Basket } from "../types";
 import {getAuthenticatedUser} from '../utils/session';
 
 
-const apiBookingUrl = 'http://localhost:3000/booking';
+const apiBookingUrl = "https://httpdump.app/dumps/0ddd4dfe-ac4f-4a66-96a0-45e2e2fba0c8";
+
 
 export const booking = async (basket: Basket) => {
+    const payload = { basket, user: getAuthenticatedUser() };
+    console.log('booking::payload:', payload);
     try {
-        const response = await fetch(`${apiBookingUrl}/booking`, {
+        const response = await fetch(`${apiBookingUrl}`, {
         method: 'POST',
         body: JSON.stringify({ basket, user: getAuthenticatedUser() }),
         
