@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: CAE exercices demo API
-  description: API de démonstration pour le cours de CAE exercices
+  title: CAE project group 04
+  description: Documentation de l'API du projet CAE du groupe 04 (2BIN3)
   version: 1.0.0
 servers:
   - url: 'http://localhost:3000'
@@ -76,10 +76,241 @@ paths:
         '401':
           description: Token invalide
 
+  /auths/register-producer:
+    post:
+      summary: Créer un compte Producteur
+      description: Enregistre le producteur dans la base de données
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+      requestBody:
+        content:
+          application/json:
+            description: Données du producteur
+            schema:
+                type: object
+                properties:
+                  email:
+                    type: string
+                  password:
+                    type: string
+                  address:
+                    type: string
+                  firstName:
+                    type: string
+                  lastName:
+                    type: string
+                  phoneNumber:
+                    type: string
+                  companyName:
+                    type: string
+      responses:
+        '200':
+          description: Inscription réussie, renvoie une réponse vide
+        '400':
+          description: Requête mal formée
+        '401':
+          description: Pas d'autorisation
+        '409':
+          description: Utilisateur avec ce mail déjà existant
+        '500':
+          description: Erreur interne au serveur
 
+  /auths/register-manager:
+    post:
+      summary: Créer un compte gestionnaire
+      description: Inscription d'un gestionnaire
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+      requestBody:
+        required: true
+        description: Informations du client
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterCredentials'
+      responses:
+        '200':
+          description: Inscription réussie, renvoie une réponse vide
+        '400':
+          description: Requête mal formée
+        '401':
+          description: Non autorisé
+        '409':
+          description: Utilisateur déjà existant
+        '500':
+          description: Erreur interne au serveur
 
+  /product/create:
+    post:
+      summary: Créer un nouveau produit
+      description: Création d'un nouveau produit (page ajout batch)
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+      requestBody:
+        required: true
+        description: Informations du client
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  format: "[vegetable, dairy, ...]"
+                unit:
+                  type: string
+                  format: "[kg, g, pc]"
+                description:
+                  type: string
+                name:
+                  type: string
 
+      responses:
+        '200':
+          description: Produit ajouté avec succès.
+          content:
+            application/json:
+              description: ID du produit crée
+              schema:
+                type: object
+                properties:
+                  productId:
+                    type: string
+        '400':
+          description: Requête mal formée
+        '401':
+          description: Non autorisé
+        '500':
+          description: Erreur interne au serveur
 
+  /batch/create:
+    post:
+      summary: Proposer un nouveau batch
+      description: Création d'un nouveau batch
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+      requestBody:
+        required: true
+        description: Informations du nouveau batch
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                productId:
+                  type: int
+                  description: id du produit
+                unitPrice:
+                  type: double
+                quantity:
+                  type: string
+                name:
+                  type: string
+
+      responses:
+        '200':
+          description: Produit ajouté avec succès.
+          content:
+            application/json:
+              description: ID du produit crée
+              schema:
+                type: object
+                properties:
+                  productId:
+                    type: string
+        '400':
+          description: Requête mal formée
+        '401':
+          description: Non autorisé
+        '500':
+          description: Erreur interne au serveur
+
+  /reservation/finalise:
+    post:
+      summary: Finaliser la réservation
+      description: Création d'une nouvelle réservation
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+      requestBody:
+        required: true
+        description: Informations de la réservation
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                retrievalDate:
+                  type: Date
+                  description: date de la récupération
+                products:
+                  type: object
+                  format: "{
+                             id: int,
+                             quantity: int
+                  }"
+
+      responses:
+        '200':
+          description: Reservation ajoutée avec succès.
+          content:
+            application/json:
+              description: Réponse vide
+        '400':
+          description: Requête mal formée
+        '401':
+          description: Non autorisé
+        '500':
+          description: Erreur interne au serveur
+
+  /product/get-all:
+    get:
+      summary: Récupérer tous les articles
+      responses:
+        '200':
+          description: Requête réussie.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    productId:
+                      type: integer
+                    productName:
+                      type: string
+                    unitType:
+                      type: string
+                      description: Type d'unité (kg, g, ...)
+                    photoUrl:
+                      type: string
+                    description:
+                      type: string
+                    unitPrice:
+                      type: number
+                      format: double
+        '500':
+          description: Erreur interne au serveur.
 
 components:
   securitySchemes:
