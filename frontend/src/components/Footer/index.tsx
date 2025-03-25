@@ -1,10 +1,4 @@
-import {
-  Box,
-  Container,
-  Typography,
-  useTheme,
-  IconButton,
-} from '@mui/material';
+import { Box, Container, Typography, useTheme, Icon } from '@mui/material';
 import {
   Facebook,
   Instagram,
@@ -46,27 +40,15 @@ const Footer = () => {
 
         {/* Réseaux sociaux */}
         <Box sx={{ mt: 2 }}>
-          <IconButton
-            href="https://facebook.com"
-            target="_blank"
-            color="inherit"
-          >
+          <Icon sx={{ mr: 2 }}>
             <Facebook />
-          </IconButton>
-          <IconButton
-            href="https://instagram.com"
-            target="_blank"
-            color="inherit"
-          >
+          </Icon>
+          <Icon sx={{ mr: 2 }}>
             <Instagram />
-          </IconButton>
-          <IconButton
-            href="https://twitter.com"
-            target="_blank"
-            color="inherit"
-          >
+          </Icon>
+          <Icon>
             <Twitter />
-          </IconButton>
+          </Icon>
         </Box>
 
         {/* Mentions légales */}

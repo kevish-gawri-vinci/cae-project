@@ -84,13 +84,12 @@ const Body = () => {
       }}
       maxWidth="sm"
     >
-      <div style={{ width: 600 }}>
+      <div style={{ width: 700 }}>
         <Slider {...settings}>
           {products.map((product, index) => (
             <Card
               key={index}
               sx={{
-                width: 1000,
                 bgcolor: 'primary.main',
                 color: 'secondary',
               }}
