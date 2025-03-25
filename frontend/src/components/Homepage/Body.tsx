@@ -30,7 +30,7 @@ const products = [
     price: '1,50 €',
   },
   {
-    title: 'Steak de Wagyu de la ferme',
+    title: 'Steak de Wagyu de la ferme Shepard',
     subheader: 'Mise en vente le 20 mars 2025',
     image: wagyu,
     description:
@@ -84,7 +84,7 @@ const Body = () => {
       }}
       maxWidth="sm"
     >
-      <div style={{ maxWidth: 345 }}>
+      <div style={{ width: 600 }}>
         <Slider {...settings}>
           {products.map((product, index) => (
             <Card
