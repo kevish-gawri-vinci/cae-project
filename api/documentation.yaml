@@ -5,12 +5,30 @@ info:
   version: 1.0.0
 servers:
   - url: 'http://localhost:3000'
-paths:
 
+
+tags:
+  - name: Public
+    description: "🌎 **Accessible à tout le monde**"
+    x-displayName: "🌎 Public"
+  - name: Gestionnaire
+    description: "🔴 **Endpoints réservés aux gestionnaires**"
+    x-displayName: "🛑 Manager Only"
+  - name: Client
+    description: "🔵 **Endpoints accessibles aux clients**"
+    x-displayName: "👤 Customer Access"
+  - name: Producteur
+    description: "🟢 **Endpoints reservés aux producteurs**"
+    x-displayName: "🟢 Producer Only"
+  
+
+paths:
   /auths/login:
     post:
       summary: Connexion
       description: Connexion d'un client
+      tags:
+        - Public
       requestBody:
         required: true
         description: Identifiants de connexion
@@ -37,6 +55,8 @@ paths:
     post:
       summary: Inscription
       description: Inscription d'un client
+      tags:
+        - Public
       requestBody:
         required: true
         description: Informations du client
@@ -58,13 +78,14 @@ paths:
     post:
       summary: Vérification de la session
       description: Vérifie la validité du token JWT du header
+      tags:
+        - Public
       parameters:
         - in: header
           name: Authorization
           schema:
             type: string
-            example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1hbmFnZXIiLCJpYXQiOjE1MTYyMzkwMjJ9.4TJok9J)
-#            $ref: '#/components/schemas/TokenInHeader'
+            examples: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1hbmFnZXIiLCJpYXQiOjE1MTYyMzkwMjJ9.4TJok9J
       responses:
         '200':
           description: Token valide, reçoit un nouveau token
@@ -76,10 +97,12 @@ paths:
         '401':
           description: Token invalide
 
-  /auths/register-producer:
+  /auths/register/producer:
     post:
       summary: Créer un compte Producteur
       description: Enregistre le producteur dans la base de données
+      tags:
+        - Gestionnaire
       parameters:
         - in: header
           name: Authorization
@@ -119,10 +142,12 @@ paths:
         '500':
           description: Erreur interne au serveur
 
-  /auths/register-manager:
+  /auths/register/manager:
     post:
       summary: Créer un compte gestionnaire
       description: Inscription d'un gestionnaire
+      tags:
+        - Gestionnaire
       parameters:
         - in: header
           name: Authorization
@@ -152,6 +177,8 @@ paths:
     post:
       summary: Créer un nouveau produit
       description: Création d'un nouveau produit (page ajout batch)
+      tags:
+        - Producteur
       parameters:
         - in: header
           name: Authorization
@@ -195,10 +222,12 @@ paths:
         '500':
           description: Erreur interne au serveur
 
-  /batch/create:
+  /batches/new:
     post:
       summary: Proposer un nouveau batch
       description: Création d'un nouveau batch
+      tags:
+        - Producteur
       parameters:
         - in: header
           name: Authorization
@@ -214,10 +243,10 @@ paths:
               type: object
               properties:
                 productId:
-                  type: int
+                  type: number
                   description: id du produit
                 unitPrice:
-                  type: double
+                  type: number
                 quantity:
                   type: string
                 name:
@@ -241,50 +270,18 @@ paths:
         '500':
           description: Erreur interne au serveur
 
-  /reservation/finalise:
-    post:
-      summary: Finaliser la réservation
-      description: Création d'une nouvelle réservation
+  /batch/past:
+    get:
+      summary: Récupérer tout les batchs vendus dans le passé
+      description: Reequête reservé
+      tags:
+        - Producteur
       parameters:
         - in: header
           name: Authorization
           schema:
             type: string
             format: Bearer {token}
-      requestBody:
-        required: true
-        description: Informations de la réservation
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                retrievalDate:
-                  type: Date
-                  description: date de la récupération
-                products:
-                  type: object
-                  format: "{
-                             id: int,
-                             quantity: int
-                  }"
-
-      responses:
-        '200':
-          description: Reservation ajoutée avec succès.
-          content:
-            application/json:
-              description: Réponse vide
-        '400':
-          description: Requête mal formée
-        '401':
-          description: Non autorisé
-        '500':
-          description: Erreur interne au serveur
-
-  /product/get-all:
-    get:
-      summary: Récupérer tous les articles
       responses:
         '200':
           description: Requête réussie.
@@ -312,6 +309,173 @@ paths:
         '500':
           description: Erreur interne au serveur.
 
+  /batches/active:
+    get:
+      summary: Récupérer tout les batchs actuellement en vente du producteur
+      description: Reequête reservé
+      tags:
+        - Producteur
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+      responses:
+        '200':
+          description: Requête réussie.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    productId:
+                      type: integer
+                    productName:
+                      type: string
+                    unitType:
+                      type: string
+                      description: Type d'unité (kg, g, ...)
+                    photoUrl:
+                      type: string
+                    description:
+                      type: string
+                    unitPrice:
+                      type: number
+                      format: double
+        '500':
+          description: Erreur interne au serveur.
+
+  /batches/approve/{id}: # Not for iteration 2
+    post:
+      summary: Approuver un batch
+      description: Requête réservée pour les gestionnaires
+      tags:
+        - Gestionnaire
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: int
+      responses:
+        '200':
+          description: Requête approuvée, réponse vide
+        '400':
+          description: Requête malformée
+        '401':
+          description: Action non autorisée
+        '500':
+          description: Erreur interne au serveur
+
+  /reservation/finalise:
+    post:
+      summary: Finaliser la réservation
+      description: Création d'une nouvelle réservation
+      tags:
+        - Client
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+      requestBody:
+        required: true
+        description: Informations de la réservation
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                retrievalDate:
+                  type: Date
+                  description: date de la récupération
+                products:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: int
+                      quantity:
+                        type: int
+
+      responses:
+        '200':
+          description: Reservation ajoutée avec succès.
+          content:
+            application/json:
+              description: Réponse vide
+        '400':
+          description: Requête mal formée
+        '401':
+          description: Non autorisé
+        '500':
+          description: Erreur interne au serveur
+
+  /products/all:
+    get:
+      summary: Récupérer tous les articles
+      tags:
+        - Public
+      responses:
+        '200':
+          description: Requête réussie.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    productId:
+                      type: integer
+                    productName:
+                      type: string
+                    unitType:
+                      type: string
+                      description: Type d'unité (kg, g, ...)
+                    photoUrl:
+                      type: string
+                    description:
+                      type: string
+                    unitPrice:
+                      type: number
+                      format: double
+        '500':
+          description: Erreur interne au serveur.
+
+  /products/types:
+    get:
+      summary: Récupérer tous les types de produits disponibles (pour le formulaire d'ajout d'article et home page)
+      tags:
+        - Public
+      responses:
+        '200':
+          description: Requête réussie.
+          content:
+            application/json:
+              schema:
+                enum: [vegetable, fruit, bakery, meat, dairy, drink, other]
+                  
+                  
+        '500':
+          description: Erreur interne au serveur.
+
+
+
+
+
+
+
 components:
   securitySchemes:
     bearerAuth:
@@ -332,12 +496,25 @@ components:
     AuthenticatedUser:
       type: object
       properties:
-        firstname:
+        title:
+            type: string
+            example:
+        firstName:
           type: string
-          example: Jean-François
+          example: Emmanuel
+        lastName:
+            type: string
+            example: Macron
         token:
           type: string
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1hbmFnZXIiLCJpYXQiOjE1MTYyMzkwMjJ9.4TJok9J
+        role:
+          type: string
+          enum: 
+            - "manager"
+            - "producer"
+            - "customer"
+            - "volunteer"
     TokenInHeader:
       type: object
       properties:
