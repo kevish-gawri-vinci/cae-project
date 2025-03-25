@@ -96,7 +96,41 @@ paths:
                 $ref: '#/components/schemas/AuthenticatedUser'
         '401':
           description: Token invalide
+  /user/change-password:
+    post:
+      summary: Changer le password
+      description: Changer le password du client
+      tags:
+        - Client
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            examples: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1hbmFnZXIiLCJpYXQiOjE1MTYyMzkwMjJ9.4TJok9J
+      requestBody:
+        required: true
+        description: Objet contenant le password actuel et le nouveau
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword:
+                  type: string
+                newPassword:
+                  type: string
 
+      responses:
+        '200':
+          description: Token valide, reçoit un nouveau token
+          content:
+            application/json:
+              description: Réponse vide
+        '401':
+          description: Password incorrect
+        '500':
+          description: Erreur interne au serveur
   /auths/register/producer:
     post:
       summary: Créer un compte Producteur
