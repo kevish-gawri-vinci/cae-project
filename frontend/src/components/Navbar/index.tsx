@@ -29,13 +29,19 @@ const NavBar = () => {
         </Button>
         {authenticatedUser ? (
           <>
-            <Button color="inherit" onClick={() => clearUser()}>
+            <Button
+              color="inherit"
+              onClick={() => clearUser()}
+              size="large"
+              sx={{ fontSize: '1.5rem' }}
+            >
               Se déconnecter
             </Button>
             <Button
               color="inherit"
               onClick={() => navigate('/profile')}
               size="large"
+              sx={{ fontSize: '1.5rem' }}
             >
               Mon profil
             </Button>
