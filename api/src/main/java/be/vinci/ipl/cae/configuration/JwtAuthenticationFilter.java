@@ -56,22 +56,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     String token = request.getHeader("Authorization");
     if (token != null) {
       System.out.println("Dans le filtre, token " + " " + token);
-      Map<String, String> tokenData = userService.verifyJwtToken(token.replace("Bearer ", ""));
-      String email = tokenData.get("email");
-      String role = tokenData.get("role");
-
-      if (!tokenData.isEmpty()) {
+      String email = userService.verifyJwtToken(token.replace("Bearer ", ""));
+      if (email != null) {
         User user = userService.readOneFromEmail(email);
-        System.out.println("userFOund in filter " + user.getEmail());
+        System.out.println("userFOund in filter " + user.getEmail() + " " + user.getRole());
+        Role role = user.getRole();
         if (user != null) {
           List<GrantedAuthority> authorities = new ArrayList<>();
-          if (Role.MANAGER.compare(role)) {
+          if (Role.MANAGER.equals(role)) {
             authorities.add(new SimpleGrantedAuthority("ROLE_MANAGER"));
-          } else if (Role.CUSTOMER.compare(role)) {
+          } else if (Role.CUSTOMER.equals(role)) {
             authorities.add(new SimpleGrantedAuthority("ROLE_CUSTOMER"));
-          } else if (Role.PRODUCER.compare(role)) {
+          } else if (Role.PRODUCER.equals(role)) {
             authorities.add(new SimpleGrantedAuthority("ROLE_PRODUCER"));
-          } else if (Role.VOLUNTEER.compare(role)) {
+          } else if (Role.VOLUNTEER.equals(role)) {
             authorities.add(new SimpleGrantedAuthority("ROLE_VOLUNTEER"));
           } else {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid role");

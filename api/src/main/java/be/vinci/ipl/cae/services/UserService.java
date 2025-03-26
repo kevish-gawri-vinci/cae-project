@@ -62,15 +62,11 @@ public class UserService {
    * @param token the token to verify
    * @return the username if the token is valid, null otherwise
    */
-  public Map<String, String> verifyJwtToken(String token) {
+  public String verifyJwtToken(String token) {
     try {
-      DecodedJWT jwt = JWT.require(algorithm).build().verify(token);
-      Map<String, String> userInfo = new HashMap<>();
-      userInfo.put("email", jwt.getClaim("email").asString());
-      userInfo.put("role", jwt.getClaim("role").asString());
-      return userInfo;
+      return JWT.require(algorithm).build().verify(token).getClaim("email").asString();
     } catch (Exception e) {
-      return new HashMap<>();
+      return null;
     }
   }
 

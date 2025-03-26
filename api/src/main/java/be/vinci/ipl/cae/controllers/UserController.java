@@ -32,7 +32,7 @@ public class UserController {
   }
 
   // Extracted method to handle token verification and user retrieval
-  private Map<String, String> extractAndVerifyToken(String token) {
+  private String extractAndVerifyToken(String token) {
     String extractedToken = token.replace("Bearer ", "");
     return userService.verifyJwtToken(extractedToken);
   }
@@ -47,8 +47,7 @@ public class UserController {
   @PreAuthorize("hasRole('ROLE_CUSTOMER')")
   public ResponseEntity<AuthenticatedUser> updateToken(
       @RequestHeader("Authorization") String token) {
-    Map<String, String> tokenData = extractAndVerifyToken(token);
-    String email = tokenData.get("email");
+    String email = extractAndVerifyToken(token);
 
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
 
@@ -71,8 +70,7 @@ public class UserController {
    */
   @GetMapping("/profile")
   public ResponseEntity<User> getProfile(@RequestHeader("Authorization") String token) {
-    Map<String, String> tokenData = extractAndVerifyToken(token);
-    String email = tokenData.get("email");
+    String email = extractAndVerifyToken(token);
 
     if (email == null) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
