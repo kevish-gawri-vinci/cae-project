@@ -48,11 +48,23 @@ interface BasketContextType {
   removeFromBasket: (id: number) => void;
   clearBasket: () => void;
   verifyDate: (basket: Basket) => boolean;
+  updateQuandtityReserved: (id: number, quantity: number) => void;
 }
 
 interface Basket{
-  basket: Batch[];
+  batchs: Batch[];
   date: Date;
+}
+
+interface Products {
+  id: number;
+  quantity: number;
+}
+
+
+interface fetchBasket {
+  products: Products[];
+  RetrievalDate: Date;
 }
 
 interface Batch {
@@ -76,7 +88,9 @@ export type {
   Product,
   Photo,
   BasketContextType,
-  Batch, Basket
+  Batch, Basket,
+  Products,
+  fetchBasket
 
 };
 

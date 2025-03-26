@@ -1,18 +1,22 @@
-import React, { useState } from 'react';
-import { Batch } from '../../types';
+import React, { useEffect, useState } from 'react';
+import { BasketContextType, Batch } from '../../types';
 import { Button, ButtonGroup, Card, CardContent, CardMedia, Typography } from '@mui/material';
+import { BasketContext } from '../../contexts/BasketContext';
 
 interface OneProduitProps {
     batch: Batch;
 }
 
 const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
+    const { updateQuandtityReserved} = useContext(BasketContext);
     const [quantity, setQuantity] = useState(1);
 
     const increaseQuantity = () => setQuantity(q => q + 1);
     const decreaseQuantity = () => setQuantity(q => (q > 1 ? q - 1 : 1));
 
-    
+    useEffect(() => {
+        updateQuandtityReserved(batch.id, quantity);
+    }, [quantity]);
 
     return (
         <Card sx={{ display: "flex", alignItems: "center", padding: 2, borderRadius: 2, maxWidth: 400 }}>
@@ -39,3 +43,7 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
 };
 
 export default OneProduit;
+function useContext(BasketContext: React.Context<BasketContextType>): { updateQuandtityReserved: any; } {
+    throw new Error('Function not implemented.');
+}
+
