@@ -31,7 +31,7 @@ public class UserController {
   }
 
   // Extracted method to handle token verification and user retrieval
-  private String extractAndVerifyToken(String token) {
+  private Map<String, String> extractAndVerifyToken(String token) {
     String extractedToken = token.replace("Bearer ", "");
     return userService.verifyJwtToken(extractedToken);
   }
@@ -45,18 +45,18 @@ public class UserController {
   @PostMapping("/me")
   public ResponseEntity<AuthenticatedUser> updateToken(
       @RequestHeader("Authorization") String token) {
-    String email = extractAndVerifyToken(token);
-    if (email == null) {
-      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-    }
+    Map<String, String> tokenData = extractAndVerifyToken(token);
+    String email = tokenData.get("email");
 
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-    String newToken = userService.createJwtToken(email);
+
     User user = userService.readOneFromEmail(email);
     authenticatedUser.setFirstName(user.getFirstName());
     authenticatedUser.setLastName(user.getLastName());
     authenticatedUser.setAddress(user.getAddress());
     authenticatedUser.setPhoneNumber(user.getPhoneNumber());
+
+    String newToken = userService.createJwtToken(email, user.getRole());
     authenticatedUser.setToken(newToken);
 
     return ResponseEntity.ok(authenticatedUser);
@@ -69,7 +69,8 @@ public class UserController {
    */
   @GetMapping("/profile")
   public ResponseEntity<User> getProfile(@RequestHeader("Authorization") String token) {
-    String email = extractAndVerifyToken(token);
+    Map<String, String> tokenData = extractAndVerifyToken(token);
+    String email = tokenData.get("email");
 
     if (email == null) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

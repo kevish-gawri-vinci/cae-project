@@ -2,10 +2,14 @@ package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.entities.User;
+import be.vinci.ipl.cae.models.enums.Role;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import com.auth0.jwt.interfaces.DecodedJWT;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -37,13 +41,16 @@ public class UserService {
   /**
    * Create a JWT token.
    *
-   * @param username the username to be included in the claim
+   * @param email the username to be included in the claim
+   * @param role is the role of the user to be included in the claim
+   *
    * @return the JWT token
    */
-  public String createJwtToken(String username) {
+  public String createJwtToken(String email, Role role) {
     return JWT.create()
             .withIssuer("auth0")
-            .withClaim("username", username)
+            .withClaim("email", email)
+            .withClaim("role", role.getRole())
             .withIssuedAt(new Date())
             .withExpiresAt(new Date(System.currentTimeMillis() + lifetimeJwt))
             .sign(algorithm);
@@ -55,11 +62,15 @@ public class UserService {
    * @param token the token to verify
    * @return the username if the token is valid, null otherwise
    */
-  public String verifyJwtToken(String token) {
+  public Map<String, String> verifyJwtToken(String token) {
     try {
-      return JWT.require(algorithm).build().verify(token).getClaim("username").asString();
+      DecodedJWT jwt = JWT.require(algorithm).build().verify(token);
+      Map<String, String> userInfo = new HashMap<>();
+      userInfo.put("email", jwt.getClaim("email").asString());
+      userInfo.put("role", jwt.getClaim("role").asString());
+      return userInfo;
     } catch (Exception e) {
-      return null;
+      return new HashMap<>();
     }
   }
 
@@ -77,7 +88,7 @@ public class UserService {
     }
     String firstname = user.getFirstName();
     String lastname = user.getLastName();
-    String token = createJwtToken(email);
+    String token = createJwtToken(email, user.getRole());
     String address = user.getAddress();
     String phoneNumber = user.getPhoneNumber();
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
@@ -119,7 +130,7 @@ public class UserService {
         return false;
       }
 
-      createOne(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+      createOne(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email, Role.CUSTOMER);
 
       return true;
     } catch (Exception e) {
@@ -141,14 +152,15 @@ public class UserService {
   /**
    * Create a new user.
    *
-   * @param title is the title of the client
-   * @param firstName the first name
-   * @param lastName the last name
-   * @param password the password
-   * @param address the address
-   * @param phoneNumber the phone number
+   * @param title           is the title of the client
+   * @param firstName       the first name
+   * @param lastName        the last name
+   * @param password        the password
+   * @param address         the address
+   * @param phoneNumber     the phone number
    * @param inscriptionDate the inscription date
-   * @param email the email
+   * @param email           the email
+   * @param role            the role
    */
   public void createOne(
       String title,
@@ -158,7 +170,8 @@ public class UserService {
       String address,
       String phoneNumber,
       Date inscriptionDate,
-      String email) {
+      String email,
+      Role role) {
     String hashedPassword = passwordEncoder.encode(password);
 
     User user = new User();
@@ -170,6 +183,7 @@ public class UserService {
     user.setPhoneNumber(phoneNumber);
     user.setInscriptionDate(inscriptionDate);
     user.setEmail(email);
+    user.setRole(role);
 
     userRepository.save(user);
   }

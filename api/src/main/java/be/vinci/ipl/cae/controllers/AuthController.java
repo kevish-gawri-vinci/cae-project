@@ -8,6 +8,7 @@ import be.vinci.ipl.cae.services.UserService;
 import java.util.Date;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -115,4 +116,25 @@ public class AuthController {
     return user;
   }
 
+  /**
+   * Register a new manager (only for managers).
+   *
+   * @return an empty success response if the user is created
+   */
+  @PostMapping("/register/manager")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public String registerNewManager () {
+    return "POST register a new Manager";
+  }
+
+  /**
+   * Register a new manager (only for managers).
+   *
+   * @return an empty success response if the user is created
+   */
+  @PostMapping("/register/producer")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public String registerNewProducer () {
+    return "POST register a new Producer";
+  }
 }
