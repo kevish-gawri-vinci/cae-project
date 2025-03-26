@@ -15,7 +15,7 @@ const NavBar = () => {
   return (
     <AppBar position="sticky" sx={{ marginBottom: 2, padding: 1 , width: '100%'}}>
       <Toolbar>
-        <BasketPopover />
+        
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
           <img src={logo} alt="Logo" style={{ height: 150 }} />
         </Button>
@@ -34,6 +34,7 @@ const NavBar = () => {
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
               Bonjour cher{authenticatedUser.firstName}
             </Typography>
+            <BasketPopover />
           </>
         ) : (
           <>
