@@ -14,11 +14,11 @@ const defaultBasketContext: BasketContextType = {
     batchs: [],
     date: new Date(),
   },
-  addToBasket: (batch: Batch) => {},
-  removeFromBasket: (id: number) => {},
+  addToBasket: () => {},
+  removeFromBasket: () => {},
   clearBasket: () => {},
-  verifyDate: (basket: Basket) => true,
-  updateQuandtityReserved: (id: number, quantity: number) => {},
+  verifyDate: () => true,
+  updateQuandtityReserved: () => {},
 };
 
 const BasketContext = createContext<BasketContextType>(defaultBasketContext);

@@ -43,7 +43,7 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
 };
 
 export default OneProduit;
-function useContext(BasketContext: React.Context<BasketContextType>): { updateQuandtityReserved: any; } {
+function useContext(_BasketContext: React.Context<BasketContextType>): { updateQuandtityReserved: any; } {
     throw new Error('Function not implemented.');
 }
 
