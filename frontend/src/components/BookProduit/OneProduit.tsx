@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Batch } from '../../types';
 import { Button, ButtonGroup, Card, CardContent, CardMedia, Typography } from '@mui/material';
 import { BasketContext } from '../../contexts/BasketContext';
-import { b } from 'vitest/dist/chunks/suite.qtkXWc6R.js';
 
 interface OneProduitProps {
     batch: Batch;
