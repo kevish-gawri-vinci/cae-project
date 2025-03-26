@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { BasketContextType, Batch } from '../../types';
+import React, { useContext, useEffect, useState } from 'react';
+import { Batch } from '../../types';
 import { Button, ButtonGroup, Card, CardContent, CardMedia, Typography } from '@mui/material';
 import { BasketContext } from '../../contexts/BasketContext';
 
@@ -43,7 +43,5 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
 };
 
 export default OneProduit;
-function useContext(_BasketContext: React.Context<BasketContextType>): { updateQuandtityReserved: any; } {
-    throw new Error('Function not implemented.');
-}
+
 
