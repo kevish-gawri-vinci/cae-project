@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Batch } from '../../types';
 import { Button, ButtonGroup, Card, CardContent, CardMedia, Typography } from '@mui/material';
 import { BasketContext } from '../../contexts/BasketContext';
+import { b } from 'vitest/dist/chunks/suite.qtkXWc6R.js';
 
 interface OneProduitProps {
     batch: Batch;
@@ -16,7 +17,7 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
 
     useEffect(() => {
         updateQuandtityReserved(batch.id, quantity);
-    }, [quantity]);
+    }, [batch.id, quantity, updateQuandtityReserved]);
 
     return (
         <Card sx={{ display: "flex", alignItems: "center", padding: 2, borderRadius: 2, maxWidth: 400 }}>
