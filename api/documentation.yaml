@@ -79,7 +79,7 @@ paths:
       summary: Vérification de la session
       description: Vérifie la validité du token JWT du header
       tags:
-        - Public
+        - Client
       parameters:
         - in: header
           name: Authorization
