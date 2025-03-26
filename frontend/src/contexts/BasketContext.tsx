@@ -31,7 +31,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     storeBasket(basket.batchs);
-  }, [basket]);
+  }, [basket.batchs]);
 
   const addToBasket = (newBatch: Batch) => {
     setBasket((prevBasket) => {
