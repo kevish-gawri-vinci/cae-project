@@ -68,7 +68,7 @@ const ProfilePage = () => {
     newPassword: string,
   ) => {
     if (authenticatedUser) {
-      changePassword(email, currentPassword, newPassword)
+      changePassword(email, currentPassword, newPassword);
       setShowPasswordForm(false);
     }
   };

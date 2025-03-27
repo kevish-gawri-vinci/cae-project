@@ -30,7 +30,7 @@ const products = [
     price: '1,50 €',
   },
   {
-    title: 'Steak de Wagyu de la ferme',
+    title: 'Steak de Wagyu de la ferme Shepard',
     subheader: 'Mise en vente le 20 mars 2025',
     image: wagyu,
     description:
@@ -84,17 +84,20 @@ const Body = () => {
       }}
       maxWidth="sm"
     >
-      <div style={{ maxWidth: 345 }}>
+      <div style={{ width: 700 }}>
         <Slider {...settings}>
           {products.map((product, index) => (
             <Card
               key={index}
-              sx={{ maxWidth: 400, bgcolor: 'primary.main', color: 'secondary' }}
+              sx={{
+                bgcolor: 'primary.main',
+                color: 'secondary',
+              }}
             >
               <CardHeader title={product.title} subheader={product.subheader} />
               <CardMedia
                 component="img"
-                height="194"
+                height="250"
                 image={product.image}
                 alt={product.title}
               />
@@ -141,7 +144,6 @@ const Body = () => {
         </CardContent>
       </Card>
       <br />
-
 
       <Snackbar
         open={connected}

@@ -147,4 +147,94 @@ class UserServiceTest {
         verify(userRepository, times(1)).findByEmail(email);
     }
 
+    @Test
+    void shouldChangePasswordSuccessfully() {
+        // Arrange
+        User userMock = new User();
+        userMock.setEmail(email);
+        userMock.setPassword(hashedPassword);
+
+        when(userRepository.findByEmail(email)).thenReturn(userMock);
+        when(passwordEncoder.matches(password, userMock.getPassword())).thenReturn(true);
+        when(passwordEncoder.encode("NewSecurePassword123!")).thenReturn("hashedNewPassword");
+
+        // Act
+        boolean result = userService.changePassword(email, password, "NewSecurePassword123!");
+
+        // Assert
+        assertTrue(result, "Le mot de passe doit être changé avec succès.");
+        verify(userRepository, times(1)).save(userMock);
+    }
+
+    @Test
+    void shouldNotChangePasswordIfOldPasswordIsIncorrect() {
+        // Arrange
+        User userMock = new User();
+        userMock.setEmail(email);
+        userMock.setPassword(hashedPassword);
+
+        when(userRepository.findByEmail(email)).thenReturn(userMock);
+        when(passwordEncoder.matches("wrongPassword", userMock.getPassword())).thenReturn(false);
+
+        // Act & Assert
+        RuntimeException thrown = assertThrows(RuntimeException.class, () ->
+                userService.changePassword(email, "wrongPassword", "NewSecurePassword123!"),
+            "Changer le mot de passe avec un ancien mot de passe incorrect doit lever une exception.");
+
+        assertEquals("Ancien mot de passe incorrect", thrown.getMessage());
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void shouldNotChangePasswordIfNewPasswordIsTooShort() {
+        // Arrange
+        User userMock = new User();
+        userMock.setEmail(email);
+        userMock.setPassword(hashedPassword);
+
+        when(userRepository.findByEmail(email)).thenReturn(userMock);
+        when(passwordEncoder.matches(password, userMock.getPassword())).thenReturn(true);
+
+        // Act & Assert
+        RuntimeException thrown = assertThrows(RuntimeException.class, () ->
+                userService.changePassword(email, password, "short"),
+            "Le mot de passe trop court doit lever une exception.");
+
+        assertEquals("Le mot de passe doit contenir au moins 8 caractères", thrown.getMessage());
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void shouldNotChangePasswordIfUserNotFound() {
+        // Arrange
+        when(userRepository.findByEmail(email)).thenReturn(null);
+
+        // Act & Assert
+        RuntimeException thrown = assertThrows(RuntimeException.class, () ->
+                userService.changePassword(email, password, "NewSecurePassword123!"),
+            "Si l'utilisateur n'existe pas, une exception doit être levée.");
+
+        assertEquals("Utilisateur non trouvé", thrown.getMessage());
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void shouldNotChangePasswordIfFieldsAreEmpty() {
+        // Arrange
+        User userMock = new User();
+        userMock.setEmail(email);
+        userMock.setPassword(hashedPassword);
+        when(userRepository.findByEmail(email)).thenReturn(userMock);
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> userService.changePassword(email, "", "NewSecurePassword123!"),
+            "Si l'ancien mot de passe est vide, une exception doit être levée.");
+
+        assertThrows(RuntimeException.class, () -> userService.changePassword(email, password, ""),
+            "Si le nouveau mot de passe est vide, une exception doit être levée.");
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+
 }
