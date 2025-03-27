@@ -73,8 +73,6 @@ e2e tests:
   image: docker:latest
   services:
     - docker:20-dind
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
   before_script:
     - docker-compose up -d
   script:
