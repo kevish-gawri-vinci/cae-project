@@ -23,7 +23,7 @@ stages:          # List of stages for jobs, and their order of execution
   - deploy
 
 api test:
-  stage: api-test
+  stage: test
   image: maven:3.9.9-amazoncorretto-21
   script:
     - cd api
