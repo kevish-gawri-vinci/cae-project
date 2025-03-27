@@ -16,30 +16,44 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
 
-stages:          # List of stages for jobs, and their order of execution
+stages:
   - test
   - build
   - e2e
-  - deploy
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
 
 api test:
   stage: test
   image: maven:3.9.9-amazoncorretto-21
+  cache:
+    key:
+      files:
+        - api/pom.xml
+    paths:
+      - $CI_PROJECT_DIR/.m2/repository
   script:
     - cd api
     - mvn clean test
   artifacts:
     paths:
-      - api/target/reports/ # Checkstyle & CPD & PMD
-      - api/target/site/jacoco/ # Code coverage
+      - api/target/reports/
+      - api/target/site/
+      - api/target/surefire-reports/
 
 frontend test:
   stage: test
-  image: node:20
+  image: node:20-alpine
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules
   script:
     - cd frontend
-    - npm install
-    - npm run format
+    - npm ci
     - npm run lint
     - npm run coverage
   artifacts:
@@ -76,13 +90,3 @@ e2e tests:
     paths:
       - e2e/playwright-report/
       - e2e/test-results/
-
-      
-deploy-job:      # This job runs in the deploy stage.
-  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
-  environment: production
-  script:
-    - echo "Deploying application..."
-    - echo "Application successfully deployed."
-
-
