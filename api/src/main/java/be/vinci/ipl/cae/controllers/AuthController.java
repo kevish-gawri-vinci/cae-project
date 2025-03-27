@@ -123,18 +123,19 @@ public class AuthController {
    */
   @PostMapping("/register/manager")
   @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public String registerNewManager () {
+  public String registerNewManager() {
     return "POST register a new Manager";
   }
 
   /**
-   * Register a new manager (only for managers).
+   * Register a new producer (only for managers).
    *
+   * @role Manager
    * @return an empty success response if the user is created
    */
   @PostMapping("/register/producer")
   @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public String registerNewProducer () {
+  public String registerNewProducer() {
     return "POST register a new Producer";
   }
 }

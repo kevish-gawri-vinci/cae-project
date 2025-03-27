@@ -12,19 +12,36 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/products")
 public class ProductController {
+
+  /**
+   * Gets all the products currently in sale.
+   *
+   * @return list of products
+   */
   @GetMapping("/all")
   public String getAllProducts() {
     return "GET Products";
   }
 
+  /**
+   * Gets all the types in the database.
+   *
+   * @return list of types (strings)
+   */
   @GetMapping("/types")
   public String getTypes() {
     return "GET Types";
   }
 
+  /**
+   * Creates a new product (in add a batch page).
+   *
+   * @role Manager
+   * @return the id of the newly created product.
+   */
   @PostMapping("/new")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public String createNewProduct () {
+  public String createNewProduct() {
     return "Product created!";
   }
 }

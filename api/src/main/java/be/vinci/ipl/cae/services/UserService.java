@@ -7,9 +7,6 @@ import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import com.auth0.jwt.interfaces.DecodedJWT;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -126,7 +123,16 @@ public class UserService {
         return false;
       }
 
-      createOne(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email, Role.CUSTOMER);
+      createOne(
+          title,
+          firstName,
+          lastName,
+          password,
+          address,
+          phoneNumber,
+          inscriptionDate,
+          email,
+          Role.CUSTOMER);
 
       return true;
     } catch (Exception e) {

@@ -21,6 +21,7 @@ public enum Role {
 
   /**
    * Compares if the enum is equal to the role.
+   *
    * @param name is the role in string
    * @return true if equal
    */
