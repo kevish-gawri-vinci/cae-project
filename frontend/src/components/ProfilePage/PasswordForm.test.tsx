@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import PasswordForm from './PasswordForm';
 import { UserContext } from '../../contexts/UserContext';
 import { describe, expect, test, vi, beforeEach } from 'vitest';
+import { UserContextType } from '../../types';
 
 // Mock user data
 const mockUser = {
@@ -26,7 +27,7 @@ const mockUserContext = {
 };
 
 // Render utility for tests
-const renderWithContext = (context: never) => {
+const renderWithContext = (context: UserContextType) => {
   return render(
     <UserContext.Provider value={context}>
       <PasswordForm onSubmit={mockChangePassword} />
