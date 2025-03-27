@@ -26,7 +26,7 @@ const mockUserContext = {
 };
 
 // Render utility for tests
-const renderWithContext = (context: any) => {
+const renderWithContext = (context: never) => {
   return render(
     <UserContext.Provider value={context}>
       <PasswordForm onSubmit={mockChangePassword} />

@@ -31,10 +31,9 @@ const renderWithContext = () => {
       </UserContext.Provider>
     </MemoryRouter>,
   );
-};   
+};
 
 describe('ProfilePage', () => {
-
   test("Affiche les informations de l'utilisateur s'il est connecté", async () => {
     renderWithContext();
     expect(screen.getByText('John Doe')).toBeTruthy();
