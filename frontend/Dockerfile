@@ -16,6 +16,4 @@ WORKDIR /usr/share/nginx/html
 
 COPY --from=build /app/dist .
 
-EXPOSE 5172
-
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE 80
