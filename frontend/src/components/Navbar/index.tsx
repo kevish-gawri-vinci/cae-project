@@ -11,20 +11,38 @@ const NavBar = () => {
   const navigate = useNavigate();
 
   return (
-    <AppBar position="sticky" sx={{ marginBottom: 2, padding: 1 , width: '100%'}}>
+    <AppBar
+      position="sticky"
+      sx={{ marginBottom: 2, padding: 1, width: '100%' }}
+    >
       <Toolbar>
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
-          <img src={logo} alt="Logo" style={{ height: 150 }} />
+          <img src={logo} alt="Logo" style={{ height: 200 }} />
         </Button>
-        <Button color="inherit" onClick={() => navigate('/')}>
+        <Button
+          size="large"
+          color="inherit"
+          onClick={() => navigate('/')}
+          sx={{ fontSize: '1.5rem' }}
+        >
           Accueil
         </Button>
         {authenticatedUser ? (
           <>
-            <Button color="inherit" onClick={() => clearUser()}>
+            <Button
+              color="inherit"
+              onClick={() => clearUser()}
+              size="large"
+              sx={{ fontSize: '1.5rem' }}
+            >
               Se déconnecter
             </Button>
-            <Button color="inherit" onClick={() => navigate('/profile')}>
+            <Button
+              color="inherit"
+              onClick={() => navigate('/profile')}
+              size="large"
+              sx={{ fontSize: '1.5rem' }}
+            >
               Mon profil
             </Button>
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
@@ -33,10 +51,20 @@ const NavBar = () => {
           </>
         ) : (
           <>
-            <Button color="inherit" onClick={() => navigate('/register')}>
+            <Button
+              size="large"
+              color="inherit"
+              onClick={() => navigate('/register')}
+              sx={{ fontSize: '1.5rem' }}
+            >
               s'inscrire
             </Button>
-            <Button color="inherit" onClick={() => navigate('/login')}>
+            <Button
+              size="large"
+              color="inherit"
+              onClick={() => navigate('/login')}
+              sx={{ fontSize: '1.5rem' }}
+            >
               Se connecter
             </Button>
           </>
