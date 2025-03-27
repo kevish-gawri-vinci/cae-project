@@ -67,6 +67,9 @@ const NavBar = () => {
             >
               Se connecter
             </Button>
+            <Button color="inherit" onClick={() => navigate('/addBatch')}>
+              Proposer un lot
+            </Button>
           </>
         )}
       </Toolbar>

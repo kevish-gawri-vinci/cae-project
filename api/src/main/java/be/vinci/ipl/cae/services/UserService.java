@@ -195,8 +195,8 @@ public class UserService {
       throw new RuntimeException("Ancien mot de passe incorrect");
     }
 
-    if (newPassword.length() < 6) {
-      throw new RuntimeException("Le mot de passe doit contenir au moins 6 caractères");
+    if (newPassword.length() < 8) {
+      throw new RuntimeException("Le mot de passe doit contenir au moins 8 caractères");
     }
 
     user.setPassword(passwordEncoder.encode(newPassword));
