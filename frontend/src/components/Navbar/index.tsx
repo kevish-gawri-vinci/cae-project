@@ -11,7 +11,10 @@ const NavBar = () => {
   const navigate = useNavigate();
 
   return (
-    <AppBar position="sticky" sx={{ marginBottom: 2, padding: 1 , width: '100%'}}>
+    <AppBar
+      position="sticky"
+      sx={{ marginBottom: 2, padding: 1, width: '100%' }}
+    >
       <Toolbar>
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
           <img src={logo} alt="Logo" style={{ height: 150 }} />
@@ -38,6 +41,9 @@ const NavBar = () => {
             </Button>
             <Button color="inherit" onClick={() => navigate('/login')}>
               Se connecter
+            </Button>
+            <Button color="inherit" onClick={() => navigate('/addBatch')}>
+              Proposer un lot
             </Button>
           </>
         )}
