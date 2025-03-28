@@ -1,30 +1,35 @@
 import React, { useContext, useState } from 'react';
 import { BasketContext } from '../../contexts/BasketContext';
-import { Container, Typography, Button, TextField } from '@mui/material';
+import { Container, Typography, Button } from '@mui/material';
 import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
 import { getAuthenticatedUser } from '../../utils/session';
 import { booking } from '../../models/BookingModel';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+// import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+// import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+// import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+// import { fr } from 'date-fns/locale';
 
 const BookingPage: React.FC = () => {
   const { basket, clearBasket, verifyDate } = useContext(BasketContext);
   const navigate = useNavigate();
-  const [pickupDate, setPickupDate] = useState<string>('');
+  const [pickupDate, setPickupDate] = useState<Date | null>(null);
 
   const verifieReservationDate = () => {
+    if (!pickupDate) {
+      alert('Veuillez sélectionner une date valide.');
+      return false;
+    }
     const date = new Date(pickupDate);
     const dayOfWeek = date.getDay();
 
     if (dayOfWeek !== 2 && dayOfWeek !== 4) {
       alert('La date de réservation doit être un mardi ou un jeudi.');
-      setPickupDate('');
+      setPickupDate(null);
       return false;
     } else if (date.getTime() < Date.now()) {
       alert('La date de réservation doit être dans le futur.');
-      setPickupDate('');
+      setPickupDate(null);
       return false;
     }
     return true;
@@ -39,7 +44,9 @@ const BookingPage: React.FC = () => {
       alert('Le panier est vide');
       return;
     }
-    basket.date = new Date(pickupDate);
+    if (pickupDate) {
+      basket.date = new Date(pickupDate);
+    }
     if (!verifyDate(basket)) return;
     const reservation = {
       products: basket.batchs.map((basketBatch) => ({
@@ -73,16 +80,28 @@ const BookingPage: React.FC = () => {
 
         {basket && basket.batchs.length > 0 && (
           <>
-            <DatePicker
-              label="Date de récupération"
-              value={pickupDate}
-              onChange={(newValue: Date | null) => setPickupDate(newValue)}
-              disablePast
-              renderInput={(params) => (
-                <TextField {...params} fullWidth sx={{ marginTop: 2 }} />
-              )}
-            />
+          //
 
+            {/*
+            <LocalizationProvider
+              dateAdapter={AdapterDateFns}
+              adapterLocale={fr}
+            >
+              <DatePicker
+                label="Date de récupération"
+                value={pickupDate || undefined}
+                onChange={(newValue: Date | null) => setPickupDate(newValue)}
+                disablePast
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    sx: { marginTop: 2 },
+                  },
+                }}
+              />
+            </LocalizationProvider>
+            */}
+            
             <Button
               variant="contained"
               color="primary"
