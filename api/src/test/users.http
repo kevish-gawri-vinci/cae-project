@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:3000
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiam9obi5kb2VAZXhhbXBsZS5jb20iLCJyb2xlIjoiY3VzdG9tZXIiLCJpYXQiOjE3NDI5Mjk4NDksImV4cCI6MTc0MzAxNjI0OX0.qnRgwbRN5TzFVrovgysmS66aoIA3R99nxJ-x2KcJkIo
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiam9obi5kb2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3NDMxMTAwMTQsImV4cCI6MTc0MzE5NjQxNH0.BM9l9uh_lvdq3f_lOxNgHQp90-DGSNMtuW7UOd_9GaI
 
 ### Attempt with a malformed token
 POST {{baseUrl}}/users/me

@@ -1,6 +1,5 @@
 package be.vinci.ipl.cae.models.entities;
 
-import be.vinci.ipl.cae.models.enums.ReservationStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -30,7 +29,8 @@ public class Reservation {
   @JoinColumn(name = "customer", nullable = false)
   private User customer;
 
-  @Column(name = "status", nullable = false)
+  @ManyToOne
+  @JoinColumn(name = "status", nullable = false)
   private ReservationStatus status;
 
   @Column(name = "reservation_date", nullable = false)

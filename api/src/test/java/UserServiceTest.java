@@ -3,7 +3,8 @@ import static org.mockito.Mockito.*;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.models.enums.Role;
+import be.vinci.ipl.cae.models.entities.Role;
+import be.vinci.ipl.cae.repositories.RoleRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import java.util.Date;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +23,9 @@ class UserServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private RoleRepository roleRepository;
+
+    @Mock
     private BCryptPasswordEncoder passwordEncoder;
 
 
@@ -36,7 +40,6 @@ class UserServiceTest {
     private final String email = "johndoe6@example.com";
     private final String address = "123 Street";
     private final String phoneNumber = "123456789";
-    private final Role role = Role.CUSTOMER;
     private final Date inscriptionDate = new Date();
 
     @BeforeEach
@@ -127,7 +130,6 @@ class UserServiceTest {
         userMock.setEmail(email);
         userMock.setPassword(hashedPassword);
         userMock.setFirstName(firstName);
-        userMock.setRole(role);
         when(userRepository.findByEmail(email)).thenReturn(userMock);
         when(passwordEncoder.matches(password, userMock.getPassword())).thenReturn(true);
 

@@ -2,7 +2,7 @@ package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.models.enums.Role;
+import be.vinci.ipl.cae.models.entities.Role;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -47,7 +47,6 @@ public class UserService {
     return JWT.create()
             .withIssuer("auth0")
             .withClaim("email", email)
-            .withClaim("role", role.getRole())
             .withIssuedAt(new Date())
             .withExpiresAt(new Date(System.currentTimeMillis() + lifetimeJwt))
             .sign(algorithm);
@@ -123,6 +122,9 @@ public class UserService {
         return false;
       }
 
+      Role r = new Role();
+      r.setRole("customer");
+
       createOne(
           title,
           firstName,
@@ -132,7 +134,7 @@ public class UserService {
           phoneNumber,
           inscriptionDate,
           email,
-          Role.CUSTOMER);
+          r);
 
       return true;
     } catch (Exception e) {

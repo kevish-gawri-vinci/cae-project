@@ -1,7 +1,7 @@
 package be.vinci.ipl.cae.configuration;
 
 import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.models.enums.Role;
+import be.vinci.ipl.cae.models.entities.Role;
 import be.vinci.ipl.cae.services.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -53,21 +53,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     String token = request.getHeader("Authorization");
     if (token != null) {
-      System.out.println("Dans le filtre, token " + " " + token);
       String email = userService.verifyJwtToken(token.replace("Bearer ", ""));
       if (email != null) {
         User user = userService.readOneFromEmail(email);
-        System.out.println("userFOund in filter " + user.getEmail() + " " + user.getRole());
         Role role = user.getRole();
         if (user != null) {
           List<GrantedAuthority> authorities = new ArrayList<>();
-          if (Role.MANAGER.equals(role)) {
+          if (role.getRole().equals("manager")) {
+            System.out.println("User is manager"); //TODO DELETE LINE
             authorities.add(new SimpleGrantedAuthority("ROLE_MANAGER"));
-          } else if (Role.CUSTOMER.equals(role)) {
+          } else if (role.getRole().equals("customer")) {
+            System.out.println("User is customer"); //TODO DELETE LINE
             authorities.add(new SimpleGrantedAuthority("ROLE_CUSTOMER"));
-          } else if (Role.PRODUCER.equals(role)) {
+          } else if (role.getRole().equals("producer")) {
+            System.out.println("User is producer"); //TODO DELETE LINE
             authorities.add(new SimpleGrantedAuthority("ROLE_PRODUCER"));
-          } else if (Role.VOLUNTEER.equals(role)) {
+          } else if (role.getRole().equals("volunteer")) {
+            System.out.println("User is volunteer"); //TODO DELETE LINE
             authorities.add(new SimpleGrantedAuthority("ROLE_VOLUNTEER"));
           } else {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid role");

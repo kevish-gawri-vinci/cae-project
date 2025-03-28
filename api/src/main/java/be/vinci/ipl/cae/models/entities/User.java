@@ -1,11 +1,12 @@
 package be.vinci.ipl.cae.models.entities;
 
-import be.vinci.ipl.cae.models.enums.Role;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.util.Date;
 import lombok.Data;
@@ -48,6 +49,7 @@ public class User {
   @Column(nullable = false)
   private Date inscriptionDate;
 
-  @Column(name = "role", nullable = false)
+  @JoinColumn(name = "role", nullable = false)
+  @ManyToOne
   private Role role;
 }

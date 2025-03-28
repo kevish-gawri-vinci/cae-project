@@ -21,6 +21,6 @@ public class ReservationController {
   @PostMapping("/finalize")
   @PreAuthorize("hasRole('ROLE_CUSTOMER')")
   public String finalizeReservation() {
-    return "Reservation created! ";
+    return "Reservation created!";
   }
 }
