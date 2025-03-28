@@ -23,6 +23,7 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
 
   useEffect(() => {
     updateQuantity(batch.id, quantity);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quantity]);
 
   return (

@@ -80,8 +80,7 @@ const BookingPage: React.FC = () => {
 
         {basket && basket.batchs.length > 0 && (
           <>
-          //
-
+            //
             {/*
             <LocalizationProvider
               dateAdapter={AdapterDateFns}
@@ -101,7 +100,6 @@ const BookingPage: React.FC = () => {
               />
             </LocalizationProvider>
             */}
-            
             <Button
               variant="contained"
               color="primary"
