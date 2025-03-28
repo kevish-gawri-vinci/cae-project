@@ -93,6 +93,7 @@ const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
         value={currentPassword}
         onChange={(e) => setCurrentPassword(e.target.value)}
         required
+        data-testid="current-password"
       />
 
       <TextField
@@ -103,6 +104,7 @@ const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
         value={newPassword}
         onChange={(e) => setNewPassword(e.target.value)}
         required
+        data-testid="new-password"
       />
 
       <TextField
@@ -113,6 +115,7 @@ const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
         required
+        data-testid="confirm-password"
       />
 
       <Button type="submit" variant="contained" fullWidth>

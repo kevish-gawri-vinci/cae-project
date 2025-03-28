@@ -1,15 +1,15 @@
 import { Page, errors, expect } from "@playwright/test";
 
 const goFromHomePageToRegisterPage = async (page: Page) => {
-  await page.goto("http://localhost:5173/");
+  await page.goto("/");
   await page.getByText("s'inscrire").click();
-  await expect(page).toHaveURL("http://localhost:5173/register");
+  await expect(page).toHaveURL("/register");
 };
 
 const goFromHomePageToLoginPage = async (page: Page) => {
-  await page.goto("http://localhost:5173/");
+  await page.goto("/");
   await page.getByText("se connecter").click();
-  await expect(page).toHaveURL("http://localhost:5173/login");
+  await expect(page).toHaveURL("/login");
 }
 
 const registerWith = async (page: Page, title: string,lastName: string, firstName: string, street: string, number: string, zipcode: string, city: string, country: string,phoneNumber: string, email: string, password: string) => {
