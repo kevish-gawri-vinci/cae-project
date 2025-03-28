@@ -1,11 +1,11 @@
 import { BasketBatch } from '../types/basketTypes';
 
 const storeBasket = (basket: BasketBatch[]) => {
-  localStorage.setItem('basket', JSON.stringify(basket));
+  sessionStorage.setItem('basket', JSON.stringify(basket));
 };
 
 const getBasket = (): BasketBatch[] => {
-  const basket = localStorage.getItem('basket');
+  const basket = sessionStorage.getItem('basket');
   console.log('GETBASKET ', basket);
 
   if (!basket) return [];
@@ -19,7 +19,7 @@ const getBasket = (): BasketBatch[] => {
 };
 
 const clearBasket = () => {
-  localStorage.removeItem('basket');
+  sessionStorage.removeItem('basket');
 };
 
 export { storeBasket, getBasket, clearBasket };

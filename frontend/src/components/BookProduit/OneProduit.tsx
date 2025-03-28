@@ -48,14 +48,20 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
         <Typography variant="body1">Prix: {batch.price}€</Typography>
       </CardContent>
       <ButtonGroup variant="outlined" size="small">
-        <Button onClick={decreaseQuantity}>-</Button>
+        <Button 
+          onClick={decreaseQuantity}
+          sx={{ backgroundColor: 'primary.main', color: 'black' }}
+        >-</Button>
         <Typography
           variant="body1"
           sx={{ padding: '0 8px', minWidth: 24, textAlign: 'center' }}
         >
           {quantity}
         </Typography>
-        <Button onClick={increaseQuantity}>+</Button>
+        <Button 
+          onClick={increaseQuantity}
+          sx={{backgroundColor: 'primary.main', color: 'black' }}
+        >+</Button>
       </ButtonGroup>
     </Card>
   );

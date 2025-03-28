@@ -28,14 +28,14 @@ const BasketPopover = () => {
 
   return (
     <>
-      {/* Icône du panier */}
+      {/* Basket Icône */}
       <IconButton color="inherit" onClick={handleOpenBasket}>
         <Badge badgeContent={basket?.batchs?.length || 0} color="error">
           <ShoppingCartIcon />
         </Badge>
       </IconButton>
 
-      {/* Popover du panier */}
+      {/* Popover Basket */}
       <Popover
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}
@@ -49,7 +49,7 @@ const BasketPopover = () => {
           {basket && basket.batchs.length === 0 ? (
             <Typography variant="body1">Votre panier est vide.</Typography>
           ) : (
-            basket?.batchs.map((basketBatch: BasketBatch) => (
+            basket?.batchs.map((basketBatch: BasketBatch) => (         
               <Box
                 key={basketBatch.batch.id}
                 sx={{ display: 'flex', alignItems: 'center', marginBottom: 1 }}
@@ -57,7 +57,7 @@ const BasketPopover = () => {
                 <img
                   src={basketBatch.batch.photo.url}
                   alt={basketBatch.batch.produit.name}
-                  style={{ width: 50, height: 50, marginRight: 10 }}
+                  style={{ width: 80, height: 80, marginRight: 10 }}
                 />
                 <Box>
                   <Typography variant="body2">

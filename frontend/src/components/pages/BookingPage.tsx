@@ -1,19 +1,15 @@
 import React, { useContext, useState } from 'react';
 import { BasketContext } from '../../contexts/BasketContext';
-import { Container, Typography, Button } from '@mui/material';
+import { Container, Typography, Button, TextField } from '@mui/material';
 import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
 import { getAuthenticatedUser } from '../../utils/session';
 import { booking } from '../../models/BookingModel';
-// import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-// import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-// import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-// import { fr } from 'date-fns/locale';
 
 const BookingPage: React.FC = () => {
   const { basket, clearBasket, verifyDate } = useContext(BasketContext);
   const navigate = useNavigate();
-  const [pickupDate, setPickupDate] = useState<Date | null>(null);
+  const [pickupDate, setPickupDate] = useState<string>('');
 
   const verifieReservationDate = () => {
     if (!pickupDate) {
@@ -25,11 +21,11 @@ const BookingPage: React.FC = () => {
 
     if (dayOfWeek !== 2 && dayOfWeek !== 4) {
       alert('La date de réservation doit être un mardi ou un jeudi.');
-      setPickupDate(null);
+      setPickupDate('');
       return false;
     } else if (date.getTime() < Date.now()) {
       alert('La date de réservation doit être dans le futur.');
-      setPickupDate(null);
+      setPickupDate('');
       return false;
     }
     return true;
@@ -80,30 +76,21 @@ const BookingPage: React.FC = () => {
 
         {basket && basket.batchs.length > 0 && (
           <>
-            //
-            {/*
-            <LocalizationProvider
-              dateAdapter={AdapterDateFns}
-              adapterLocale={fr}
-            >
-              <DatePicker
-                label="Date de récupération"
-                value={pickupDate || undefined}
-                onChange={(newValue: Date | null) => setPickupDate(newValue)}
-                disablePast
-                slotProps={{
-                  textField: {
-                    fullWidth: true,
-                    sx: { marginTop: 2 },
-                  },
-                }}
-              />
-            </LocalizationProvider>
-            */}
+            <TextField
+            label="Date de récupération"
+            type="date"
+            fullWidth
+            sx={{ marginTop: 2, width: 150 }}
+            slotProps={{ inputLabel: { shrink: true } }}
+            value={pickupDate}
+            onChange={(e) => setPickupDate(e.target.value)}
+            onBlur={verifieReservationDate}
+          />
+            
             <Button
               variant="contained"
               color="primary"
-              sx={{ marginTop: 2 }}
+              sx={{ marginTop: 2 , display: 'block'}}
               onClick={handleConfirmReservation}
             >
               Confirmer la réservation
