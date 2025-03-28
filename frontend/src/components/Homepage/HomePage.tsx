@@ -18,26 +18,24 @@ import Body from './Body.tsx';
 import SearchIcon from '@mui/icons-material/Search';
 import { useContext } from 'react';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
-import { Batch } from '../../types.ts';
+import { Batch } from '../../types/basketTypes.ts';
 
 const HomePage = () => {
-
-
   const { addToBasket } = useContext(BasketContext);
   // Création de deux produits
   const batch1: Batch = {
     id: 1,
     produit: {
       id: 101,
-      name: "Pommes Bio",
-      description: "Délicieuses pommes biologiques fraîchement récoltées.",
-      unite: "kg",
-      type: "Fruit",
+      name: 'Pommes Bio',
+      description: 'Délicieuses pommes biologiques fraîchement récoltées.',
+      unite: 'kg',
+      type: 'Fruit',
     },
     unitPrice: 3.5,
-    disponibilityDate: new Date("2025-04-10"),
+    disponibilityDate: new Date('2025-04-10'),
     price: 3.5 * 2, // Prix pour 2 kg
-    photo: { url: "https://via.placeholder.com/150?text=Pommes" },
+    photo: { url: 'https://via.placeholder.com/150?text=Pommes' },
     stock: 50,
     quantitySolde: 20,
     quantityReserved: 2,
@@ -47,15 +45,15 @@ const HomePage = () => {
     id: 2,
     produit: {
       id: 102,
-      name: "Carottes Fraîches",
-      description: "Carottes croquantes parfaites pour vos repas.",
-      unite: "kg",
-      type: "Légume",
+      name: 'Carottes Fraîches',
+      description: 'Carottes croquantes parfaites pour vos repas.',
+      unite: 'kg',
+      type: 'Légume',
     },
     unitPrice: 2.0,
-    disponibilityDate: new Date("2025-04-12"),
+    disponibilityDate: new Date('2025-04-12'),
     price: 2.0 * 3, // Prix pour 3 kg
-    photo: { url: "https://via.placeholder.com/150?text=Carottes" },
+    photo: { url: 'https://via.placeholder.com/150?text=Carottes' },
     stock: 30,
     quantitySolde: 10,
     quantityReserved: 3,
@@ -115,7 +113,9 @@ const HomePage = () => {
               />
               <CardContent>
                 <Typography variant="h6">{batch.produit.name}</Typography>
-                <Typography variant="body2">{batch.produit.description}</Typography>
+                <Typography variant="body2">
+                  {batch.produit.description}
+                </Typography>
                 <Typography variant="body1">Prix: {batch.price}€</Typography>
                 <Button
                   variant="contained"

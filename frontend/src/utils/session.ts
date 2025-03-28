@@ -1,5 +1,4 @@
-
-import { AuthenticatedUser, MaybeAuthenticatedUser } from '../types';
+import { AuthenticatedUser, MaybeAuthenticatedUser } from '../types/types';
 
 const storeAuthenticatedUser = (authenticatedUser: AuthenticatedUser) => {
   localStorage.setItem('authenticatedUser', JSON.stringify(authenticatedUser));

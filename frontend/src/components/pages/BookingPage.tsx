@@ -4,23 +4,54 @@ import { Container, Typography, Button, TextField } from '@mui/material';
 import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
 import { getAuthenticatedUser } from '../../utils/session';
+import { booking } from '../../models/BookingModel';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
 const BookingPage: React.FC = () => {
   const { basket, clearBasket, verifyDate } = useContext(BasketContext);
   const navigate = useNavigate();
   const [pickupDate, setPickupDate] = useState<string>('');
 
+  const verifieReservationDate = () => {
+    const date = new Date(pickupDate);
+    const dayOfWeek = date.getDay();
+
+    if (dayOfWeek !== 2 && dayOfWeek !== 4) {
+      alert('La date de réservation doit être un mardi ou un jeudi.');
+      setPickupDate('');
+      return false;
+    } else if (date.getTime() < Date.now()) {
+      alert('La date de réservation doit être dans le futur.');
+      setPickupDate('');
+      return false;
+    }
+    return true;
+  };
+
   const handleConfirmReservation = () => {
-    if (!pickupDate) {
+    if (!verifieReservationDate()) {
       alert('Veuillez sélectionner une date de récupération.');
       return;
     }
-    // Ici, tu pourrais envoyer les informations à ton backend si besoin
-    console.log('Commande confirmée pour le', pickupDate);
+    if (!basket) {
+      alert('Le panier est vide');
+      return;
+    }
     basket.date = new Date(pickupDate);
     if (!verifyDate(basket)) return;
-    clearBasket(); // Vide le panier après la réservation
-    navigate('/'); // Redirige vers la page d'accueil
+    const reservation = {
+      products: basket.batchs.map((basketBatch) => ({
+        id: basketBatch.batch.id,
+        quantity: basketBatch.quantity,
+      })),
+      RetrievalDate: basket.date,
+    };
+    console.log(reservation);
+    booking(reservation);
+    clearBasket();
+    navigate('/');
   };
 
   if (!getAuthenticatedUser()) {
@@ -32,24 +63,24 @@ const BookingPage: React.FC = () => {
           Résumé de votre réservation
         </Typography>
 
-        {basket.batchs.length === 0 ? (
+        {basket && basket.batchs.length === 0 ? (
           <Typography variant="body1">Votre panier est vide.</Typography>
         ) : (
-          basket.batchs.map((batch) => (
-            <OneProduit key={batch.id} batch={batch} />
+          basket?.batchs.map((basketBatch) => (
+            <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
           ))
         )}
 
-        {basket.batchs.length > 0 && (
+        {basket && basket.batchs.length > 0 && (
           <>
-            <TextField
+            <DatePicker
               label="Date de récupération"
-              type="date"
-              fullWidth
-              sx={{ marginTop: 2 }}
-              slotProps={{ inputLabel: { shrink: true } }}
               value={pickupDate}
-              onChange={(e) => setPickupDate(e.target.value)}
+              onChange={(newValue: Date | null) => setPickupDate(newValue)}
+              disablePast
+              renderInput={(params) => (
+                <TextField {...params} fullWidth sx={{ marginTop: 2 }} />
+              )}
             />
 
             <Button

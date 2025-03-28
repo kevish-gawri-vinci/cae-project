@@ -1,10 +1,14 @@
 import React, { useState, useContext } from 'react';
 import { TextField, Button, Box, Typography } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 
 interface PasswordFormProps {
-  onSubmit: (email: string, currentPassword: string, newPassword: string) => void;
+  onSubmit: (
+    email: string,
+    currentPassword: string,
+    newPassword: string,
+  ) => void;
 }
 
 const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
@@ -23,7 +27,9 @@ const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
     const hasSpecialChar = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
 
     if (password.length < minLength) {
-      setError(`Le mot de passe doit contenir au moins ${minLength} caractères`);
+      setError(
+        `Le mot de passe doit contenir au moins ${minLength} caractères`,
+      );
       return false;
     }
 

@@ -5,7 +5,7 @@ import {
   useEffect,
   useCallback,
 } from 'react';
-import { MaybeAuthenticatedUser, UserContextType } from '../types';
+import { MaybeAuthenticatedUser, UserContextType } from '../types/types';
 import { useNavigate } from 'react-router-dom';
 import {
   fetchUserProfile,

@@ -1,4 +1,8 @@
-import { User, AuthenticatedUser, MaybeAuthenticatedUser } from '../types';
+import {
+  User,
+  AuthenticatedUser,
+  MaybeAuthenticatedUser,
+} from '../types/types';
 import {
   clearAuthenticatedUser,
   storeAuthenticatedUser,

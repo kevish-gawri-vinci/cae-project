@@ -1,7 +1,15 @@
 import { useState, useEffect, useContext } from 'react';
-import { Container, Paper, CircularProgress, Box, Typography, Button, styled } from '@mui/material';
+import {
+  Container,
+  Paper,
+  CircularProgress,
+  Box,
+  Typography,
+  Button,
+  styled,
+} from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 import PasswordForm from './PasswordForm';
 
 const OutlinedButton = styled(Button)(({ theme }) => ({
@@ -13,7 +21,8 @@ const OutlinedButton = styled(Button)(({ theme }) => ({
 }));
 
 const ProfilePage = () => {
-  const { authenticatedUser, changePassword } = useContext<UserContextType>(UserContext);
+  const { authenticatedUser, changePassword } =
+    useContext<UserContextType>(UserContext);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -29,7 +38,15 @@ const ProfilePage = () => {
 
   if (loading) {
     return (
-      <Container maxWidth="sm" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '300px' }}>
+      <Container
+        maxWidth="sm"
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '300px',
+        }}
+      >
         <CircularProgress />
       </Container>
     );
@@ -38,15 +55,20 @@ const ProfilePage = () => {
   if (error) {
     return (
       <Container maxWidth="sm">
-        <Typography color="error" align="center">{error}</Typography>
+        <Typography color="error" align="center">
+          {error}
+        </Typography>
       </Container>
     );
   }
 
-  const handleChangePassword = (email: string, currentPassword: string, newPassword: string) => {
+  const handleChangePassword = (
+    email: string,
+    currentPassword: string,
+    newPassword: string,
+  ) => {
     if (authenticatedUser) {
-  
-      changePassword(email, currentPassword, newPassword)
+      changePassword(email, currentPassword, newPassword);
       setShowPasswordForm(false);
     }
   };
@@ -54,21 +76,40 @@ const ProfilePage = () => {
   return (
     <Container maxWidth="sm">
       <Paper elevation={0} sx={{ p: 3, mt: 4 }}>
-        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            justifyContent: 'space-between',
+            alignItems: { xs: 'flex-start', sm: 'center' },
+            mb: 2,
+          }}
+        >
           <Box sx={{ mb: { xs: 2, sm: 0 } }}>
             {authenticatedUser && (
               <>
                 <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                   {authenticatedUser.firstName} {authenticatedUser.lastName}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">{authenticatedUser.address}</Typography>
-                <Typography variant="body2" color="text.secondary">{authenticatedUser.email}</Typography>
-                <Typography variant="body2" color="text.secondary">{authenticatedUser.phoneNumber}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {authenticatedUser.address}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {authenticatedUser.email}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {authenticatedUser.phoneNumber}
+                </Typography>
               </>
             )}
           </Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <OutlinedButton variant="outlined" onClick={() => setShowPasswordForm(!showPasswordForm)}>Modifier le mot de passe</OutlinedButton>
+            <OutlinedButton
+              variant="outlined"
+              onClick={() => setShowPasswordForm(!showPasswordForm)}
+            >
+              Modifier le mot de passe
+            </OutlinedButton>
           </Box>
         </Box>
       </Paper>
@@ -77,9 +118,7 @@ const ProfilePage = () => {
         <Paper elevation={0} sx={{ p: 3, mt: 4 }}>
           {authenticatedUser && (
             <>
-              <PasswordForm 
-                onSubmit={handleChangePassword}
-              />
+              <PasswordForm onSubmit={handleChangePassword} />
             </>
           )}
         </Paper>

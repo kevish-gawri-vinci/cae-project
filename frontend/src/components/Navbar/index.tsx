@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
 
-import { AppBar, Toolbar, Button, Typography  } from '@mui/material';
+import { AppBar, Toolbar, Button, Typography } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 import logo from '../../assets/images/logo.png';
 import BasketPopover from '../Basket/BasketPop';
 
@@ -13,9 +13,11 @@ const NavBar = () => {
   const navigate = useNavigate();
 
   return (
-    <AppBar position="sticky" sx={{ marginBottom: 2, padding: 1 , width: '100%'}}>
+    <AppBar
+      position="sticky"
+      sx={{ marginBottom: 2, padding: 1, width: '100%' }}
+    >
       <Toolbar>
-        
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
           <img src={logo} alt="Logo" style={{ height: 150 }} />
         </Button>

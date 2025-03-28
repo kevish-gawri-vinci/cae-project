@@ -1,13 +1,12 @@
 import { createContext, useState, ReactNode, useEffect } from 'react';
 
-import { Batch, BasketContextType, Basket, fetchBasket } from '../types';
+import { Batch, BasketContextType, Basket } from '../types/basketTypes';
 
 import {
   storeBasket,
   getBasket,
   clearBasket as clearBasketStorage,
 } from '../utils/basket';
-import { booking } from '../models/BookingModel';
 
 const defaultBasketContext: BasketContextType = {
   basket: {
@@ -18,25 +17,40 @@ const defaultBasketContext: BasketContextType = {
   removeFromBasket: () => {},
   clearBasket: () => {},
   verifyDate: () => true,
-  updateQuandtityReserved: () => {},
+  updateQuantity: () => {},
 };
 
 const BasketContext = createContext<BasketContextType>(defaultBasketContext);
 
 const BasketContextProvider = ({ children }: { children: ReactNode }) => {
-  const [basket, setBasket] = useState<Basket>({
-    batchs: getBasket(),
-    date: new Date(),
-  });
+  const [basket, setBasket] = useState<Basket | null>(null);
 
   useEffect(() => {
-    storeBasket(basket.batchs);
-  }, [basket.batchs]);
+    const storedBasket = getBasket();
+    if (storedBasket.length > 0) {
+      setBasket({ batchs: storedBasket, date: new Date() });
+      return;
+    }
+  }, []);
+  useEffect(() => {
+    if (basket) {
+      storeBasket(basket.batchs);
+    }
+  }, [basket]);
 
   const addToBasket = (newBatch: Batch) => {
     setBasket((prevBasket) => {
+      if (!prevBasket) {
+        const newBasket = {
+          batchs: [{ batch: newBatch, quantity: 1 }],
+          date: new Date(),
+        };
+        storeBasket(newBasket.batchs);
+        return newBasket;
+      }
+
       const exists = prevBasket.batchs.some(
-        (batch) => batch.produit.id === newBatch.produit.id,
+        (basketbatch) => basketbatch.batch.id === newBatch.id,
       );
 
       if (exists) {
@@ -44,29 +58,35 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
         return prevBasket;
       }
 
-      return { batchs: [...prevBasket.batchs, newBatch], date: new Date() };
+      const newBasketBatch = {
+        batch: newBatch,
+        quantity: 1,
+      };
+
+      const updatedBasket = {
+        batchs: [...prevBasket.batchs, newBasketBatch],
+        date: new Date(),
+      };
+      storeBasket(updatedBasket.batchs);
+      return updatedBasket;
     });
   };
 
   const removeFromBasket = (id: number) => {
-    setBasket({
-      batchs: basket.batchs.filter((product: Batch) => product.id !== id),
-      date: new Date(),
+    if (!basket) return;
+    setBasket((prevBasket) => {
+      if (!prevBasket) return null;
+      return {
+        batchs: prevBasket.batchs.filter(
+          (basketBatch) => basketBatch.batch.id !== id,
+        ),
+        date: new Date(),
+      };
     });
   };
 
   const clearBasket = () => {
-    if (basket.batchs.length === 0) return;
-
-    const basketData: fetchBasket = {
-      products: basket.batchs.map((batch) => ({
-        id: batch.id,
-        quantity: batch.quantityReserved,
-      })),
-      RetrievalDate: basket.date,
-    };
-
-    booking(basketData);
+    if (!basket || basket.batchs.length === 0) return;
 
     setBasket({ batchs: [], date: new Date() });
     clearBasketStorage();
@@ -76,11 +96,11 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     if (basket.batchs.length === 0) return null;
 
     return basket.batchs.reduce(
-      (earliestDate, batch) =>
-        batch.disponibilityDate < earliestDate
-          ? batch.disponibilityDate
+      (earliestDate, basketBatch) =>
+        basketBatch.batch.disponibilityDate < earliestDate
+          ? basketBatch.batch.disponibilityDate
           : earliestDate,
-      basket.batchs[0].disponibilityDate,
+      basket.batchs[0].batch.disponibilityDate,
     );
   };
 
@@ -96,13 +116,18 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     return true;
   };
 
-  const updateQuandtityReserved = (id: number, quantity: number) => {
-    setBasket((prevBasket) => ({
-      ...prevBasket,
-      batchs: prevBasket.batchs.map((batch) =>
-        batch.id === id ? { ...batch, quantityReserved: quantity } : batch,
-      ),
-    }));
+  const updateQuantity = (id: number, quantity: number) => {
+    setBasket((prevBasket) => {
+      if (!prevBasket) return null;
+      return {
+        ...prevBasket,
+        batchs: prevBasket.batchs.map((basketBatch) =>
+          basketBatch.batch.id === id
+            ? { ...basketBatch, quantity: quantity }
+            : basketBatch,
+        ),
+      };
+    });
   };
 
   const myContext: BasketContextType = {
@@ -111,7 +136,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     removeFromBasket,
     clearBasket,
     verifyDate,
-    updateQuandtityReserved,
+    updateQuantity,
   };
 
   return (

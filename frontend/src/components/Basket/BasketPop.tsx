@@ -1,12 +1,20 @@
 import { useState, useContext } from 'react';
-import { Popover, Box, Typography, Button, IconButton, Badge } from '@mui/material';
+import {
+  Popover,
+  Box,
+  Typography,
+  Button,
+  IconButton,
+  Badge,
+} from '@mui/material';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { BasketContext } from '../../contexts/BasketContext';
-import { BasketContextType, Batch } from '../../types';
+import { BasketContextType, BasketBatch } from '../../types/basketTypes';
 import { useNavigate } from 'react-router-dom';
 
 const BasketPopover = () => {
-  const { basket, removeFromBasket } = useContext<BasketContextType>(BasketContext);
+  const { basket, removeFromBasket } =
+    useContext<BasketContextType>(BasketContext);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const navigate = useNavigate();
 
@@ -22,7 +30,7 @@ const BasketPopover = () => {
     <>
       {/* Icône du panier */}
       <IconButton color="inherit" onClick={handleOpenBasket}>
-        <Badge badgeContent={basket.batchs.length} color="error">
+        <Badge badgeContent={basket?.batchs?.length || 0} color="error">
           <ShoppingCartIcon />
         </Badge>
       </IconButton>
@@ -38,28 +46,47 @@ const BasketPopover = () => {
         <Box sx={{ width: 300, padding: 2 }}>
           <Typography variant="h6">Votre Panier</Typography>
 
-          {basket.batchs.length === 0 ? (
+          {basket && basket.batchs.length === 0 ? (
             <Typography variant="body1">Votre panier est vide.</Typography>
           ) : (
-            basket.batchs.map((batch: Batch) => (
-              <Box key={batch.id} sx={{ display: 'flex', alignItems: 'center', marginBottom: 1 }}>
-                <img src={batch.photo.url} alt={batch.produit.name} style={{ width: 50, height: 50, marginRight: 10 }} />
+            basket?.batchs.map((basketBatch: BasketBatch) => (
+              <Box
+                key={basketBatch.batch.id}
+                sx={{ display: 'flex', alignItems: 'center', marginBottom: 1 }}
+              >
+                <img
+                  src={basketBatch.batch.photo.url}
+                  alt={basketBatch.batch.produit.name}
+                  style={{ width: 50, height: 50, marginRight: 10 }}
+                />
                 <Box>
-                  <Typography variant="body2">{batch.produit.name}</Typography>
-                  <Typography variant="body2">{batch.produit.description}</Typography>
-                  <Typography variant="body2">{batch.price} €</Typography>
+                  <Typography variant="body2">
+                    {basketBatch.batch.produit.name}
+                  </Typography>
+                  <Typography variant="body2">
+                    {basketBatch.batch.produit.description}
+                  </Typography>
+                  <Typography variant="body2">
+                    {basketBatch.batch.price} €
+                  </Typography>
                 </Box>
-                <Button size="small" color="error" onClick={() => removeFromBasket(batch.id)}>X</Button>
+                <Button
+                  size="small"
+                  color="error"
+                  onClick={() => removeFromBasket(basketBatch.batch.id)}
+                >
+                  X
+                </Button>
               </Box>
             ))
           )}
 
-          {basket.batchs.length > 0 && (
-            <Button 
-              variant="contained" 
-              color="primary" 
-              fullWidth 
-              sx={{ marginTop: 2 }} 
+          {basket && basket.batchs.length > 0 && (
+            <Button
+              variant="contained"
+              color="primary"
+              fullWidth
+              sx={{ marginTop: 2 }}
               onClick={() => navigate('/booking')}
             >
               Finaliser la réservation

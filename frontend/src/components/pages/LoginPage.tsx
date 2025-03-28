@@ -8,7 +8,7 @@ import {
   TextField,
   useTheme,
 } from '@mui/material';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
 import './index.css';
 import { getAuthenticatedUser } from '../../utils/session';

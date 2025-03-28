@@ -1,19 +1,25 @@
-import { Batch } from '../types';
+import { BasketBatch } from '../types/basketTypes';
 
-const storeBasket = (basket: Batch[]) => {
-    localStorage.setItem('basket', JSON.stringify(basket));
-  }
-  
-  const getBasket = (): Batch[] => {
-    const basket = localStorage.getItem('basket');
-  
-    if (!basket) return [];
-  
+const storeBasket = (basket: BasketBatch[]) => {
+  localStorage.setItem('basket', JSON.stringify(basket));
+};
+
+const getBasket = (): BasketBatch[] => {
+  const basket = localStorage.getItem('basket');
+  console.log('GETBASKET ', basket);
+
+  if (!basket) return [];
+
+  try {
     return JSON.parse(basket);
+  } catch (error) {
+    console.error('Erreur de parsing du panier :', error);
+    return []; // Retourne un tableau vide en cas d'erreur de parsing
   }
-  
-  const clearBasket = () => {
-    localStorage.removeItem('basket');
-  }
+};
 
-  export { storeBasket, getBasket, clearBasket };
+const clearBasket = () => {
+  localStorage.removeItem('basket');
+};
+
+export { storeBasket, getBasket, clearBasket };

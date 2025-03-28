@@ -10,16 +10,16 @@ const App = () => {
   return (
     <UserContextProvider>
       <BasketContextProvider>
-       <Box>
-         <Container
-           component="main"
-           sx={{
+        <Box>
+          <Container
+            component="main"
+            sx={{
               flex: '1',
             }}
-           disableGutters
+            disableGutters
             maxWidth={false}
           >
-           <NavBar />
+            <NavBar />
             <Outlet /> {}
           </Container>
 

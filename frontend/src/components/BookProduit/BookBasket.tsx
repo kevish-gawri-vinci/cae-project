@@ -1,21 +1,25 @@
-import { Basket } from "../../types";
-import { Container, Typography } from "@mui/material";
-import OneProduit from "./OneProduit";
+import { Basket } from '../../types/basketTypes';
+import { Container, Typography } from '@mui/material';
+import OneProduit from './OneProduit';
 
 interface ProduitListProps {
-    basket: Basket;
+  basket: Basket;
 }
 const BookProduit: React.FC<ProduitListProps> = ({ basket }) => {
-    return (
-        <Container sx={{ marginTop: 4 }}>
-            <Typography variant="h4" gutterBottom>Résumé de votre réservation</Typography>
+  return (
+    <Container sx={{ marginTop: 4 }}>
+      <Typography variant="h4" gutterBottom>
+        Résumé de votre réservation
+      </Typography>
 
-            {basket.batchs.length === 0 ? (
-                <Typography variant="body1">Votre panier est vide.</Typography>
-            ) : (
-                basket.batchs.map((batch) => <OneProduit key={batch.id} batch={batch} />)
-            )}
-        </Container>
-    );
-}
+      {basket.batchs.length === 0 ? (
+        <Typography variant="body1">Votre panier est vide.</Typography>
+      ) : (
+        basket.batchs.map((basketBatch) => (
+          <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
+        ))
+      )}
+    </Container>
+  );
+};
 export default BookProduit;

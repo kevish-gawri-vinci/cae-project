@@ -10,7 +10,7 @@ import {
   CircularProgress,
   Stack,
 } from '@mui/material';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
 import './index.css';
 
