@@ -1,6 +1,5 @@
 package be.vinci.ipl.cae;
 
-import be.vinci.ipl.cae.models.entities.Role;
 import be.vinci.ipl.cae.repositories.RoleRepository;
 import be.vinci.ipl.cae.services.UserService;
 import org.springframework.boot.CommandLineRunner;

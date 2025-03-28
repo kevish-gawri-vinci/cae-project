@@ -1,7 +1,7 @@
 package be.vinci.ipl.cae.configuration;
 
-import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.models.entities.Role;
+import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -59,17 +59,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Role role = user.getRole();
         if (user != null) {
           List<GrantedAuthority> authorities = new ArrayList<>();
-          if (role.getRole().equals("manager")) {
-            System.out.println("User is manager"); //TODO DELETE LINE
+          if ("manager".equals(role.getRole())) {
             authorities.add(new SimpleGrantedAuthority("ROLE_MANAGER"));
-          } else if (role.getRole().equals("customer")) {
-            System.out.println("User is customer"); //TODO DELETE LINE
+          } else if ("customer".equals(role.getRole())) {
             authorities.add(new SimpleGrantedAuthority("ROLE_CUSTOMER"));
-          } else if (role.getRole().equals("producer")) {
-            System.out.println("User is producer"); //TODO DELETE LINE
+          } else if ("producer".equals(role.getRole())) {
             authorities.add(new SimpleGrantedAuthority("ROLE_PRODUCER"));
-          } else if (role.getRole().equals("volunteer")) {
-            System.out.println("User is volunteer"); //TODO DELETE LINE
+          } else if ("volunteer".equals(role.getRole())) {
             authorities.add(new SimpleGrantedAuthority("ROLE_VOLUNTEER"));
           } else {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid role");

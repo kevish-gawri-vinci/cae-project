@@ -6,6 +6,9 @@ import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * ReservationStatus entity for saving every possible status of a reservation.
+ */
 @Entity
 @Table(name = "reservation_status")
 @Data

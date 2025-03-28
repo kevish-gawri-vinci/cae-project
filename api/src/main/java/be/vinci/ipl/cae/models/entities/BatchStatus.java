@@ -5,7 +5,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * Batch Status entity for enum [accepted, refused, proposed, sold_out, retrieved]
+ * Batch Status entity for enum [accepted, refused, proposed, sold_out, retrieved].
  */
 @Entity
 @Table(name = "batch_status")

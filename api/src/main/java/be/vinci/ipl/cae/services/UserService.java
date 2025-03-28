@@ -1,8 +1,8 @@
 package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
-import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.models.entities.Role;
+import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
