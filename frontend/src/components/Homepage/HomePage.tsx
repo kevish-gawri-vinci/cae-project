@@ -16,12 +16,11 @@ import {
 } from '@mui/material';
 import Body from './Body.tsx';
 import SearchIcon from '@mui/icons-material/Search';
-import { useContext } from 'react';
-import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { useBasketStore } from '../../utils/basket.ts';
 import { Batch } from '../../types/basketTypes.ts';
 
 const HomePage = () => {
-  const { addToBasket } = useContext(BasketContext);
+  const { addToBasket } = useBasketStore();
   // Création de deux produits
   const batch1: Batch = {
     id: 1,
@@ -29,16 +28,17 @@ const HomePage = () => {
       id: 101,
       name: 'Pommes Bio',
       description: 'Délicieuses pommes biologiques fraîchement récoltées.',
-      unite: 'kg',
+      unit: 'kg',
       type: 'Fruit',
     },
     unitPrice: 3.5,
-    disponibilityDate: new Date('2025-04-10'),
+    availabilityDate: new Date('2025-04-10'),
     price: 3.5 * 2, // Prix pour 2 kg
     photo: { url: 'https://images.unsplash.com/photo-1589217157232-464b505b197f?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
     stock: 50,
     quantitySolde: 20,
     quantityReserved: 2,
+    status: 'available',
   };
 
   const batch2: Batch = {
@@ -47,16 +47,17 @@ const HomePage = () => {
       id: 102,
       name: 'Carottes Fraîches',
       description: 'Carottes croquantes parfaites pour vos repas.',
-      unite: 'kg',
+      unit: 'kg',
       type: 'Légume',
     },
     unitPrice: 2.0,
-    disponibilityDate: new Date('2025-04-12'),
+    availabilityDate: new Date('2025-04-12'),
     price: 2.0 * 3, // Prix pour 3 kg
     photo: { url: 'https://plus.unsplash.com/premium_photo-1669652909008-d504f70b8129?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
     stock: 30,
     quantitySolde: 10,
     quantityReserved: 3,
+    status: 'available',
   };
 
   return (

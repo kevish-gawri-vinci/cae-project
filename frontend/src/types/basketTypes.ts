@@ -5,7 +5,7 @@ interface Product {
   id: number;
   name: string;
   description: string;
-  unite: string;
+  unit: string;
   type: string;
 }
 
@@ -13,12 +13,13 @@ interface Batch {
   id: number;
   produit: Product;
   unitPrice: number;
-  disponibilityDate: Date;
+  availabilityDate: Date;
   price: number;
   photo: Photo;
   stock: number;
   quantitySolde: number;
   quantityReserved: number;
+  status: string;
 }
 
 interface Basket {
@@ -38,21 +39,11 @@ interface Products {
 
 interface Reservation {
   products: Products[];
-  RetrievalDate: Date;
-}
-
-interface BasketContextType {
-  basket: Basket | null;
-  addToBasket: (batch: Batch) => void;
-  removeFromBasket: (id: number) => void;
-  clearBasket: () => void;
-  verifyDate: (basket: Basket) => boolean;
-  updateQuantity: (id: number, quantity: number) => void;
+  RetrievalDate: String;
 }
 export type {
   Photo,
   Product,
-  BasketContextType,
   Basket,
   Products,
   Reservation,

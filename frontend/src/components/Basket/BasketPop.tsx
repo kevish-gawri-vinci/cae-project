@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react';
+import { useState } from 'react';
 import {
   Popover,
   Box,
@@ -8,13 +8,13 @@ import {
   Badge,
 } from '@mui/material';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import { BasketContext } from '../../contexts/BasketContext';
-import { BasketContextType, BasketBatch } from '../../types/basketTypes';
+import { BasketBatch } from '../../types/basketTypes';
 import { useNavigate } from 'react-router-dom';
+import { useBasketStore } from '../../utils/basket';
 
 const BasketPopover = () => {
-  const { basket, removeFromBasket } =
-    useContext<BasketContextType>(BasketContext);
+  const { basket, removeFromBasket } = useBasketStore();
+    
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const navigate = useNavigate();
 
@@ -30,7 +30,7 @@ const BasketPopover = () => {
     <>
       {/* Basket Icône */}
       <IconButton color="inherit" onClick={handleOpenBasket}>
-        <Badge badgeContent={basket?.batchs?.length || 0} color="error">
+        <Badge badgeContent={basket?.length || 0} color="error">
           <ShoppingCartIcon />
         </Badge>
       </IconButton>
@@ -46,10 +46,10 @@ const BasketPopover = () => {
         <Box sx={{ width: 300, padding: 2 }}>
           <Typography variant="h6">Votre Panier</Typography>
 
-          {basket && basket.batchs.length === 0 ? (
+          {basket && basket.length === 0 ? (
             <Typography variant="body1">Votre panier est vide.</Typography>
           ) : (
-            basket?.batchs.map((basketBatch: BasketBatch) => (         
+            basket?.map((basketBatch: BasketBatch) => (         
               <Box
                 key={basketBatch.batch.id}
                 sx={{ display: 'flex', alignItems: 'center', marginBottom: 1 }}
@@ -81,7 +81,7 @@ const BasketPopover = () => {
             ))
           )}
 
-          {basket && basket.batchs.length > 0 && (
+          {basket && basket.length > 0 && (
             <Button
               variant="contained"
               color="primary"

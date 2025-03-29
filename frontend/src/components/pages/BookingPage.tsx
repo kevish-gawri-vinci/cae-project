@@ -1,13 +1,13 @@
-import React, { useContext, useState } from 'react';
-import { BasketContext } from '../../contexts/BasketContext';
+import React, { useState } from 'react';
 import { Container, Typography, Button, TextField } from '@mui/material';
 import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
 import { getAuthenticatedUser } from '../../utils/session';
 import { booking } from '../../models/BookingModel';
+import { useBasketStore } from '../../utils/basket';
 
 const BookingPage: React.FC = () => {
-  const { basket, clearBasket, verifyDate } = useContext(BasketContext);
+  const { basket, clearBasket } = useBasketStore();
   const navigate = useNavigate();
   const [pickupDate, setPickupDate] = useState<string>('');
 
@@ -19,8 +19,8 @@ const BookingPage: React.FC = () => {
     const date = new Date(pickupDate);
     const dayOfWeek = date.getDay();
 
-    if (dayOfWeek !== 2 && dayOfWeek !== 4) {
-      alert('La date de réservation doit être un mardi ou un jeudi.');
+    if (dayOfWeek < 1 || dayOfWeek > 5) {
+      alert('La date de réservation doit être un jour de semaine (lundi au vendredi).');
       setPickupDate('');
       return false;
     } else if (date.getTime() < Date.now()) {
@@ -40,16 +40,12 @@ const BookingPage: React.FC = () => {
       alert('Le panier est vide');
       return;
     }
-    if (pickupDate) {
-      basket.date = new Date(pickupDate);
-    }
-    if (!verifyDate(basket)) return;
     const reservation = {
-      products: basket.batchs.map((basketBatch) => ({
+      products: basket.map((basketBatch) => ({
         id: basketBatch.batch.id,
         quantity: basketBatch.quantity,
       })),
-      RetrievalDate: basket.date,
+      RetrievalDate: pickupDate,
     };
     console.log(reservation);
     booking(reservation);
@@ -66,15 +62,15 @@ const BookingPage: React.FC = () => {
           Résumé de votre réservation
         </Typography>
 
-        {basket && basket.batchs.length === 0 ? (
+        {basket && basket.length === 0 ? (
           <Typography variant="body1">Votre panier est vide.</Typography>
         ) : (
-          basket?.batchs.map((basketBatch) => (
+          basket?.map((basketBatch) => (
             <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
           ))
         )}
 
-        {basket && basket.batchs.length > 0 && (
+        {basket && basket.length > 0 && (
           <>
             <TextField
             label="Date de récupération"

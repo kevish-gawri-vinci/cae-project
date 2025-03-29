@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Batch } from '../../types/basketTypes';
 import {
   Button,
@@ -8,23 +8,32 @@ import {
   CardMedia,
   Typography,
 } from '@mui/material';
-import { BasketContext } from '../../contexts/BasketContext';
+import { useBasketStore } from '../../utils/basket';
 
 interface OneProduitProps {
   batch: Batch;
 }
 
 const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
-  const { updateQuantity } = useContext(BasketContext);
+  const { basket, updateQuantity } = useBasketStore();
   const [quantity, setQuantity] = useState(1);
 
-  const increaseQuantity = () => setQuantity((q) => q + 1);
-  const decreaseQuantity = () => setQuantity((q) => (q > 1 ? q - 1 : 1));
-
   useEffect(() => {
-    updateQuantity(batch.id, quantity);
+    const basketItem = basket?.find((item) => item.batch.id === batch.id);
+    if (basketItem) {
+      setQuantity(basketItem.quantity);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quantity]);
+  }, [basket, batch.id]);
+
+  const increaseQuantity = () => {
+    setQuantity((q) => q + 1);
+    updateQuantity(batch.id, quantity + 1);
+  };
+  const decreaseQuantity = () => {
+    setQuantity((q) => (q > 1 ? q - 1 : 1));
+    updateQuantity(batch.id, quantity - 1);
+  };
 
   return (
     <Card
@@ -48,20 +57,24 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
         <Typography variant="body1">Prix: {batch.price}€</Typography>
       </CardContent>
       <ButtonGroup variant="outlined" size="small">
-        <Button 
+        <Button
           onClick={decreaseQuantity}
           sx={{ backgroundColor: 'primary.main', color: 'black' }}
-        >-</Button>
+        >
+          -
+        </Button>
         <Typography
           variant="body1"
           sx={{ padding: '0 8px', minWidth: 24, textAlign: 'center' }}
         >
           {quantity}
         </Typography>
-        <Button 
+        <Button
           onClick={increaseQuantity}
-          sx={{backgroundColor: 'primary.main', color: 'black' }}
-        >+</Button>
+          sx={{ backgroundColor: 'primary.main', color: 'black' }}
+        >
+          +
+        </Button>
       </ButtonGroup>
     </Card>
   );

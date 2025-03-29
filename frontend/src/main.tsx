@@ -13,6 +13,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './themes.ts';
 import BookingPage from './components/pages/BookingPage.tsx';
+import ProductPage from './components/ProductorPage/ProductPage.tsx';
 
 const router = createBrowserRouter([
   {
@@ -39,6 +40,10 @@ const router = createBrowserRouter([
         path: 'booking',
         element: <BookingPage />,
       },
+      {
+        path: 'productPage',
+        element: <ProductPage />,
+      }
     ],
   },
 ]);

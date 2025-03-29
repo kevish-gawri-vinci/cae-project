@@ -25,6 +25,9 @@ const NavBar = () => {
         <Button color="inherit" onClick={() => navigate('/')}>
           Accueil
         </Button>
+        <Button color="inherit" onClick={() => navigate('/productPage')}>
+          Produits
+        </Button>
         {authenticatedUser ? (
           <>
             <Button color="inherit" onClick={() => clearUser()}>
