@@ -451,9 +451,13 @@ paths:
             application/json:
               description: Réponse vide
         '400':
-          description: Requête mal formée
+          description: Requête mal formée,
         '401':
           description: Non autorisé
+        '404':
+          description: Le produit n'existe pas
+        '409':
+          description: Stock insuffisant ou produit n'est pas en vente.
         '500':
           description: Erreur interne au serveur
 

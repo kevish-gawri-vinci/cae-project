@@ -62,6 +62,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             request.setAttribute("requesterId", user.getId());
             authorities.add(new SimpleGrantedAuthority("ROLE_MANAGER"));
           } else if ("customer".equals(role.getRole())) {
+            request.setAttribute("requesterId", user.getId());
             authorities.add(new SimpleGrantedAuthority("ROLE_CUSTOMER"));
           } else if ("producer".equals(role.getRole())) {
             request.setAttribute("requesterId", user.getId());
