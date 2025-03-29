@@ -23,7 +23,6 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
     if (basketItem) {
       setQuantity(basketItem.quantity);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [basket, batch.id]);
 
   const increaseQuantity = () => {

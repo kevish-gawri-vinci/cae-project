@@ -39,7 +39,7 @@ interface Products {
 
 interface Reservation {
   products: Products[];
-  RetrievalDate: String;
+  RetrievalDate: string;
 }
 export type {
   Photo,
