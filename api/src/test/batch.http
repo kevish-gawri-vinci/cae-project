@@ -1,0 +1,17 @@
+@BASE_URL = http://localhost:3000
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzI1ODY4OSwiZXhwIjoxNzQzMzQ1MDg5fQ.jb9vhKCMI5gk9ZUB4M83dlMOixwmyYtvVBdS8cqzAjc
+
+### Login of a producer to get a valid token
+POST {{BASE_URL}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "producer@poirre.com",
+  "password": "aapalsas"
+}
+
+### Get past reservations
+GET {{BASE_URL}}/batches/past
+Authorization: Bearer {{ProducerToken}}
+
+

@@ -384,32 +384,32 @@ paths:
         '500':
           description: Erreur interne au serveur.
 
-  /batches/approve/{id}: # Not for iteration 2
-    post:
-      summary: Approuver un batch
-      description: Requête réservée pour les gestionnaires
-      tags:
-        - Gestionnaire
-      parameters:
-        - in: header
-          name: Authorization
-          schema:
-            type: string
-            format: Bearer {token}
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: int
-      responses:
-        '200':
-          description: Requête approuvée, réponse vide
-        '400':
-          description: Requête malformée
-        '401':
-          description: Action non autorisée
-        '500':
-          description: Erreur interne au serveur
+#  /batches/approve/{id}: # Not for iteration 2
+#    post:
+#      summary: Approuver un batch
+#      description: Requête réservée pour les gestionnaires
+#      tags:
+#        - Gestionnaire
+#      parameters:
+#        - in: header
+#          name: Authorization
+#          schema:
+#            type: string
+#            format: Bearer {token}
+#        - in: path
+#          name: id
+#          required: true
+#          schema:
+#            type: int
+#      responses:
+#        '200':
+#          description: Requête approuvée, réponse vide
+#        '400':
+#          description: Requête malformée
+#        '401':
+#          description: Action non autorisée
+#        '500':
+#          description: Erreur interne au serveur
 
   /reservation/finalise:
     post:

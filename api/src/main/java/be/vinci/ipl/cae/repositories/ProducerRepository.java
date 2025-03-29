@@ -6,4 +6,10 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ProducerRepository extends CrudRepository<Producer, Long> {
+  /**
+   * Gets the producer from the producer entity.
+   * @param producerId is the id of the producer.
+   * @return the producer, null if not found.
+   */
+  Producer getProducerById(Long producerId);
 }

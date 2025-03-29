@@ -45,3 +45,11 @@ Content-Type: application/json
   "password": "mypassword"
 }
 
+### Login of a producer
+POST {{baseUrl}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "manager@terroir.com",
+  "password": "mypassword"
+}

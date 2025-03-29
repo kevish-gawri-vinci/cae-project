@@ -1,11 +1,17 @@
 package be.vinci.ipl.cae.controllers;
 
+import be.vinci.ipl.cae.models.entities.Batch;
+import be.vinci.ipl.cae.services.BatchService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
 
 /**
  * AuthController to handle user authentication.
@@ -14,17 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/batches")
 public class BatchController {
 
-  /**
-   * Approves the batch of id.
-   *
-   * @role Manager
-   * @param id is the id of the batch
-   * @return an emppty response if 200
-   */
-  @PostMapping("/approve/{id}")
-  @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public String approveById(@PathVariable int id) {
-    return "Batch of " + id + " has been accepted";
+  private final BatchService batchService;
+
+  public BatchController(BatchService batchService) {
+    this.batchService = batchService;
   }
 
   /**
@@ -47,8 +46,10 @@ public class BatchController {
    */
   @GetMapping("/past")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public String getPastBatches() {
-    return "GET Past Batches";
+  public List<Batch> getPastBatches(HttpServletRequest request) {
+    System.out.println("Dans le controleur de batch past");
+    Long producerId = (Long) request.getAttribute("requesterId");
+    return batchService.getPastReservations(producerId);
   }
 
   /**
