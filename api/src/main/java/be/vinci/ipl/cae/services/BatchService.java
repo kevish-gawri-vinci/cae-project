@@ -44,4 +44,14 @@ public class BatchService {
     return result;
   }
 
+  public List<Batch> getActiveReservations(Long producerId) {
+    Producer producer = producerRepository.getProducerById(producerId);
+    if (producer == null){
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit");
+    }
+    BatchStatus status = batchStatusRepository.findByStatus("available");
+    ArrayList<Batch> result = batchRepository.findByProducerAndStatus(producer, status);
+    return result;
+  }
+
 }

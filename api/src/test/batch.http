@@ -14,4 +14,7 @@ Content-Type: application/json
 GET {{BASE_URL}}/batches/past
 Authorization: Bearer {{ProducerToken}}
 
+### Get active reservations
+GET {{BASE_URL}}/batches/active
+Authorization: Bearer {{ProducerToken}}
 

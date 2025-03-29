@@ -60,7 +60,8 @@ public class BatchController {
    */
   @GetMapping("/active")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public String getActiveBatches() {
-    return "GET Active Batches";
+  public List<Batch> getActiveBatches(HttpServletRequest request) {
+    Long producerId = (Long) request.getAttribute("requesterId");
+    return batchService.getActiveReservations(producerId);
   }
 }
