@@ -47,7 +47,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
       FilterChain filterChain) throws ServletException, IOException {
-    System.out.println("Dans le filtre");
     response.setHeader("Access-Control-Allow-Origin", "*");
     response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
     response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -56,10 +55,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       String email = userService.verifyJwtToken(token.replace("Bearer ", ""));
       if (email != null) {
         User user = userService.readOneFromEmail(email);
-        Role role = user.getRole();
         if (user != null) {
+          Role role = user.getRole();
           List<GrantedAuthority> authorities = new ArrayList<>();
           if ("manager".equals(role.getRole())) {
+            request.setAttribute("requesterId", user.getId());
             authorities.add(new SimpleGrantedAuthority("ROLE_MANAGER"));
           } else if ("customer".equals(role.getRole())) {
             authorities.add(new SimpleGrantedAuthority("ROLE_CUSTOMER"));

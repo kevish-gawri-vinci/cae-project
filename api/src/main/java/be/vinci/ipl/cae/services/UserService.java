@@ -1,18 +1,28 @@
 package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
+import be.vinci.ipl.cae.models.dtos.ManagerRegisterCredentials;
 import be.vinci.ipl.cae.models.dtos.ProducerRegisterCredentials;
+import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
+import be.vinci.ipl.cae.models.entities.Manager;
 import be.vinci.ipl.cae.models.entities.Producer;
 import be.vinci.ipl.cae.models.entities.Role;
 import be.vinci.ipl.cae.models.entities.User;
+import be.vinci.ipl.cae.repositories.ManagerRepository;
 import be.vinci.ipl.cae.repositories.ProducerRepository;
 import be.vinci.ipl.cae.repositories.RoleRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+
+import java.sql.Statement;
 import java.util.Date;
+import java.util.Optional;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * User service.
@@ -29,6 +39,7 @@ public class UserService {
   private final UserRepository userRepository;
   private final RoleRepository roleRepository;
   private final ProducerRepository producerRepository;
+  private final ManagerRepository managerRepository;
 
   /**
    * Constructor.
@@ -36,11 +47,12 @@ public class UserService {
    * @param passwordEncoder the password encoder
    * @param userRepository  the user repository
    */
-  public UserService(BCryptPasswordEncoder passwordEncoder, UserRepository userRepository, RoleRepository roleRepository, ProducerRepository producerRepository) {
+  public UserService(BCryptPasswordEncoder passwordEncoder, UserRepository userRepository, RoleRepository roleRepository, ProducerRepository producerRepository, ManagerRepository managerRepository) {
     this.passwordEncoder = passwordEncoder;
     this.userRepository = userRepository;
     this.roleRepository = roleRepository;
     this.producerRepository = producerRepository;
+    this.managerRepository = managerRepository;
   }
 
   /**
@@ -181,6 +193,45 @@ public class UserService {
     }
   }
 
+
+  /**
+   * Register a new manager.
+   *
+   * @param credentials are the register credentials of the user.
+   * @return true if registration is successful, false otherwise
+   */
+  public boolean registerManager(ManagerRegisterCredentials credentials) {
+    try {
+      User user = userRepository.findByEmail(credentials.getEmail());
+      if (user != null) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Compte avec cet addresse mail existe déjà");
+      }
+      Role r = roleRepository.findByRole("manager");
+      Date inscriptionDate = new Date();
+      User newUser = createOne(
+          credentials.getTitle(),
+          credentials.getFirstName(),
+          credentials.getLastName(),
+          credentials.getPassword(),
+          credentials.getAddress(),
+          credentials.getPhoneNumber(),
+          inscriptionDate,
+          credentials.getEmail(),
+          r);
+      Manager manager = new Manager();
+      manager.setUser(newUser);
+      // Get the manager creator
+      Manager creator = managerRepository.findManagerById(credentials.getRequesterId());
+      if (creator == null) {
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès refusé.");
+      }
+      manager.setCreatedBy(creator);
+      managerRepository.save(manager);
+      return true;
+    } catch (Exception e) {
+      throw new RuntimeException("Erreur lors de l'inscription", e);
+    }
+  }
 
   /**
    * Read a user from its username.
