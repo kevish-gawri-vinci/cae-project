@@ -14,5 +14,6 @@ import java.util.List;
  */
 @Repository
 public interface BatchRepository extends CrudRepository<Batch, Long> {
-  ArrayList<Batch> findByProducerAndStatus(Producer producer, BatchStatus status);
+  Iterable<Batch> findByProducerAndStatus(Producer producer, BatchStatus status);
+//  ArrayList<Batch> findByProducerAndStatus(Producer producer, BatchStatus status);
 }

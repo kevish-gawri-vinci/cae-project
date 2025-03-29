@@ -1,5 +1,6 @@
 package be.vinci.ipl.cae.controllers;
 
+import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.services.BatchService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,7 +47,7 @@ public class BatchController {
    */
   @GetMapping("/past")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public List<Batch> getPastBatches(HttpServletRequest request) {
+  public List<BatchResponse> getPastBatches(HttpServletRequest request) {
     System.out.println("Dans le controleur de batch past");
     Long producerId = (Long) request.getAttribute("requesterId");
     return batchService.getPastReservations(producerId);
@@ -60,7 +61,7 @@ public class BatchController {
    */
   @GetMapping("/active")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public List<Batch> getActiveBatches(HttpServletRequest request) {
+  public List<BatchResponse> getActiveBatches(HttpServletRequest request) {
     Long producerId = (Long) request.getAttribute("requesterId");
     return batchService.getActiveReservations(producerId);
   }
