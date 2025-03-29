@@ -5,13 +5,13 @@ POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
 {
-  "title": "",
+  "title": "other",
   "firstName": "John",
   "lastName": "Doe",
-  "password": "SecurePass123",
+  "password": "",
   "address": "123 Street",
   "phoneNumber": "123456789",
-  "email": "john.doe@example.com"
+  "email": "john.doe@l.com"
 }
 
 ### Registering of a new user with good credentials
@@ -39,5 +39,22 @@ Content-Type: application/json
   "password": "manager",
   "address": "Manager Street",
   "phoneNumber": "111111111",
-  "email": "john.doe@example.com"
+  "email": "john.d@example.com"
+}
+
+### PRODUCERS
+
+### Registering of a new producer with good credentials
+POST {{baseUrl}}/auths/register/producer
+Content-Type: application/json
+
+{
+  "title": "other",
+  "firstName": "John",
+  "lastName": "Doe",
+  "password": "aapalsas",
+  "address": "123 Street",
+  "phoneNumber": "123456789",
+  "email": "john.doea@l.com",
+  "companyName": "Poirre ASBL"
 }

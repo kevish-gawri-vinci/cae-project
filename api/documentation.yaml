@@ -150,6 +150,8 @@ paths:
             schema:
                 type: object
                 properties:
+                  title:
+                    type: string
                   email:
                     type: string
                   password:
@@ -558,6 +560,8 @@ components:
     RegisterCredentials:
       type: object
       properties:
+        title:
+          type: string
         email:
           type: string
           example: leo.messi@live.com

@@ -1,8 +1,12 @@
 package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
+import be.vinci.ipl.cae.models.dtos.ProducerRegisterCredentials;
+import be.vinci.ipl.cae.models.entities.Producer;
 import be.vinci.ipl.cae.models.entities.Role;
 import be.vinci.ipl.cae.models.entities.User;
+import be.vinci.ipl.cae.repositories.ProducerRepository;
+import be.vinci.ipl.cae.repositories.RoleRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -23,6 +27,8 @@ public class UserService {
 
   private final BCryptPasswordEncoder passwordEncoder;
   private final UserRepository userRepository;
+  private final RoleRepository roleRepository;
+  private final ProducerRepository producerRepository;
 
   /**
    * Constructor.
@@ -30,9 +36,11 @@ public class UserService {
    * @param passwordEncoder the password encoder
    * @param userRepository  the user repository
    */
-  public UserService(BCryptPasswordEncoder passwordEncoder, UserRepository userRepository) {
+  public UserService(BCryptPasswordEncoder passwordEncoder, UserRepository userRepository, RoleRepository roleRepository, ProducerRepository producerRepository) {
     this.passwordEncoder = passwordEncoder;
     this.userRepository = userRepository;
+    this.roleRepository = roleRepository;
+    this.producerRepository = producerRepository;
   }
 
   /**
@@ -95,7 +103,7 @@ public class UserService {
   }
 
   /**
-   * Register a new user.
+   * Register a new customer.
    *
    * @param title is the title of the client
    * @param firstName the first name
@@ -121,10 +129,7 @@ public class UserService {
       if (user != null) {
         return false;
       }
-
-      Role r = new Role();
-      r.setRole("customer");
-
+      Role r = roleRepository.findByRole("customer");
       createOne(
           title,
           firstName,
@@ -136,6 +141,40 @@ public class UserService {
           email,
           r);
 
+      return true;
+    } catch (Exception e) {
+      throw new RuntimeException("Erreur lors de l'inscription", e);
+    }
+  }
+
+  /**
+   * Register a new producer.
+   *
+   * @param credentials are the register credentials of the user.
+   * @return true if registration is successful, false otherwise
+   */
+  public boolean registerProducer(ProducerRegisterCredentials credentials) {
+    try {
+      User user = userRepository.findByEmail(credentials.getEmail());
+      if (user != null) {
+        return false;
+      }
+      Role r = roleRepository.findByRole("producer");
+      Date inscriptionDate = new Date();
+      User newUser = createOne(
+          credentials.getTitle(),
+          credentials.getFirstName(),
+          credentials.getLastName(),
+          credentials.getPassword(),
+          credentials.getAddress(),
+          credentials.getPhoneNumber(),
+          inscriptionDate,
+          credentials.getEmail(),
+          r);
+      Producer producer = new Producer();
+      producer.setUser(newUser);
+      producer.setCompany(credentials.getCompanyName());
+      producerRepository.save(producer);
       return true;
     } catch (Exception e) {
       throw new RuntimeException("Erreur lors de l'inscription", e);
@@ -166,7 +205,7 @@ public class UserService {
    * @param email           the email
    * @param role            the role
    */
-  public void createOne(
+  public User createOne(
       String title,
       String firstName,
       String lastName,
@@ -189,7 +228,7 @@ public class UserService {
     user.setEmail(email);
     user.setRole(role);
 
-    userRepository.save(user);
+    return userRepository.save(user);
   }
   /**
    * Change the password of an existing user.

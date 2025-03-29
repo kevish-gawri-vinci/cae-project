@@ -2,10 +2,12 @@ package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.dtos.LoginCredentials;
+import be.vinci.ipl.cae.models.dtos.ProducerRegisterCredentials;
 import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
 import java.util.Date;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,24 +43,6 @@ public class AuthController {
         || credentials.getPassword().isBlank();
   }
 
-  private boolean isInvalidRegisterCredentials(RegisterCredentials credentials) {
-    return credentials == null
-            || credentials.getEmail() == null
-            || credentials.getEmail().isBlank()
-            || credentials.getAddress() == null
-            || credentials.getAddress().isBlank()
-            || credentials.getLastName() == null
-            || credentials.getLastName().isBlank()
-            || credentials.getFirstName() == null
-            || credentials.getFirstName().isBlank()
-            || credentials.getPhoneNumber() == null
-            || credentials.getPhoneNumber().isBlank()
-            || credentials.getPassword() == null
-            || credentials.getPassword().isBlank()
-            || credentials.getTitle() == null
-            || credentials.getTitle().isBlank();
-  }
-
   /**
    * Register a new user.
    *
@@ -66,12 +50,11 @@ public class AuthController {
    * @return an empty success response if the user is created
    */
   @PostMapping("/register")
-  public ResponseEntity<User> register(@RequestBody RegisterCredentials credentials) {
-    if (isInvalidRegisterCredentials(credentials)) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-    }
+  public ResponseEntity<User> register(@Valid @RequestBody RegisterCredentials credentials) {
+//    if (isInvalidRegisterCredentials(credentials)) {
+//      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+//    }
     Date inscriptionDate = new Date();
-    credentials.setInscriptionDate(inscriptionDate);
     boolean isCreated = userService.register(
             credentials.getTitle(),
             credentials.getFirstName(),
@@ -79,7 +62,7 @@ public class AuthController {
             credentials.getPassword(),
             credentials.getAddress(),
             credentials.getPhoneNumber(),
-            credentials.getInscriptionDate(),
+            inscriptionDate,
             credentials.getEmail());
     if (!isCreated) {
       throw new ResponseStatusException(
@@ -134,8 +117,12 @@ public class AuthController {
    * @return an empty success response if the user is created
    */
   @PostMapping("/register/producer")
-  @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public String registerNewProducer() {
-    return "POST register a new Producer";
+//  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public ResponseEntity<Object> registerNewProducer(@Valid @RequestBody ProducerRegisterCredentials credentials) {
+    boolean result = userService.registerProducer(credentials);
+    if (!result) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT);
+    }
+    return ResponseEntity.ok(null);
   }
 }
