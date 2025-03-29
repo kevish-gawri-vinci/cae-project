@@ -1,8 +1,13 @@
 package be.vinci.ipl.cae.controllers;
 
+import be.vinci.ipl.cae.models.dtos.NewProductDetails;
+import be.vinci.ipl.cae.models.entities.Product;
+import be.vinci.ipl.cae.services.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -12,6 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/products")
 public class ProductController {
+
+  private final ProductService productService;
+
+  public ProductController(ProductService productService) {
+    this.productService = productService;
+  }
 
   /**
    * Gets all the products currently in sale.
@@ -36,13 +47,13 @@ public class ProductController {
   /**
    * Creates a new product (in add a batch page).
    *
-   * @role Manager
+   * @role Producer
    * @return the id of the newly created product.
    */
   @PostMapping("/new")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public String createNewProduct() {
-    return "Product created!";
+  public Product createNewProduct(@Valid @RequestBody NewProductDetails details) {
+    return productService.addProduct(details);
   }
 }
 
