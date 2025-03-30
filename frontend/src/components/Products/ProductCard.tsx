@@ -22,17 +22,17 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
         component="img"
         sx={{ width: 155, height: 155, borderRadius: 1 }}
         image={batch.photo.url}
-        alt={batch.produit.name}
+        alt={batch.product.name}
       />
       <CardContent sx={{ flex: 1, paddingLeft: 2 }}>
         <Typography variant="h6" component="div">
-          {batch.produit.name}
+          {batch.product.name}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {batch.produit.description}
+          {batch.product.description}
         </Typography>
         <Typography variant="body1" sx={{ mt: 1 }}>
-          Prix: {batch.price}€
+          Prix: {batch.unitPrice}€
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', mt: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', mr: 3 }}>
@@ -40,7 +40,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
               vendus:
             </Typography>
             <Typography variant="caption" sx={{ fontWeight: 'bold', bgcolor: 'primary.main', color: 'black', borderRadius: 1, padding: 0.5 }}>
-              {batch.quantitySolde}
+              {batch.soldQuantity}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', mr: 3 }}>
@@ -48,7 +48,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
              reservation en cours:
             </Typography>
             <Typography variant="caption" sx={{ fontWeight: 'bold', bgcolor: 'primary.main', color: 'black', borderRadius: 1, padding: 0.5 }}>
-            {batch.quantityReserved}
+            {batch.reserverdQuantity}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', mr: 1 }}>

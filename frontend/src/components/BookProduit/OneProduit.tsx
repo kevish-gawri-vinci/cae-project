@@ -47,13 +47,13 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
       <CardMedia
         component="img"
         image={batch.photo.url}
-        alt={batch.produit.name}
+        alt={batch.product.name}
         sx={{ width: 100, height: 100, marginRight: 2, borderRadius: 1 }}
       />
       <CardContent sx={{ flex: 1 }}>
-        <Typography variant="h6">{batch.produit.name}</Typography>
-        <Typography variant="body2">{batch.produit.description}</Typography>
-        <Typography variant="body1">Prix: {batch.price}€</Typography>
+        <Typography variant="h6">{batch.product.name}</Typography>
+        <Typography variant="body2">{batch.product.description}</Typography>
+        <Typography variant="body1">Prix: {batch.unitPrice}€</Typography>
       </CardContent>
       <ButtonGroup variant="outlined" size="small">
         <Button

@@ -15,6 +15,7 @@ import theme from './themes.ts';
 import BookingPage from './components/pages/BookingPage.tsx';
 import ProductPage from './components/ProductorPage/ProductPage.tsx';
 import AddBatchPage from './components/AddBatchPage/AddBatchPage.tsx';
+import ProductById from './components/ProductById/ProductById.tsx';
 
 const router = createBrowserRouter([
   {
@@ -49,6 +50,10 @@ const router = createBrowserRouter([
         path: 'addBatch',
         element: <AddBatchPage />,
       },
+      {
+        path: 'productPageById',
+        element: <ProductById />,
+      }
     ],
   },
 ]);

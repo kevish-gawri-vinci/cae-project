@@ -1,8 +1,8 @@
 interface Photo {
+  id: string;
   url: string;
 }
 interface Product {
-  id: number;
   name: string;
   description: string;
   unit: string;
@@ -11,20 +11,19 @@ interface Product {
 
 interface Batch {
   id: number;
-  produit: Product;
+  product: Product;
   unitPrice: number;
-  availabilityDate: Date;
-  price: number;
+  availabilityDate: string;
   photo: Photo;
   stock: number;
-  quantitySolde: number;
-  quantityReserved: number;
+  soldQuantity: number;
+  reserverdQuantity: number;
   status: string;
 }
 
 interface Basket {
   batchs: BasketBatch[];
-  date: Date;
+  date: string;
 }
 
 interface BasketBatch {
@@ -33,13 +32,13 @@ interface BasketBatch {
 }
 
 interface Products {
-  id: number;
-  quantity: number;
+  id: string;
+  quantity: string;
 }
 
 interface Reservation {
   products: Products[];
-  RetrievalDate: string;
+  retrievalDate: string;
 }
 export type {
   Photo,

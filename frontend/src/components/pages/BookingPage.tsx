@@ -1,15 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { Container, Typography, Button, TextField } from '@mui/material';
 import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
-import { getAuthenticatedUser } from '../../utils/session';
-import { booking } from '../../models/BookingModel';
+import { postFinalize } from '../../models/BookingModel';
 import { useBasketStore } from '../../utils/basket';
+import { Reservation } from '../../types/basketTypes';
+import { UserContext } from '../../contexts/UserContext';
+import { UserContextType } from '../../types/types';
+import { getAuthenticatedUser } from '../../utils/session';
 
 const BookingPage: React.FC = () => {
   const { basket, clearBasket } = useBasketStore();
   const navigate = useNavigate();
   const [pickupDate, setPickupDate] = useState<string>('');
+  const authenticatedUser = useContext<UserContextType>(UserContext);
+
+  useEffect(() => {
+      if (!authenticatedUser) {
+        alert('Vous devez être connecté pour accéder à cette page.');
+        navigate('/login');
+      }
+    }, [authenticatedUser]);
 
   const verifieReservationDate = () => {
     if (!pickupDate) {
@@ -31,24 +42,23 @@ const BookingPage: React.FC = () => {
     return true;
   };
 
-  const handleConfirmReservation = () => {
+  const handleConfirmReservation = async () => {
     if (!verifieReservationDate()) {
-      alert('Veuillez sélectionner une date de récupération.');
       return;
     }
     if (!basket) {
       alert('Le panier est vide');
       return;
     }
-    const reservation = {
+    const reservation: Reservation = {
       products: basket.map((basketBatch) => ({
-        id: basketBatch.batch.id,
-        quantity: basketBatch.quantity,
+        id: basketBatch.batch.id.toString(),
+        quantity: basketBatch.quantity.toString(),
       })),
-      RetrievalDate: pickupDate,
+      retrievalDate: pickupDate,
     };
     console.log(reservation);
-    booking(reservation);
+    await postFinalize(reservation);
     clearBasket();
     navigate('/');
   };

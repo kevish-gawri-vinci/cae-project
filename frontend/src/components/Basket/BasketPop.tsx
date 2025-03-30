@@ -56,18 +56,18 @@ const BasketPopover = () => {
               >
                 <img
                   src={basketBatch.batch.photo.url}
-                  alt={basketBatch.batch.produit.name}
+                  alt={basketBatch.batch.product.name}
                   style={{ width: 80, height: 80, marginRight: 10 }}
                 />
                 <Box>
                   <Typography variant="body2">
-                    {basketBatch.batch.produit.name}
+                    {basketBatch.batch.product.name}
                   </Typography>
                   <Typography variant="body2">
-                    {basketBatch.batch.produit.description}
+                    {basketBatch.batch.product.description}
                   </Typography>
                   <Typography variant="body2">
-                    {basketBatch.batch.price} €
+                    {basketBatch.batch.unitPrice} €
                   </Typography>
                 </Box>
                 <Button

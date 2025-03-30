@@ -14,7 +14,6 @@ const useBasketStore = create<BasketState>()(
   persist(
     (set) => ({
       basket: [],
-
       addToBasket: (newBatch) =>
         set((state) => {
           const exists = state.basket.some(
@@ -27,7 +26,7 @@ const useBasketStore = create<BasketState>()(
           return { basket: [...state.basket, { batch: newBatch, quantity: 1 }] };
         }),
 
-      removeFromBasket: (id) =>
+      removeFromBasket: (id: number) =>
         set((state) => ({
           basket: state.basket.filter(
             (basketBatch) => basketBatch.batch.id !== id
