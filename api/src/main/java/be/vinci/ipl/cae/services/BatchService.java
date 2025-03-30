@@ -18,13 +18,12 @@ import be.vinci.ipl.cae.repositories.ProducerRepository;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.UnitRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * User service.
@@ -48,7 +47,11 @@ public class BatchService {
   BatchService(
       BatchRepository batchRepository,
       ProducerRepository producerRepository,
-      BatchStatusRepository batchStatusRepository, ProductService productService, ProductRepository productRepository, ProductTypeRepository productTypeRepository, UnitRepository unitRepository, PhotoRepository photoRepository) {
+      BatchStatusRepository batchStatusRepository,
+      ProductRepository productRepository,
+      ProductTypeRepository productTypeRepository,
+      UnitRepository unitRepository,
+      PhotoRepository photoRepository) {
     this.producerRepository = producerRepository;
     this.batchRepository = batchRepository;
     this.batchStatusRepository = batchStatusRepository;
@@ -121,6 +124,7 @@ public class BatchService {
    * @param details details of the batch.
    */
   public void addBatch(BatchProposalDto details, Long producerId) {
+    Batch proposedBatch = new Batch();
     // Search for the product
     Product product = productRepository.findByNameIgnoreCase(details.getProduct().getName())
         .orElseGet(() -> {
@@ -134,25 +138,28 @@ public class BatchService {
           productRepository.save(productToBeAdded);
           return productToBeAdded;
         });
+    proposedBatch.setProduct(product);
     // Get the producer
     Producer producer = producerRepository.getProducerById(producerId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit"));
 
-    BatchStatus status = batchStatusRepository.findByStatus("proposed");
+    proposedBatch.setProducer(producer);
 
-    Batch proposedBatch = new Batch();
+    BatchStatus status = batchStatusRepository.findByStatus("proposed");
+    proposedBatch.setStatus(status);
+
     proposedBatch.setAvailabilityDate(LocalDate.parse(details.getAvailabilityDate()));
     proposedBatch.setAvailableQuantity(details.getQuantity());
     proposedBatch.setReservedQuantity(0);
     proposedBatch.setSoldQuantity(0);
     proposedBatch.setUnitPrice(details.getUnitPrice());
+
     Photo photo = new Photo();
     photo.setUrl(details.getPhotoUrl());
     photo.setProduct(product);
     photoRepository.save(photo);
     proposedBatch.setPhoto(photo);
     proposedBatch.setProducer(producer);
-    proposedBatch.setProduct(product);
     proposedBatch.setStatus(status);
     batchRepository.save(proposedBatch);
   }

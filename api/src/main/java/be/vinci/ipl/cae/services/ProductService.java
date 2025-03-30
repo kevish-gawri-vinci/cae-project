@@ -70,6 +70,13 @@ public class ProductService {
     return newProduct;
   }
 
+  /**
+   * Get the product by name.
+   *
+   * @param name name of the product.
+   * @return the product if found.
+   * @throws ResponseStatusException if no product found.
+   */
   public ProductDto searchProductByName(String name) {
     ProductDto res = new ProductDto();
     Product product = productRepository.findByNameIgnoreCase(name)

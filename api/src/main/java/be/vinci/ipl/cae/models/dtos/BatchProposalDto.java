@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * DTO for batch proposals.
+ */
 @Data
 @NoArgsConstructor
 public class BatchProposalDto {

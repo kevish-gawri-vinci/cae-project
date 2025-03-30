@@ -1,10 +1,10 @@
 package be.vinci.ipl.cae.repositories;
 
 import be.vinci.ipl.cae.models.entities.Producer;
+import java.util.Optional;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
 
 /**
  * Producer repository.

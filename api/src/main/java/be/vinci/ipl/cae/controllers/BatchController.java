@@ -38,7 +38,9 @@ public class BatchController {
    */
   @PostMapping("/new")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public void createNewBatch(@Valid @RequestBody BatchProposalDto details, HttpServletRequest request) {
+  public void createNewBatch(
+      @Valid @RequestBody BatchProposalDto details,
+      HttpServletRequest request) {
     Long producerId = (Long) request.getAttribute("requesterId");
     batchService.addBatch(details, producerId);
   }
