@@ -15,10 +15,6 @@ interface OneProduitProps {
 }
 
 const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
-  if (!batch || !batch.product) {
-    console.warn("Données batch invalides :", batch);
-    return <Typography variant="body1">Produit non disponible</Typography>;
-  }
   const { basket, updateQuantity } = useBasketStore();
   const [quantity, setQuantity] = useState(1);
 
@@ -29,6 +25,10 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
     }
   }, [basket, batch.id]);
 
+  if (!batch || !batch.product) {
+    console.warn('Données batch invalides :', batch);
+    return <Typography variant="body1">Produit non disponible</Typography>;
+  }
   const increaseQuantity = () => {
     setQuantity((q) => q + 1);
     updateQuantity(batch.id, quantity + 1);

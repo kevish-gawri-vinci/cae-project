@@ -228,11 +228,11 @@ describe('BookingPage', () => {
     });
     fireEvent.click(screen.getByText(/Confirmer la réservation/i));
 
-     await new Promise((r) => setTimeout(r, 0));
-     expect(postFinalize).toHaveBeenCalledWith({
-       products: [{ id: '2', quantity: '2' }],
-       retrievalDate: '2025-04-14',
-     });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(postFinalize).toHaveBeenCalledWith({
+      products: [{ id: '2', quantity: '2' }],
+      retrievalDate: '2025-04-14',
+    });
 
     await waitFor(
       () => {

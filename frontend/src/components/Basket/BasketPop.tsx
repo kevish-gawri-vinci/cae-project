@@ -57,7 +57,11 @@ const BasketPopover = () => {
               return (
                 <Box
                   key={basketBatch.batch.id}
-                  sx={{ display: 'flex', alignItems: 'center', marginBottom: 1 }}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    marginBottom: 1,
+                  }}
                 >
                   <img
                     src={basketBatch.batch.photo.url}

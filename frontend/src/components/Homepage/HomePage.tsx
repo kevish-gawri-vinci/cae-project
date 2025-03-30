@@ -122,17 +122,16 @@ const HomePage = () => {
                 <Typography variant="body1">
                   Prix: {batch.unitPrice}€
                 </Typography>
-                
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    fullWidth
-                    sx={{ marginTop: 1 }}
-                    onClick={() => addToBasket(batch)}
-                  >
-                    Ajouter au panier
-                  </Button>
-                
+
+                <Button
+                  variant="contained"
+                  color="primary"
+                  fullWidth
+                  sx={{ marginTop: 1 }}
+                  onClick={() => addToBasket(batch)}
+                >
+                  Ajouter au panier
+                </Button>
               </CardContent>
             </Card>
           </Grid>

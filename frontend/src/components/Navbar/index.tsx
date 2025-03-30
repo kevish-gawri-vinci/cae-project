@@ -57,7 +57,6 @@ const NavBar = () => {
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
               Bonjour cher{authenticatedUser.firstName}
             </Typography>
-            
           </>
         ) : (
           <>
