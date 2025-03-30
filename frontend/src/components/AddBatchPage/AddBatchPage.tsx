@@ -25,14 +25,60 @@ const productTypes = [
 ];
 const units = ['Kilo', 'Litre', 'Unité'];
 const products = [
-  'Pomme',
-  'Banane',
-  'Carotte',
-  'Tomate',
-  'Lait',
-  'Viande de boeuf',
-  'Eau',
-  'Pain',
+  {
+    name: 'Pomme',
+    description: 'Un fruit délicieux et croquant.',
+    type: 'Fruit',
+    unit: 'Kilo',
+  },
+  {
+    name: 'Banane',
+    description: 'Un fruit tropical riche en potassium.',
+    type: 'Fruit',
+    unit: 'Kilo',
+  },
+  {
+    name: 'Carotte',
+    description: 'Un légume orange riche en vitamines.',
+    type: 'Légume',
+    unit: 'Kilo',
+  },
+  {
+    name: 'Tomate',
+    description: 'Un légume/fruit juteux utilisé dans de nombreux plats.',
+    type: 'Légume',
+    unit: 'Kilo',
+  },
+  {
+    name: 'Lait',
+    description: 'Un produit laitier essentiel pour la santé.',
+    type: 'Produit laitier',
+    unit: 'Litre',
+  },
+  {
+    name: 'Viande de boeuf',
+    description: 'Une viande rouge riche en protéines.',
+    type: 'Viande',
+    unit: 'Kilo',
+  },
+  {
+    name: 'Eau',
+    description: 'Une boisson essentielle pour l’hydratation.',
+    type: 'Boisson',
+    unit: 'Litre',
+  },
+  {
+    name: 'Pain',
+    description: 'Un produit de boulangerie de base.',
+    type: 'Boulangerie',
+    unit: 'Unité',
+  },
+  {
+    name: 'Ajouter un nouveau produit',
+    description: '',
+    type: '',
+    unit: '',
+  },
 ];
 
 const AddProductBatch = () => {
@@ -96,19 +142,20 @@ const AddProductBatch = () => {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     console.log('Données du lot de produit :', formData);
-    const batchData = {
-      unitPrice: formData.price,
-      disponibilityDate: formData.availabilityDate,
-      stock: formData.quantity,
-      product: {
-        name: formData.productName,
-        type: formData.productType,
-        description: formData.description,
-        unite: formData.unit,
-      },
-      photo: {
-        url: formData.picture,
-      },
+    // const batchData = {
+    //   unitPrice: formData.price,
+    //   disponibilityDate: formData.availabilityDate,
+    //   stock: formData.quantity,
+    //   product: {
+    //     name: formData.productName,
+    //     type: formData.productType,
+    //     description: formData.description,
+    //     unite: formData.unit,
+    //   },
+    //   photo: {
+    //     url: formData.picture,
+    //   },
+    // };
   };
 
   return (
@@ -130,7 +177,7 @@ const AddProductBatch = () => {
         <Stack spacing={2}>
           {/* Type de produit */}
           <Stack direction="row" spacing={2}>
-            <FormControl fullWidth sx={{ ...FieldStyle }}>
+            <FormControl fullWidth sx={{ ...FieldStyle, width: '40%' }}>
               <InputLabel>Type de produit</InputLabel>
               <Select
                 name="productType"
@@ -145,9 +192,41 @@ const AddProductBatch = () => {
                 ))}
               </Select>
             </FormControl>
-            <Autocomplete options = {} renderInput = {(product) => <TextField {...product} /> } >
-              
-            </Autocomplete>
+            <Autocomplete
+              options={products}
+              sx={{
+                width: '58%',
+                ...FieldStyle,
+              }}
+              freeSolo
+              renderInput={(product) => <TextField {...product} />}
+              getOptionLabel={(option) => {
+                return typeof option === 'string' ? option : option.name;
+              }}
+              onInputChange={(_event, newInputValue) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  productName: newInputValue,
+                }));
+              }}
+              onChange={(_event, value) => {
+                console.log(value);
+                if (typeof value === 'string') {
+                  setFormData((prev) => ({
+                    ...prev,
+                    productName: value,
+                  }));
+                } else if (value) {
+                  setFormData((prev) => ({
+                    ...prev,
+                    productName: value.name,
+                    description: value.description,
+                    productType: value.type,
+                    unit: value.unit,
+                  }));
+                }
+              }}
+            />
           </Stack>
 
           {/* Description */}
