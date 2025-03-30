@@ -2,8 +2,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
-import be.vinci.ipl.cae.models.entities.User;
+import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
 import be.vinci.ipl.cae.models.entities.Role;
+import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.RoleRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import java.util.Date;
@@ -40,7 +41,6 @@ class UserServiceTest {
     private final String email = "johndoe6@example.com";
     private final String address = "123 Street";
     private final String phoneNumber = "123456789";
-    private final Date inscriptionDate = new Date();
 
     @BeforeEach
     void setUp() {
@@ -55,7 +55,14 @@ class UserServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(existingUser);
 
         // Act
-        boolean result = userService.register(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+        RegisterCredentials credentials = new RegisterCredentials();
+        credentials.setTitle(title);
+        credentials.setEmail(email);
+        credentials.setPassword(password);
+        credentials.setAddress(address);
+        credentials.setLastName(lastName);
+        credentials.setFirstName(firstName);
+        boolean result = userService.registerCustomer(credentials);
 
         // Assert
         assertFalse(result, "L'inscription doit échouer si l'email existe déjà.");
@@ -69,7 +76,14 @@ class UserServiceTest {
         when(passwordEncoder.encode(password)).thenReturn(hashedPassword);
 
         // Act
-        boolean result = userService.register(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+        RegisterCredentials credentials = new RegisterCredentials();
+        credentials.setTitle(title);
+        credentials.setEmail(email);
+        credentials.setPassword(password);
+        credentials.setAddress(address);
+        credentials.setLastName(lastName);
+        credentials.setFirstName(firstName);
+        boolean result = userService.registerCustomer(credentials);
 
         // Assert
         assertTrue(result, "L'inscription doit réussir pour un nouvel utilisateur.");
@@ -85,8 +99,15 @@ class UserServiceTest {
         when(userRepository.findByEmail(email)).thenThrow(new RuntimeException("Database error"));
 
         // Act & Assert : Vérifie qu'une RuntimeException est levée
+        RegisterCredentials credentials = new RegisterCredentials();
+        credentials.setTitle(title);
+        credentials.setEmail(email);
+        credentials.setPassword(password);
+        credentials.setAddress(address);
+        credentials.setLastName(lastName);
+        credentials.setFirstName(firstName);
         assertThrows(RuntimeException.class, () ->
-                userService.register(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email)
+                userService.registerCustomer(credentials)
         );
 
         // Vérifie que save n'est pas appelé en cas d'erreur
@@ -130,6 +151,8 @@ class UserServiceTest {
         userMock.setEmail(email);
         userMock.setPassword(hashedPassword);
         userMock.setFirstName(firstName);
+        Role r = new Role();
+        userMock.setRole(r);
         when(userRepository.findByEmail(email)).thenReturn(userMock);
         when(passwordEncoder.matches(password, userMock.getPassword())).thenReturn(true);
 

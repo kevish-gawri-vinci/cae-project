@@ -1,9 +1,15 @@
 package be.vinci.ipl.cae.controllers;
 
+import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
+import be.vinci.ipl.cae.models.dtos.BatchResponse;
+import be.vinci.ipl.cae.services.BatchService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,29 +20,29 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/batches")
 public class BatchController {
 
+  private final BatchService batchService;
+
   /**
-   * Approves the batch of id.
+   * Constructor of the BatchController.
    *
-   * @role Manager
-   * @param id is the id of the batch
-   * @return an emppty response if 200
+   * @param batchService is the injected service.
    */
-  @PostMapping("/approve/{id}")
-  @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public String approveById(@PathVariable int id) {
-    return "Batch of " + id + " has been accepted";
+  public BatchController(BatchService batchService) {
+    this.batchService = batchService;
   }
 
   /**
    * Creates a new batch.
    *
    * @role Producer
-   * @return an empty response 200
    */
   @PostMapping("/new")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public String createNewBatch() {
-    return "New batch created!";
+  public void createNewBatch(
+      @Valid @RequestBody BatchProposalDto details,
+      HttpServletRequest request) {
+    Long producerId = (Long) request.getAttribute("requesterId");
+    batchService.addBatch(details, producerId);
   }
 
   /**
@@ -47,8 +53,10 @@ public class BatchController {
    */
   @GetMapping("/past")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public String getPastBatches() {
-    return "GET Past Batches";
+  public List<BatchResponse> getPastBatches(HttpServletRequest request) {
+    System.out.println("Dans le controleur de batch past");
+    Long producerId = (Long) request.getAttribute("requesterId");
+    return batchService.getPastReservations(producerId);
   }
 
   /**
@@ -59,7 +67,8 @@ public class BatchController {
    */
   @GetMapping("/active")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public String getActiveBatches() {
-    return "GET Active Batches";
+  public List<BatchResponse> getActiveBatches(HttpServletRequest request) {
+    Long producerId = (Long) request.getAttribute("requesterId");
+    return batchService.getActiveReservations(producerId);
   }
 }

@@ -2,10 +2,13 @@ package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.dtos.LoginCredentials;
+import be.vinci.ipl.cae.models.dtos.ManagerRegisterCredentials;
+import be.vinci.ipl.cae.models.dtos.ProducerRegisterCredentials;
 import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
-import java.util.Date;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,46 +44,15 @@ public class AuthController {
         || credentials.getPassword().isBlank();
   }
 
-  private boolean isInvalidRegisterCredentials(RegisterCredentials credentials) {
-    return credentials == null
-            || credentials.getEmail() == null
-            || credentials.getEmail().isBlank()
-            || credentials.getAddress() == null
-            || credentials.getAddress().isBlank()
-            || credentials.getLastName() == null
-            || credentials.getLastName().isBlank()
-            || credentials.getFirstName() == null
-            || credentials.getFirstName().isBlank()
-            || credentials.getPhoneNumber() == null
-            || credentials.getPhoneNumber().isBlank()
-            || credentials.getPassword() == null
-            || credentials.getPassword().isBlank()
-            || credentials.getTitle() == null
-            || credentials.getTitle().isBlank();
-  }
-
   /**
-   * Register a new user.
+   * Register a new customer.
    *
    * @param credentials the user credentials from the request body.
    * @return an empty success response if the user is created
    */
   @PostMapping("/register")
-  public ResponseEntity<User> register(@RequestBody RegisterCredentials credentials) {
-    if (isInvalidRegisterCredentials(credentials)) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-    }
-    Date inscriptionDate = new Date();
-    credentials.setInscriptionDate(inscriptionDate);
-    boolean isCreated = userService.register(
-            credentials.getTitle(),
-            credentials.getFirstName(),
-            credentials.getLastName(),
-            credentials.getPassword(),
-            credentials.getAddress(),
-            credentials.getPhoneNumber(),
-            credentials.getInscriptionDate(),
-            credentials.getEmail());
+  public ResponseEntity<User> register(@Valid @RequestBody RegisterCredentials credentials) {
+    boolean isCreated = userService.registerCustomer(credentials);
     if (!isCreated) {
       throw new ResponseStatusException(
               HttpStatus.CONFLICT,
@@ -123,8 +95,20 @@ public class AuthController {
    */
   @PostMapping("/register/manager")
   @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public String registerNewManager() {
-    return "POST register a new Manager";
+  public ResponseEntity<Object> registerNewManager(
+      @Valid @RequestBody ManagerRegisterCredentials credentials,
+      HttpServletRequest request) {
+    // Get the id from the request, set in the filter
+    Long requesterId = (Long) request.getAttribute("requesterId");
+    credentials.setRequesterId(requesterId);
+    System.out.println("Dans le controleur, créateur " + requesterId);
+    try {
+      userService.registerManager(credentials);
+      return ResponseEntity.ok(null);
+    } catch (ResponseStatusException e) {
+      return ResponseEntity.status(e.getStatusCode()).body("Error : " + e.getMessage());
+    }
+
   }
 
   /**
@@ -135,7 +119,12 @@ public class AuthController {
    */
   @PostMapping("/register/producer")
   @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public String registerNewProducer() {
-    return "POST register a new Producer";
+  public ResponseEntity<Object> registerNewProducer(
+      @Valid @RequestBody ProducerRegisterCredentials credentials) {
+    boolean result = userService.registerProducer(credentials);
+    if (!result) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT);
+    }
+    return ResponseEntity.ok(null);
   }
 }
