@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
 import createBatch from '../../models/batchService';
-import { BatchProposal } from '../../types';
+import { BatchProposal } from '../../types/types';
 import { useNavigate } from 'react-router-dom';
 
 const productTypes = [
