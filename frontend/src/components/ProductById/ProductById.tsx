@@ -24,10 +24,10 @@ import {
 } from '@mui/material';
 
 const ProductById: React.FC = () => {
-  //const { id } = useParams<{ id: string }>();
+  // const { id } = useParams<{ id: string }>();
   const [batch, setBatch] = useState<Batch | null>(null);
-  //const [loading, setLoading] = useState(true);
-  //const [error, setError] = useState<string | null>(null);
+  // const [loading, setLoading] = useState(true);
+  // const [error, setError] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<Photo | null>(null);
   const [newImage, setNewImage] = useState<File | null>(null);
   const [listImages, setListImages] = useState<Photo[]>([]);
