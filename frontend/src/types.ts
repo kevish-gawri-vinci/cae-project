@@ -34,6 +34,7 @@ interface AuthenticatedUser {
   address?: string;
   phoneNumber?: string;
   token: string;
+  role?: string;
 }
 
 interface Photo {
@@ -42,7 +43,7 @@ interface Photo {
 interface Product {
   name: string;
   description: string;
-  unite: string;
+  unit: string;
   type: string;
 }
 
@@ -61,10 +62,10 @@ interface Batch {
 
 interface BatchProposal {
   product: Product;
-  picture: Photo;
-  unitPrice: number;
-  disponibilityDate: Date;
-  stock: number;
+  photoUrl: string;
+  unitPrice: string;
+  availabilityDate: string;
+  quantity: string;
 }
 
 type MaybeAuthenticatedUser = AuthenticatedUser | undefined;

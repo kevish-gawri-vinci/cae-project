@@ -111,6 +111,7 @@ public class UserService {
     authenticatedUser.setPhoneNumber(phoneNumber);
     authenticatedUser.setEmail(email);
     authenticatedUser.setToken(token);
+    authenticatedUser.setRole(user.getRole().getRole());
 
     return authenticatedUser;
   }

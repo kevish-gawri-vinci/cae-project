@@ -1,5 +1,5 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzI1ODY4OSwiZXhwIjoxNzQzMzQ1MDg5fQ.jb9vhKCMI5gk9ZUB4M83dlMOixwmyYtvVBdS8cqzAjc
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzM1Nzk5NywiZXhwIjoxNzQzNDQ0Mzk3fQ.qS1cwj64oUSX7Kc7s-sAxqgUGmxG3LBUnsLifCT95IE
 
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
@@ -25,13 +25,13 @@ Content-Type: application/json
 
 {
   "product": {
-    "description": "Nouveau produit hyper stylé",
-    "name": "produitA",
+    "description": "",
+    "name": "",
     "unit": "kg",
-    "type": "vegetable"
+    "type": ""
   },
   "quantity": 23,
   "unitPrice": 52.32,
-  "availabilityDate": "2025-06-03",
+  "availabilityDate": "2025-09-12",
   "photoUrl": "https://dummyimage.com/600x400/000/fff.png"
 }

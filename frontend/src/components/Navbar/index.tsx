@@ -48,6 +48,14 @@ const NavBar = () => {
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
               Bonjour cher{authenticatedUser.firstName}
             </Typography>
+            {/* TODO: adapter aux roles */}
+            <Button
+              color="inherit"
+              onClick={() => navigate('/addBatch')}
+              sx={{ fontSize: '1.25rem' }}
+            >
+              Proposer un lot
+            </Button>
           </>
         ) : (
           <>
@@ -66,13 +74,6 @@ const NavBar = () => {
               sx={{ fontSize: '1.25rem' }}
             >
               Se connecter
-            </Button>
-            <Button
-              color="inherit"
-              onClick={() => navigate('/addBatch')}
-              sx={{ fontSize: '1.25rem' }}
-            >
-              Proposer un lot
             </Button>
           </>
         )}
