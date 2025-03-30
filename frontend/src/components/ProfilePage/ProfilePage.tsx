@@ -7,6 +7,7 @@ import {
   Typography,
   Button,
   styled,
+  Alert,
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types';
@@ -26,6 +27,7 @@ const ProfilePage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [successMessage, setSuccessMessage] = useState(''); // ✅ Ajout du message de succès
 
   useEffect(() => {
     if (!authenticatedUser) {
@@ -62,14 +64,16 @@ const ProfilePage = () => {
     );
   }
 
-  const handleChangePassword = (
+  const handleChangePassword = async (
     email: string,
     currentPassword: string,
     newPassword: string,
   ) => {
     if (authenticatedUser) {
-      changePassword(email, currentPassword, newPassword);
+      await changePassword(email, currentPassword, newPassword);
       setShowPasswordForm(false);
+      setSuccessMessage('Mot de passe changé avec succès');
+      setTimeout(() => setSuccessMessage(''), 3000);
     }
   };
 
@@ -114,12 +118,16 @@ const ProfilePage = () => {
         </Box>
       </Paper>
 
+      {successMessage && (
+        <Alert severity="success" sx={{ mt: 2 }}>
+          {successMessage}
+        </Alert>
+      )}
+
       {showPasswordForm && (
         <Paper elevation={0} sx={{ p: 3, mt: 4 }}>
           {authenticatedUser && (
-            <>
-              <PasswordForm onSubmit={handleChangePassword} />
-            </>
+            <PasswordForm onSubmit={handleChangePassword} />
           )}
         </Paper>
       )}

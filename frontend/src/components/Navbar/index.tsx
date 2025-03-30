@@ -46,7 +46,7 @@ const NavBar = () => {
               Mon profil
             </Button>
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-              Bonjour cher{authenticatedUser.firstName}
+              Bonjour cher {authenticatedUser.firstName}
             </Typography>
             {/* TODO: adapter aux roles */}
             <Button

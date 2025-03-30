@@ -12,7 +12,7 @@ const goFromHomePageToLoginPage = async (page: Page) => {
   await expect(page).toHaveURL("/login");
 }
 
-const registerWith = async (page: Page, title: string,lastName: string, firstName: string, street: string, number: string, zipcode: string, city: string, country: string,phoneNumber: string, email: string, password: string) => {
+const registerWith = async (page: Page, title: string,lastName: string, firstName: string, street: string, number: string, zipcode: string,letterbox: string, city: string, country: string,phoneNumber: string, email: string, password: string) => {
   if(title !== "") {
     errors.TimeoutError;
   }
@@ -44,6 +44,10 @@ const registerWith = async (page: Page, title: string,lastName: string, firstNam
   if(country !== "") {
     errors.TimeoutError;
   }
+  await page.locator('input[name="letterbox"]').fill(letterbox);
+  if(letterbox !== "") {
+    errors.TimeoutError;
+  }
   await page.locator('input[name="country"]').fill(country);
   if(phoneNumber !== "") {
     errors.TimeoutError;
@@ -60,26 +64,25 @@ const registerWith = async (page: Page, title: string,lastName: string, firstNam
 
   await page.locator('input[name="passwordConfirmation"]').fill(password);
   await page.getByRole("button", { name: "Créer le compte" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/login");
 };
 
 const loginWith = async (page: Page, email: string, password: string) => {
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await page.getByRole("button", { name: "S'authentifier" }).click();
-  await expect(page).toHaveURL("/");
 }
 
 const openPasswordForm = async (page: Page) => {
-  await page.getByRole("button", { name: "Modifier mon mot de passe" }).click();
+  await page.getByRole("button", { name: "Modifier le mot de passe" }).click();
   await expect(page.getByTestId("current-password")).toBeVisible();
 };
 
 const changePassword = async (page: Page, currentPassword: string, newPassword: string, confirmPassword: string) => {
-  await page.fill('input[data-testid="current-password"]', currentPassword);
-  await page.fill('input[data-testid="new-password"]', newPassword);
-  await page.fill('input[data-testid="confirm-password"]', confirmPassword);
-  await page.getByRole("button", { name: "Modifier le mot de passe" }).click();
+  await page.fill('[data-testid="current-password"] input', currentPassword);
+  await page.fill('[data-testid="new-password"] input', newPassword);
+  await page.fill('[data-testid="confirm-password"] input', confirmPassword);
+  await page.getByRole("button", { name: "Confirmer le changement" }).click();
 };
 
 

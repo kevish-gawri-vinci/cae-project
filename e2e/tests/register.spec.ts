@@ -17,10 +17,11 @@ test.describe("Register", () => {
     const zipcode = "6730";
     const city = "Valmont";
     const country = "Belgique";
+    const letterbox = "B";
     const phoneNumber = "+32 474 56 89 32";
     const email = "marie.dubois89@valmont.be";
     const password = "Mdp.123!";
-    await registerWith(page, title, lastName, firstName, street, number, zipcode, city, country, phoneNumber, email, password);
+    await registerWith(page, title, lastName, firstName, street, letterbox, number, zipcode, city, country, phoneNumber, email, password);
   });
 
   test("TC2.1: should not register a new user when empty data except title & lastname", async ({
@@ -33,6 +34,7 @@ test.describe("Register", () => {
     const number = "";
     const zipcode = ""; 
     const city = "";
+    const letterbox = "";
     const country = "";
     const phoneNumber = "";
     const email = "";
@@ -45,6 +47,7 @@ test.describe("Register", () => {
     await page.locator('input[name="number"]').fill(number);
     await page.locator('input[name="zipCode"]').fill(zipcode);
     await page.locator('input[name="city"]').fill(city);
+    await page.locator('input[name="letterbox"]').fill(letterbox);
     await page.locator('input[name="country"]').fill(country);
     await page.locator('input[name="phoneNumber"]').fill(phoneNumber);
     await page.locator('input[name="email"]').fill(email);
@@ -105,11 +108,12 @@ test.describe("Register", () => {
     const number = "27b";
     const zipcode = "6820"; 
     const city = "Mont-sur-vesdre";
+    const letterbox = "B";
     const country = "Belgique";
     const phoneNumber = "+32 478 21 63 98";
     const email = "thomas.leroy@mont-vesdre.be";
     const password = "Mdp.123!";
-    await registerWith(page, title, lastName, firstName, street, number, zipcode, city, country, phoneNumber, email, password);
+    await registerWith(page, title, lastName, firstName, street, number, letterbox, zipcode, city, country, phoneNumber, email, password);
   });
 
   test("TC3.1: should not register a new user when using existing email", async ({
@@ -122,18 +126,19 @@ test.describe("Register", () => {
     const number = "7";
     const zipcode = "2186"; 
     const city = "Citadelle";
+    const letterbox = "B";
     const country = "Belgique";
     const phoneNumber = "+32 478 21 63 98";
     const email = "john.shepard@citadelle.be";
     const password = "N7.123!";
     
-    await registerWith(page, title, lastName, firstName, street, number, zipcode, city, country, phoneNumber, email, password);
+    await registerWith(page, title, lastName, firstName, street, number,letterbox, zipcode, city, country, phoneNumber, email, password);
     
     await page.waitForTimeout(1000);
     
     await goFromHomePageToRegisterPage(page);
     
-    await registerWith(page, title, lastName, firstName, street, number, zipcode, city, country, phoneNumber, email, password);
+    await registerWith(page, title, lastName, firstName, street, number,letterbox, zipcode, city, country, phoneNumber, email, password);
     
     await page.waitForTimeout(500);
     expect(page.url()).not.toContain("/login");

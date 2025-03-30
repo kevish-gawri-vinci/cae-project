@@ -119,7 +119,7 @@ const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
       />
 
       <Button type="submit" variant="contained" fullWidth>
-        Modifier le mot de passe
+        Confirmer le changement
       </Button>
     </Box>
   );
