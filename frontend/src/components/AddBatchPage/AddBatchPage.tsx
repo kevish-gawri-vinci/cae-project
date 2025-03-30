@@ -10,6 +10,8 @@ import {
   InputLabel,
   Stack,
   SelectChangeEvent,
+  Divider,
+  Autocomplete,
 } from '@mui/material';
 
 const productTypes = [
@@ -22,10 +24,21 @@ const productTypes = [
   'Autres',
 ];
 const units = ['Kilo', 'Litre', 'Unité'];
+const products = [
+  'Pomme',
+  'Banane',
+  'Carotte',
+  'Tomate',
+  'Lait',
+  'Viande de boeuf',
+  'Eau',
+  'Pain',
+];
 
 const AddProductBatch = () => {
   const [formData, setFormData] = useState({
     productType: '',
+    productName: '',
     description: '',
     unit: '',
     availabilityDate: '',
@@ -33,6 +46,21 @@ const AddProductBatch = () => {
     price: '',
     picture: '',
   });
+
+  const FieldStyle = {
+    '& .MuiInputBase-input': { color: 'black' },
+    '& .MuiOutlinedInput-root': {
+      '& fieldset': { borderColor: 'primary.dark' },
+      '&:hover fieldset': { borderColor: 'black' },
+      '&.Mui-focused fieldset': { borderColor: 'black' },
+    },
+    '& .MuiInputLabel-root': { color: 'black' },
+    '& .MuiInputLabel-root.Mui-focused': {
+      color: 'black',
+      backgroundColor: 'primary.light',
+      padding: '0 1px',
+    },
+  };
 
   const handleTextFieldChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -42,6 +70,19 @@ const AddProductBatch = () => {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleNumberFieldChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const { name, value } = event.target;
+
+    if (value === '' || (!isNaN(Number(value)) && Number(value) >= 0)) {
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
   };
 
   const handleSelectChange = (event: SelectChangeEvent<string>) => {
@@ -55,6 +96,19 @@ const AddProductBatch = () => {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     console.log('Données du lot de produit :', formData);
+    const batchData = {
+      unitPrice: formData.price,
+      disponibilityDate: formData.availabilityDate,
+      stock: formData.quantity,
+      product: {
+        name: formData.productName,
+        type: formData.productType,
+        description: formData.description,
+        unite: formData.unit,
+      },
+      photo: {
+        url: formData.picture,
+      },
   };
 
   return (
@@ -66,6 +120,7 @@ const AddProductBatch = () => {
         backgroundColor: 'primary.light',
         boxShadow: 2,
         borderRadius: 2,
+        borderColor: 'black',
       }}
     >
       <Typography variant="h5" fontWeight="bold" gutterBottom align="center">
@@ -74,61 +129,67 @@ const AddProductBatch = () => {
       <form onSubmit={handleSubmit}>
         <Stack spacing={2}>
           {/* Type de produit */}
-          <FormControl fullWidth>
-            <InputLabel>Type de produit</InputLabel>
-            <Select
-              name="productType"
-              defaultValue="Type du produit"
-              value={formData.productType}
-              onChange={handleSelectChange}
-            >
-              {productTypes.map((type) => (
-                <MenuItem key={type} value={type}>
-                  {type}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Stack direction="row" spacing={2}>
+            <FormControl fullWidth sx={{ ...FieldStyle }}>
+              <InputLabel>Type de produit</InputLabel>
+              <Select
+                name="productType"
+                defaultValue="Type du produit"
+                value={formData.productType}
+                onChange={handleSelectChange}
+              >
+                {productTypes.map((type) => (
+                  <MenuItem key={type} value={type}>
+                    {type}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Autocomplete options = {} renderInput = {(product) => <TextField {...product} /> } >
+              
+            </Autocomplete>
+          </Stack>
 
           {/* Description */}
           <TextField
             fullWidth
             multiline
             rows={3}
-            label="Description (max 120 mots)"
+            label="Description du produit"
             name="description"
             defaultValue={'Description du produit'}
             value={formData.description}
             onChange={handleTextFieldChange}
+            sx={{ ...FieldStyle }}
           />
 
           {/* Unité et Date */}
-          <Stack direction="row" spacing={2}>
-            <FormControl fullWidth>
-              <InputLabel>Unité</InputLabel>
-              <Select
-                name="unit"
-                defaultValue="Unité"
-                value={formData.unit}
-                onChange={handleSelectChange}
-              >
-                {units.map((unit) => (
-                  <MenuItem key={unit} value={unit}>
-                    {unit}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <TextField
-              fullWidth
-              type="date"
-              label="Disponibilité"
-              InputLabelProps={{ shrink: true }}
-              name="availabilityDate"
-              value={formData.availabilityDate}
-              onChange={handleTextFieldChange}
-            />
-          </Stack>
+          <FormControl fullWidth sx={{ ...FieldStyle }}>
+            <InputLabel>Unité</InputLabel>
+            <Select
+              name="unit"
+              defaultValue="Unité"
+              value={formData.unit}
+              onChange={handleSelectChange}
+            >
+              {units.map((unit) => (
+                <MenuItem key={unit} value={unit}>
+                  {unit}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <Divider variant="middle" />
+          <TextField
+            fullWidth
+            type="date"
+            label="Disponibilité"
+            InputLabelProps={{ shrink: true }}
+            name="availabilityDate"
+            value={formData.availabilityDate}
+            onChange={handleTextFieldChange}
+            sx={{ ...FieldStyle }}
+          />
 
           {/* Quantité et Prix */}
           <Stack direction="row" spacing={2}>
@@ -138,15 +199,19 @@ const AddProductBatch = () => {
               type="number"
               name="quantity"
               value={formData.quantity}
-              onChange={handleTextFieldChange}
+              onChange={handleNumberFieldChange}
+              inputProps={{ min: 0 }}
+              sx={{ ...FieldStyle }}
             />
             <TextField
               fullWidth
-              label="Prix demandé"
+              label="Prix unitaire demandé"
               type="number"
               name="price"
               value={formData.price}
-              onChange={handleTextFieldChange}
+              onChange={handleNumberFieldChange}
+              inputProps={{ min: 0 }}
+              sx={{ ...FieldStyle }}
             />
           </Stack>
           <Typography variant="body2" color="textSecondary">
@@ -170,6 +235,7 @@ const AddProductBatch = () => {
             variant="contained"
             color="primary"
             fullWidth
+            onSubmit={handleSubmit}
             sx={{ backgroundColor: 'black' }}
           >
             <Typography color="white" fontWeight="bold">
