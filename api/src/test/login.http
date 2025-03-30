@@ -24,7 +24,7 @@ Content-Type: application/json
 
 {
   "email": "john.doe@example.com",
-  "password": "manager"
+  "password": "admin"
 }
 
 ### Connexion with correct credentials
@@ -34,4 +34,22 @@ Content-Type: application/json
 {
   "email": "john.doe@example.com",
   "password": "SecurePass123"
+}
+
+### Connexion of a manager with correct credentials
+POST {{baseUrl}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "manager@terroir.com",
+  "password": "mypassword"
+}
+
+### Login of a producer
+POST {{baseUrl}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "manager@terroir.com",
+  "password": "mypassword"
 }

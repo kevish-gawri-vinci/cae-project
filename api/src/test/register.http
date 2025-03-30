@@ -1,17 +1,18 @@
 @baseUrl = http://localhost:3000
+@ManagerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoibWFuYWdlckB0ZXJyb2lyLmNvbSIsImlhdCI6MTc0MzI1MjA0NywiZXhwIjoxNzQzMzM4NDQ3fQ.iebhaBtP7tRMPn76B-R-0U44dCIx7cgZlGS-dOGmqKk
 
 ### Registering of a new user with empty credentials
 POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
 {
-  "title": "",
+  "title": "other",
   "firstName": "John",
   "lastName": "Doe",
-  "password": "SecurePass123",
+  "password": "",
   "address": "123 Street",
   "phoneNumber": "123456789",
-  "email": "john.doe@example.com"
+  "email": "john.doe@l.com"
 }
 
 ### Registering of a new user with good credentials
@@ -39,5 +40,37 @@ Content-Type: application/json
   "password": "manager",
   "address": "Manager Street",
   "phoneNumber": "111111111",
-  "email": "john.doe@example.com"
+  "email": "john.d@example.com"
+}
+
+### PRODUCERS
+
+### Registering of a new producer with good credentials
+POST {{baseUrl}}/auths/register/producer
+Content-Type: application/json
+
+{
+  "title": "other",
+  "firstName": "John",
+  "lastName": "Doe",
+  "password": "aapalsas",
+  "address": "123 Street",
+  "phoneNumber": "123456789",
+  "email": "john.doea@l.com",
+  "companyName": "Poirre ASBL"
+}
+
+### Registering of a new manager with good credentials
+POST {{baseUrl}}/auths/register/manager
+Content-Type: application/json
+Authorization: Bearer {{ManagerToken}}
+
+{
+  "title": "other",
+  "firstName": "John",
+  "lastName": "Doe",
+  "password": "aapalsas",
+  "address": "123 Street",
+  "phoneNumber": "123456789",
+  "email": "john.doea@a1al.com"
 }

@@ -1,7 +1,6 @@
 package be.vinci.ipl.cae.models.entities;
 
 
-import be.vinci.ipl.cae.models.enums.BatchStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -38,7 +37,8 @@ public class Batch {
   @JoinColumn(name = "photo", nullable = false)
   private Photo photo;
 
-  @Column(name = "status", nullable = false)
+  @ManyToOne
+  @JoinColumn(name = "status", nullable = false)
   private BatchStatus status;
 
   @Column(name = "unit_price", nullable = false)

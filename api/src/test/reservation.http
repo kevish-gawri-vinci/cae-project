@@ -1,0 +1,26 @@
+@BASE_URL = http://localhost:3000
+@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiam9obi5kb2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3NDMyNzY0NDgsImV4cCI6MTc0MzM2Mjg0OH0.qh887FQWm0-9vHUTi49ZN6HiwLxy2hqo-NRVBWHpUJM
+
+### Login of a customer to get a valid token
+POST {{BASE_URL}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "john.doe@example.com",
+  "password": "admin"
+}
+
+### Finalise a reservation
+POST {{BASE_URL}}/reservations/finalize
+Content-Type: application/json
+Authorization: Bearer {{CustomerToken}}
+
+{
+  "retrievalDate": "2025-06-03",
+  "products": [
+    {
+      "id": "0",
+      "quantity": "6"
+    }
+  ]
+}

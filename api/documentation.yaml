@@ -79,7 +79,7 @@ paths:
       summary: Vérification de la session
       description: Vérifie la validité du token JWT du header
       tags:
-        - Public
+        - Client
       parameters:
         - in: header
           name: Authorization
@@ -150,6 +150,8 @@ paths:
             schema:
                 type: object
                 properties:
+                  title:
+                    type: string
                   email:
                     type: string
                   password:
@@ -382,32 +384,32 @@ paths:
         '500':
           description: Erreur interne au serveur.
 
-  /batches/approve/{id}: # Not for iteration 2
-    post:
-      summary: Approuver un batch
-      description: Requête réservée pour les gestionnaires
-      tags:
-        - Gestionnaire
-      parameters:
-        - in: header
-          name: Authorization
-          schema:
-            type: string
-            format: Bearer {token}
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: int
-      responses:
-        '200':
-          description: Requête approuvée, réponse vide
-        '400':
-          description: Requête malformée
-        '401':
-          description: Action non autorisée
-        '500':
-          description: Erreur interne au serveur
+#  /batches/approve/{id}: # Not for iteration 2
+#    post:
+#      summary: Approuver un batch
+#      description: Requête réservée pour les gestionnaires
+#      tags:
+#        - Gestionnaire
+#      parameters:
+#        - in: header
+#          name: Authorization
+#          schema:
+#            type: string
+#            format: Bearer {token}
+#        - in: path
+#          name: id
+#          required: true
+#          schema:
+#            type: int
+#      responses:
+#        '200':
+#          description: Requête approuvée, réponse vide
+#        '400':
+#          description: Requête malformée
+#        '401':
+#          description: Action non autorisée
+#        '500':
+#          description: Erreur interne au serveur
 
   /reservation/finalise:
     post:
@@ -449,9 +451,13 @@ paths:
             application/json:
               description: Réponse vide
         '400':
-          description: Requête mal formée
+          description: Requête mal formée,
         '401':
           description: Non autorisé
+        '404':
+          description: Le produit n'existe pas
+        '409':
+          description: Stock insuffisant ou produit n'est pas en vente.
         '500':
           description: Erreur interne au serveur
 
@@ -558,6 +564,8 @@ components:
     RegisterCredentials:
       type: object
       properties:
+        title:
+          type: string
         email:
           type: string
           example: leo.messi@live.com
