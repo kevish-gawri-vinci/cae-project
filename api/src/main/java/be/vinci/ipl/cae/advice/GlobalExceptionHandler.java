@@ -1,6 +1,5 @@
 package be.vinci.ipl.cae.advice;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -18,22 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-  /**
-   * Handles the exception.
-   *
-   * @param ex the ResponseStatusException.
-   * @return a map with status, error and message.
-   */
-//  @ExceptionHandler(ResponseStatusException.class)
-//  @ResponseStatus
-//  public Map<String, String> handleResponseStatusException(ResponseStatusException ex) {
-//    return Map.of(
-//        "status", String.valueOf(ex.getStatusCode()),
-//        "error", ex.getMessage(),
-//        "message", ex.getReason() // ✅ Extracts your custom message
-//    );
-//  }
   /**
    * Handles validation exceptions (e.g., @NotBlank, @Min, etc.).
    */
@@ -49,7 +32,8 @@ public class GlobalExceptionHandler {
    * Handles ResponseStatusException (400, 404, 409, etc.).
    */
   @ExceptionHandler(ResponseStatusException.class)
-  public ResponseEntity<Map<String, String>> handleResponseStatusException(ResponseStatusException ex) {
+  public ResponseEntity<Map<String, String>> handleResponseStatusException(
+      ResponseStatusException ex) {
     Map<String, String> errorResponse = Map.of(
         "status", String.valueOf(ex.getStatusCode().value()),
         "error", ex.getStatusCode().toString(),

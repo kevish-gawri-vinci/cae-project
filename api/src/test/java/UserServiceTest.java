@@ -3,6 +3,7 @@ import static org.mockito.Mockito.*;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
+import be.vinci.ipl.cae.models.entities.Role;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.RoleRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
@@ -150,6 +151,8 @@ class UserServiceTest {
         userMock.setEmail(email);
         userMock.setPassword(hashedPassword);
         userMock.setFirstName(firstName);
+        Role r = new Role();
+        userMock.setRole(r);
         when(userRepository.findByEmail(email)).thenReturn(userMock);
         when(passwordEncoder.matches(password, userMock.getPassword())).thenReturn(true);
 
