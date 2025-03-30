@@ -23,7 +23,7 @@ const NavBar = () => {
           size="large"
           color="inherit"
           onClick={() => navigate('/')}
-          sx={{ fontSize: '1.5rem' }}
+          sx={{ fontSize: '1.25rem' }}
         >
           Accueil
         </Button>
@@ -33,7 +33,7 @@ const NavBar = () => {
               color="inherit"
               onClick={() => clearUser()}
               size="large"
-              sx={{ fontSize: '1.5rem' }}
+              sx={{ fontSize: '1.25rem' }}
             >
               Se déconnecter
             </Button>
@@ -41,13 +41,21 @@ const NavBar = () => {
               color="inherit"
               onClick={() => navigate('/profile')}
               size="large"
-              sx={{ fontSize: '1.5rem' }}
+              sx={{ fontSize: '1.25rem' }}
             >
               Mon profil
             </Button>
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
               Bonjour cher{authenticatedUser.firstName}
             </Typography>
+            {/* TODO: adapter aux roles */}
+            <Button
+              color="inherit"
+              onClick={() => navigate('/addBatch')}
+              sx={{ fontSize: '1.25rem' }}
+            >
+              Proposer un lot
+            </Button>
           </>
         ) : (
           <>
@@ -55,7 +63,7 @@ const NavBar = () => {
               size="large"
               color="inherit"
               onClick={() => navigate('/register')}
-              sx={{ fontSize: '1.5rem' }}
+              sx={{ fontSize: '1.25rem' }}
             >
               s'inscrire
             </Button>
@@ -63,12 +71,9 @@ const NavBar = () => {
               size="large"
               color="inherit"
               onClick={() => navigate('/login')}
-              sx={{ fontSize: '1.5rem' }}
+              sx={{ fontSize: '1.25rem' }}
             >
               Se connecter
-            </Button>
-            <Button color="inherit" onClick={() => navigate('/addBatch')}>
-              Proposer un lot
             </Button>
           </>
         )}

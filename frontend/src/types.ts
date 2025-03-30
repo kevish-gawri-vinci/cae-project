@@ -34,6 +34,38 @@ interface AuthenticatedUser {
   address?: string;
   phoneNumber?: string;
   token: string;
+  role?: string;
+}
+
+interface Photo {
+  url: string;
+}
+interface Product {
+  name: string;
+  description: string;
+  unit: string;
+  type: string;
+}
+
+interface Batch {
+  id: number;
+  product: Product;
+  unitPrice: number;
+  disponibilityDate: Date;
+  price: number;
+  photo: Photo;
+  stock: number;
+  quantitySold?: number;
+  quantityReserved?: number;
+  status: string;
+}
+
+interface BatchProposal {
+  product: Product;
+  photoUrl: string;
+  unitPrice: string;
+  availabilityDate: string;
+  quantity: string;
 }
 
 type MaybeAuthenticatedUser = AuthenticatedUser | undefined;
@@ -44,4 +76,8 @@ export type {
   AuthenticatedUser,
   MaybeAuthenticatedUser,
   UserContextType,
+  Photo,
+  Product,
+  Batch,
+  BatchProposal,
 };
