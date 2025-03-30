@@ -93,7 +93,7 @@ const ProductById: React.FC = () => {
   useEffect(() => {
     setBatch(batchTest);
     setListImages(lestPhotosTest);
-  }, []);
+  }, [batchTest, lestPhotosTest]);
 
   const handleClick = () => {
     setOpenMenu(true);

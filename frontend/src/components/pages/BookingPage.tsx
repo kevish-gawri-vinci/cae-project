@@ -20,7 +20,7 @@ const BookingPage: React.FC = () => {
       alert('Vous devez être connecté pour accéder à cette page.');
       navigate('/login');
     }
-  }, [authenticatedUser]);
+  }, [authenticatedUser, navigate]);
 
   const verifieReservationDate = () => {
     if (!pickupDate) {
