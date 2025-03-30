@@ -347,6 +347,7 @@ const RegisterPage = () => {
                 label="Confirmez le mot de passe"
                 color="secondary"
                 type="password"
+                name="passwordConfirmation"
                 value={confirmPassword}
                 error={errorFields.password || passwordError !== ''}
                 onChange={handleConfirmPassword}
