@@ -18,7 +18,6 @@ import Body from './Body.tsx';
 import SearchIcon from '@mui/icons-material/Search';
 import { useBasketStore } from '../../utils/basket.ts';
 import { Batch } from '../../types/basketTypes.ts';
-import { getAuthenticatedUser } from '../../utils/session.ts';
 
 const HomePage = () => {
   const { addToBasket } = useBasketStore();
@@ -123,7 +122,7 @@ const HomePage = () => {
                 <Typography variant="body1">
                   Prix: {batch.unitPrice}€
                 </Typography>
-                {getAuthenticatedUser() && (
+                
                   <Button
                     variant="contained"
                     color="primary"
@@ -133,7 +132,7 @@ const HomePage = () => {
                   >
                     Ajouter au panier
                   </Button>
-                )}
+                
               </CardContent>
             </Card>
           </Grid>

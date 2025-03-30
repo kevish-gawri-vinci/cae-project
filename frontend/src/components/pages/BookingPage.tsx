@@ -7,7 +7,6 @@ import { useBasketStore } from '../../utils/basket';
 import { Reservation } from '../../types/basketTypes';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
-import { getAuthenticatedUser } from '../../utils/session';
 
 const BookingPage: React.FC = () => {
   const { basket, clearBasket } = useBasketStore();
@@ -65,49 +64,45 @@ const BookingPage: React.FC = () => {
     navigate('/');
   };
 
-  if (!getAuthenticatedUser()) {
-    return 'Vous devez être connecté pour accéder à cette page.';
-  } else {
-    return (
-      <Container sx={{ marginTop: 4 }}>
-        <Typography variant="h4" gutterBottom>
-          Résumé de votre réservation
-        </Typography>
+  return (
+    <Container sx={{ marginTop: 4 }}>
+      <Typography variant="h4" gutterBottom>
+        Résumé de votre réservation
+      </Typography>
 
-        {basket && basket.length === 0 ? (
-          <Typography variant="body1">Votre panier est vide.</Typography>
-        ) : (
-          basket?.map((basketBatch) => (
-            <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
-          ))
-        )}
+      {basket && basket.length === 0 ? (
+        <Typography variant="body1">Votre panier est vide.</Typography>
+      ) : (
+        basket?.map((basketBatch) => (
+          <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
+        ))
+      )}
 
-        {basket && basket.length > 0 && (
-          <>
-            <TextField
-              label="Date de récupération"
-              type="date"
-              fullWidth
-              sx={{ marginTop: 2, width: 150 }}
-              slotProps={{ inputLabel: { shrink: true } }}
-              value={pickupDate}
-              onChange={(e) => setPickupDate(e.target.value)}
-              onBlur={verifieReservationDate}
-            />
+      {basket && basket.length > 0 && (
+        <>
+          <TextField
+            label="Date de récupération"
+            type="date"
+            fullWidth
+            sx={{ marginTop: 2, width: 150 }}
+            slotProps={{ inputLabel: { shrink: true } }}
+            value={pickupDate}
+            onChange={(e) => setPickupDate(e.target.value)}
+            onBlur={verifieReservationDate}
+          />
 
-            <Button
-              variant="contained"
-              color="primary"
-              sx={{ marginTop: 2, display: 'block' }}
-              onClick={handleConfirmReservation}
-            >
-              Confirmer la réservation
-            </Button>
-          </>
-        )}
-      </Container>
-    );
-  }
+          <Button
+            variant="contained"
+            color="primary"
+            sx={{ marginTop: 2, display: 'block' }}
+            onClick={handleConfirmReservation}
+          >
+            Confirmer la réservation
+          </Button>
+        </>
+      )}
+    </Container>
+  );
 };
 
 export default BookingPage;

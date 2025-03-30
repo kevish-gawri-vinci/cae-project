@@ -35,6 +35,7 @@ const NavBar = () => {
         <Button color="inherit" onClick={() => navigate('/productPageById')}>
           puoductById
         </Button>
+        <BasketPopover />
         {authenticatedUser ? (
           <>
             <Button
@@ -56,7 +57,7 @@ const NavBar = () => {
             <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
               Bonjour cher{authenticatedUser.firstName}
             </Typography>
-            <BasketPopover />
+            
           </>
         ) : (
           <>

@@ -49,36 +49,42 @@ const BasketPopover = () => {
           {basket && basket.length === 0 ? (
             <Typography variant="body1">Votre panier est vide.</Typography>
           ) : (
-            basket?.map((basketBatch: BasketBatch) => (
-              <Box
-                key={basketBatch.batch.id}
-                sx={{ display: 'flex', alignItems: 'center', marginBottom: 1 }}
-              >
-                <img
-                  src={basketBatch.batch.photo.url}
-                  alt={basketBatch.batch.product.name}
-                  style={{ width: 80, height: 80, marginRight: 10 }}
-                />
-                <Box>
-                  <Typography variant="body2">
-                    {basketBatch.batch.product.name}
-                  </Typography>
-                  <Typography variant="body2">
-                    {basketBatch.batch.product.description}
-                  </Typography>
-                  <Typography variant="body2">
-                    {basketBatch.batch.unitPrice} €
-                  </Typography>
-                </Box>
-                <Button
-                  size="small"
-                  color="error"
-                  onClick={() => removeFromBasket(basketBatch.batch.id)}
+            basket?.map((basketBatch: BasketBatch) => {
+              if (!basketBatch?.batch || !basketBatch.batch.product) {
+                return null; // Ignore this batch if it doesn't have the required properties
+              }
+
+              return (
+                <Box
+                  key={basketBatch.batch.id}
+                  sx={{ display: 'flex', alignItems: 'center', marginBottom: 1 }}
                 >
-                  X
-                </Button>
-              </Box>
-            ))
+                  <img
+                    src={basketBatch.batch.photo.url}
+                    alt={basketBatch.batch.product.name}
+                    style={{ width: 80, height: 80, marginRight: 10 }}
+                  />
+                  <Box>
+                    <Typography variant="body2">
+                      {basketBatch.batch.product.name}
+                    </Typography>
+                    <Typography variant="body2">
+                      {basketBatch.batch.product.description}
+                    </Typography>
+                    <Typography variant="body2">
+                      {basketBatch.batch.unitPrice} €
+                    </Typography>
+                  </Box>
+                  <Button
+                    size="small"
+                    color="error"
+                    onClick={() => removeFromBasket(basketBatch.batch.id)}
+                  >
+                    X
+                  </Button>
+                </Box>
+              );
+            })
           )}
 
           {basket && basket.length > 0 && (
