@@ -45,7 +45,7 @@ describe('PasswordForm', () => {
     expect(screen.getByTestId('new-password')).toBeTruthy();
     expect(screen.getByTestId('confirm-password')).toBeTruthy();
     expect(
-      screen.getByRole('button', { name: /Modifier le mot de passe/i }),
+      screen.getByRole('button', { name: /Confirmer le changement/i }),
     ).toBeTruthy();
   });
 
@@ -66,7 +66,7 @@ describe('PasswordForm', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: /Modifier le mot de passe/i }),
+      screen.getByRole('button', { name: /Confirmer le changement/i }),
     );
 
     await waitFor(() => {
@@ -93,7 +93,7 @@ describe('PasswordForm', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: /Modifier le mot de passe/i }),
+      screen.getByRole('button', { name: /Confirmer le changement/i }),
     );
 
     await waitFor(() => {
@@ -122,7 +122,7 @@ describe('PasswordForm', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: /Modifier le mot de passe/i }),
+      screen.getByRole('button', { name: /Confirmer le changement/i }),
     );
 
     await waitFor(() => {
