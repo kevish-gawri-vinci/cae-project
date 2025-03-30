@@ -9,5 +9,11 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface RoleRepository extends CrudRepository<Role, Long> {
-  Role findByRole(String customer);
+  /**
+   * Finds the role that corresponds to the role in param.
+   *
+   * @param role role.
+   * @return the role.
+   */
+  Role findByRole(String role);
 }

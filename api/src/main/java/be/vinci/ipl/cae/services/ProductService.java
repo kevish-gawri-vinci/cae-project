@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Product service.
+ */
 @Service
 public class ProductService {
 
@@ -18,6 +21,13 @@ public class ProductService {
   private final ProductTypeRepository productTypeRepository;
   private final UnitRepository unitRepository;
 
+  /**
+   * Contructor of the service.
+   *
+   * @param productRepository is an injected repository.
+   * @param productTypeRepository is an injected repository.
+   * @param unitRepository is an injected repository.
+   */
   public ProductService(
       ProductRepository productRepository,
       ProductTypeRepository productTypeRepository,
@@ -27,10 +37,16 @@ public class ProductService {
     this.unitRepository = unitRepository;
   }
 
+  /**
+   * Create a new product.
+   *
+   * @param details are the details of the new product.
+   * @return the newly created product.
+   */
   public Product addProduct(NewProductDetails details) {
     // Check if product of the name already exists
     boolean existingProduct = productRepository.existsByName(details.getName());
-    if (existingProduct){
+    if (existingProduct) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Un produit existe déjà avec ce nom");
     }
 

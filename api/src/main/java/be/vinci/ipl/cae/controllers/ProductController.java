@@ -20,6 +20,11 @@ public class ProductController {
 
   private final ProductService productService;
 
+  /**
+   * Constructor of the BatchController.
+   *
+   * @param productService is the injected service.
+   */
   public ProductController(ProductService productService) {
     this.productService = productService;
   }
@@ -47,8 +52,8 @@ public class ProductController {
   /**
    * Creates a new product (in add a batch page).
    *
-   * @role Producer
    * @return the id of the newly created product.
+   * @role Producer
    */
   @PostMapping("/new")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")

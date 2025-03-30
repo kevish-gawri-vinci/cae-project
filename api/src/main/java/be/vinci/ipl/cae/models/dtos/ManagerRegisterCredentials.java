@@ -1,9 +1,11 @@
 package be.vinci.ipl.cae.models.dtos;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * DTO of the register credentials of a manager.
+ */
 @Data
 @NoArgsConstructor
 public class ManagerRegisterCredentials extends RegisterCredentials {

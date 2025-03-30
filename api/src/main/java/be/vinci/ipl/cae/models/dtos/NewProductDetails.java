@@ -4,6 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * DTO for the product object mapped from /products/add request.
+ */
 @Data
 @NoArgsConstructor
 public class NewProductDetails {

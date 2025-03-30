@@ -1,18 +1,14 @@
 package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
-import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.services.BatchService;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 /**
  * AuthController to handle user authentication.
@@ -23,6 +19,11 @@ public class BatchController {
 
   private final BatchService batchService;
 
+  /**
+   * Constructor of the BatchController.
+   *
+   * @param batchService is the injected service.
+   */
   public BatchController(BatchService batchService) {
     this.batchService = batchService;
   }

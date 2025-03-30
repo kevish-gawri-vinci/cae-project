@@ -1,10 +1,12 @@
 package be.vinci.ipl.cae.models.dtos;
 
+import java.time.LocalDate;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
-
+/**
+ * Response DTO for batch objects.
+ */
 @Data
 @NoArgsConstructor
 public class BatchResponse {

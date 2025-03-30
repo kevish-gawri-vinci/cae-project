@@ -1,6 +1,5 @@
 package be.vinci.ipl.cae.models.dtos;
 
-import java.util.Date;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.NoArgsConstructor;

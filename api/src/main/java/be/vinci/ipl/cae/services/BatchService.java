@@ -9,13 +9,11 @@ import be.vinci.ipl.cae.models.entities.Producer;
 import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.BatchStatusRepository;
 import be.vinci.ipl.cae.repositories.ProducerRepository;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 
 /**
  * User service.
@@ -32,27 +30,35 @@ public class BatchService {
    *
    * @param batchRepository is the repository of Batch.
    */
-  BatchService(BatchRepository batchRepository, ProducerRepository producerRepository, BatchStatusRepository batchStatusRepository) {
+  BatchService(
+      BatchRepository batchRepository,
+      ProducerRepository producerRepository,
+      BatchStatusRepository batchStatusRepository) {
     this.producerRepository = producerRepository;
     this.batchRepository = batchRepository;
     this.batchStatusRepository = batchStatusRepository;
   }
 
+  /**
+   * Service method to get past reservations of the producer.
+   *
+   * @param producerId id of the producer.
+   * @return ArrayList of batches.
+   */
   public List<BatchResponse> getPastReservations(Long producerId) {
     Producer producer = producerRepository.getProducerById(producerId);
-    if (producer == null){
+    if (producer == null) {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit");
     }
     BatchStatus status = batchStatusRepository.findByStatus("sold_out");
     Iterable<Batch> result = batchRepository.findByProducerAndStatus(producer, status);
     // Prepare response DTO
-    ArrayList<BatchResponse> responses = formatBatchResponse(result);
-    return responses;
+    return formatBatchResponse(result);
   }
 
-  private ArrayList<BatchResponse> formatBatchResponse(Iterable<Batch> result) {
-    ArrayList<BatchResponse> responses = new ArrayList<>();
-    result.forEach((batch -> {
+  private List<BatchResponse> formatBatchResponse(Iterable<Batch> result) {
+    List<BatchResponse> responses = new ArrayList<>();
+    result.forEach(batch -> {
       BatchResponse res = new BatchResponse();
       res.setId(batch.getId());
       res.setUnitPrice(batch.getUnitPrice());
@@ -73,19 +79,24 @@ public class BatchService {
       res.setProduct(product);
 
       responses.add(res);
-    }));
+    });
     return responses;
   }
 
+  /**
+   * Service method to get active reservations of the producer.
+   *
+   * @param producerId id of the producer.
+   * @return ArrayList of batches.
+   */
   public List<BatchResponse> getActiveReservations(Long producerId) {
     Producer producer = producerRepository.getProducerById(producerId);
-    if (producer == null){
+    if (producer == null) {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit");
     }
     BatchStatus status = batchStatusRepository.findByStatus("available");
     Iterable<Batch> result = batchRepository.findByProducerAndStatus(producer, status);
-    ArrayList<BatchResponse> responses = formatBatchResponse(result);
-    return responses;
+    return formatBatchResponse(result);
   }
 
 }

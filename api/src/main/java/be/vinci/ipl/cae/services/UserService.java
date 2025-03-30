@@ -14,11 +14,7 @@ import be.vinci.ipl.cae.repositories.RoleRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
-
-import java.sql.Statement;
 import java.util.Date;
-import java.util.Optional;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -47,7 +43,12 @@ public class UserService {
    * @param passwordEncoder the password encoder
    * @param userRepository  the user repository
    */
-  public UserService(BCryptPasswordEncoder passwordEncoder, UserRepository userRepository, RoleRepository roleRepository, ProducerRepository producerRepository, ManagerRepository managerRepository) {
+  public UserService(
+      BCryptPasswordEncoder passwordEncoder,
+      UserRepository userRepository,
+      RoleRepository roleRepository,
+      ProducerRepository producerRepository,
+      ManagerRepository managerRepository) {
     this.passwordEncoder = passwordEncoder;
     this.userRepository = userRepository;
     this.roleRepository = roleRepository;
@@ -117,41 +118,16 @@ public class UserService {
   /**
    * Register a new customer.
    *
-   * @param title is the title of the client
-   * @param firstName the first name
-   * @param lastName the last name
-   * @param password the password
-   * @param address the address
-   * @param phoneNumber the phone number
-   * @param inscriptionDate the inscription date
-   * @param email the email
+   * @param credentials register credentials.
    * @return true if registration is successful, false otherwise
    */
-  public boolean register(
-      String title,
-      String firstName,
-      String lastName,
-      String password,
-      String address,
-      String phoneNumber,
-      Date inscriptionDate,
-      String email) {
+  public boolean registerCustomer(RegisterCredentials credentials) {
     try {
-      User user = userRepository.findByEmail(email);
+      User user = userRepository.findByEmail(credentials.getEmail());
       if (user != null) {
         return false;
       }
-      Role r = roleRepository.findByRole("customer");
-      createOne(
-          title,
-          firstName,
-          lastName,
-          password,
-          address,
-          phoneNumber,
-          inscriptionDate,
-          email,
-          r);
+      regiserNewUser(credentials, "customer");
 
       return true;
     } catch (Exception e) {
@@ -171,18 +147,7 @@ public class UserService {
       if (user != null) {
         return false;
       }
-      Role r = roleRepository.findByRole("producer");
-      Date inscriptionDate = new Date();
-      User newUser = createOne(
-          credentials.getTitle(),
-          credentials.getFirstName(),
-          credentials.getLastName(),
-          credentials.getPassword(),
-          credentials.getAddress(),
-          credentials.getPhoneNumber(),
-          inscriptionDate,
-          credentials.getEmail(),
-          r);
+      User newUser = regiserNewUser(credentials, "producer");
       Producer producer = new Producer();
       producer.setUser(newUser);
       producer.setCompany(credentials.getCompanyName());
@@ -198,26 +163,17 @@ public class UserService {
    * Register a new manager.
    *
    * @param credentials are the register credentials of the user.
-   * @return true if registration is successful, false otherwise
    */
-  public boolean registerManager(ManagerRegisterCredentials credentials) {
+  public void registerManager(ManagerRegisterCredentials credentials) {
     try {
       User user = userRepository.findByEmail(credentials.getEmail());
       if (user != null) {
-        throw new ResponseStatusException(HttpStatus.CONFLICT, "Compte avec cet addresse mail existe déjà");
+        throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "Compte avec cet addresse mail existe déjà"
+        );
       }
-      Role r = roleRepository.findByRole("manager");
-      Date inscriptionDate = new Date();
-      User newUser = createOne(
-          credentials.getTitle(),
-          credentials.getFirstName(),
-          credentials.getLastName(),
-          credentials.getPassword(),
-          credentials.getAddress(),
-          credentials.getPhoneNumber(),
-          inscriptionDate,
-          credentials.getEmail(),
-          r);
+      User newUser = regiserNewUser(credentials, "manager");
       Manager manager = new Manager();
       manager.setUser(newUser);
       // Get the manager creator
@@ -227,7 +183,6 @@ public class UserService {
       }
       manager.setCreatedBy(creator);
       managerRepository.save(manager);
-      return true;
     } catch (Exception e) {
       throw new RuntimeException("Erreur lors de l'inscription", e);
     }
@@ -281,6 +236,22 @@ public class UserService {
 
     return userRepository.save(user);
   }
+
+  private User regiserNewUser(RegisterCredentials credentials, String role) {
+    Role r = roleRepository.findByRole(role);
+    Date inscriptionDate = new Date();
+    return createOne(
+    credentials.getTitle(),
+    credentials.getFirstName(),
+    credentials.getLastName(),
+    credentials.getPassword(),
+    credentials.getAddress(),
+    credentials.getPhoneNumber(),
+    inscriptionDate,
+    credentials.getEmail(),
+    r);
+  }
+
   /**
    * Change the password of an existing user.
    *

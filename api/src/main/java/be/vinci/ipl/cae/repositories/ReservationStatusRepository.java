@@ -1,11 +1,13 @@
 package be.vinci.ipl.cae.repositories;
 
 import be.vinci.ipl.cae.models.entities.ReservationStatus;
+import java.util.Optional;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
-
+/**
+ * Reservation status repository.
+ */
 @Repository
 public interface ReservationStatusRepository extends CrudRepository<ReservationStatus, Long> {
   /**
@@ -14,5 +16,5 @@ public interface ReservationStatusRepository extends CrudRepository<ReservationS
    * @param status is the status to be searched
    * @return the status
    */
-  public Optional<ReservationStatus> findByStatus(String status);
+  Optional<ReservationStatus> findByStatus(String status);
 }

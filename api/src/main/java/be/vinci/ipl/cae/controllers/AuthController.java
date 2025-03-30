@@ -7,15 +7,12 @@ import be.vinci.ipl.cae.models.dtos.ProducerRegisterCredentials;
 import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
-import java.util.Date;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,26 +45,14 @@ public class AuthController {
   }
 
   /**
-   * Register a new user.
+   * Register a new customer.
    *
    * @param credentials the user credentials from the request body.
    * @return an empty success response if the user is created
    */
   @PostMapping("/register")
   public ResponseEntity<User> register(@Valid @RequestBody RegisterCredentials credentials) {
-//    if (isInvalidRegisterCredentials(credentials)) {
-//      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-//    }
-    Date inscriptionDate = new Date();
-    boolean isCreated = userService.register(
-            credentials.getTitle(),
-            credentials.getFirstName(),
-            credentials.getLastName(),
-            credentials.getPassword(),
-            credentials.getAddress(),
-            credentials.getPhoneNumber(),
-            inscriptionDate,
-            credentials.getEmail());
+    boolean isCreated = userService.registerCustomer(credentials);
     if (!isCreated) {
       throw new ResponseStatusException(
               HttpStatus.CONFLICT,
@@ -110,13 +95,15 @@ public class AuthController {
    */
   @PostMapping("/register/manager")
   @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public ResponseEntity<Object> registerNewManager(@Valid @RequestBody ManagerRegisterCredentials credentials, HttpServletRequest request) {
+  public ResponseEntity<Object> registerNewManager(
+      @Valid @RequestBody ManagerRegisterCredentials credentials,
+      HttpServletRequest request) {
     // Get the id from the request, set in the filter
     Long requesterId = (Long) request.getAttribute("requesterId");
     credentials.setRequesterId(requesterId);
     System.out.println("Dans le controleur, créateur " + requesterId);
-    try{
-      boolean isCreated = userService.registerManager(credentials);
+    try {
+      userService.registerManager(credentials);
       return ResponseEntity.ok(null);
     } catch (ResponseStatusException e) {
       return ResponseEntity.status(e.getStatusCode()).body("Error : " + e.getMessage());
@@ -131,8 +118,9 @@ public class AuthController {
    * @return an empty success response if the user is created
    */
   @PostMapping("/register/producer")
-//  @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public ResponseEntity<Object> registerNewProducer(@Valid @RequestBody ProducerRegisterCredentials credentials) {
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public ResponseEntity<Object> registerNewProducer(
+      @Valid @RequestBody ProducerRegisterCredentials credentials) {
     boolean result = userService.registerProducer(credentials);
     if (!result) {
       throw new ResponseStatusException(HttpStatus.CONFLICT);

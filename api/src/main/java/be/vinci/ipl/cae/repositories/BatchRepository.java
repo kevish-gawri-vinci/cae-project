@@ -6,14 +6,18 @@ import be.vinci.ipl.cae.models.entities.Producer;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Repository of the Batch entity.
  */
 @Repository
 public interface BatchRepository extends CrudRepository<Batch, Long> {
+  /**
+   * Finds the batch of the producer and the status.
+   *
+   * @param producer producer.
+   * @param status batch status.
+   * @return an Iterable of batches.
+   */
   Iterable<Batch> findByProducerAndStatus(Producer producer, BatchStatus status);
-//  ArrayList<Batch> findByProducerAndStatus(Producer producer, BatchStatus status);
+  //  ArrayList<Batch> findByProducerAndStatus(Producer producer, BatchStatus status);
 }
