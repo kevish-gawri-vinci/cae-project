@@ -1,5 +1,6 @@
 package be.vinci.ipl.cae;
 
+import be.vinci.ipl.cae.repositories.RoleRepository;
 import be.vinci.ipl.cae.services.UserService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -12,6 +13,8 @@ import org.springframework.context.annotation.Bean;
 @SuppressWarnings("PMD.UseUtilityClass")
 @SpringBootApplication
 public class Application {
+
+  private RoleRepository roleRepository;
 
   /**
    * Main method of the application.

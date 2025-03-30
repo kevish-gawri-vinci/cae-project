@@ -6,6 +6,7 @@ import be.vinci.ipl.cae.services.UserService;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -43,20 +44,20 @@ public class UserController {
    * @return response 200 si user bien authentifié, 401 si non.
    */
   @PostMapping("/me")
+  @PreAuthorize("hasRole('ROLE_CUSTOMER')")
   public ResponseEntity<AuthenticatedUser> updateToken(
       @RequestHeader("Authorization") String token) {
     String email = extractAndVerifyToken(token);
-    if (email == null) {
-      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-    }
 
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-    String newToken = userService.createJwtToken(email);
+
     User user = userService.readOneFromEmail(email);
     authenticatedUser.setFirstName(user.getFirstName());
     authenticatedUser.setLastName(user.getLastName());
     authenticatedUser.setAddress(user.getAddress());
     authenticatedUser.setPhoneNumber(user.getPhoneNumber());
+
+    String newToken = userService.createJwtToken(email, user.getRole());
     authenticatedUser.setToken(newToken);
 
     return ResponseEntity.ok(authenticatedUser);
@@ -92,6 +93,7 @@ public class UserController {
    *                - "newPassword": the new password to be set
    */
   @PostMapping("/change-password")
+  @PreAuthorize("hasRole('ROLE_CUSTOMER')")
   public ResponseEntity<String> changePassword(@RequestBody Map<String, String> request) {
     String email = request.get("email");
     String currentPassword = request.get("currentPassword");

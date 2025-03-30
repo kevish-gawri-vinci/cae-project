@@ -14,6 +14,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import theme from './themes.ts';
 import BookingPage from './components/pages/BookingPage.tsx';
 import ProductPage from './components/ProductorPage/ProductPage.tsx';
+import AddBatchPage from './components/AddBatchPage/AddBatchPage.tsx';
 
 const router = createBrowserRouter([
   {
@@ -43,7 +44,11 @@ const router = createBrowserRouter([
       {
         path: 'productPage',
         element: <ProductPage />,
-      }
+      },
+      {
+        path: 'addBatch',
+        element: <AddBatchPage />,
+      },
     ],
   },
 ]);

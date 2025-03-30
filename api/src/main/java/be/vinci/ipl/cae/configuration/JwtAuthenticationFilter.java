@@ -1,5 +1,6 @@
 package be.vinci.ipl.cae.configuration;
 
+import be.vinci.ipl.cae.models.entities.Role;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
 import jakarta.servlet.FilterChain;
@@ -46,25 +47,42 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
       FilterChain filterChain) throws ServletException, IOException {
+    System.out.println("Dans le filtre");
     response.setHeader("Access-Control-Allow-Origin", "*");
     response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
     response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     String token = request.getHeader("Authorization");
     if (token != null) {
-      String email = userService.verifyJwtToken(token);
+      String email = userService.verifyJwtToken(token.replace("Bearer ", ""));
       if (email != null) {
         User user = userService.readOneFromEmail(email);
+        Role role = user.getRole();
         if (user != null) {
           List<GrantedAuthority> authorities = new ArrayList<>();
-          if ("admin".equals(email)) {
-            authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+          if ("manager".equals(role.getRole())) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_MANAGER"));
+          } else if ("customer".equals(role.getRole())) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_CUSTOMER"));
+          } else if ("producer".equals(role.getRole())) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_PRODUCER"));
+          } else if ("volunteer".equals(role.getRole())) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_VOLUNTEER"));
+          } else {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid role");
+            return;
           }
           UsernamePasswordAuthenticationToken authentication =
               new UsernamePasswordAuthenticationToken(
                   user, null, authorities);
           authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
           SecurityContextHolder.getContext().setAuthentication(authentication);
+        } else { // If user cannot be found in db
+          response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User not found");
+          return;
         }
+      } else { // token is not valid
+        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
+        return;
       }
     }
     filterChain.doFilter(request, response);

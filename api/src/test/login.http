@@ -24,7 +24,7 @@ Content-Type: application/json
 
 {
   "email": "john.doe@example.com",
-  "password": "manager"
+  "password": "admin"
 }
 
 ### Connexion with correct credentials

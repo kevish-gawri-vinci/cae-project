@@ -74,11 +74,16 @@ const LoginPage = () => {
   return (
     <Box
       sx={{
-        margin: 2,
+        margin: 'auto',
         padding: 3,
+        width: { xs: '100%', sm: '60%' },
+        display: 'flex',
+        flexDirection: 'column',
         backgroundColor: 'primary.light',
         borderRadius: 4,
         boxShadow: 2,
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
       <h1>Connectez un utilisateur</h1>

@@ -1,6 +1,7 @@
 package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
+import be.vinci.ipl.cae.models.entities.Role;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
@@ -37,13 +38,15 @@ public class UserService {
   /**
    * Create a JWT token.
    *
-   * @param username the username to be included in the claim
+   * @param email the username to be included in the claim
+   * @param role is the role of the user to be included in the claim
+   *
    * @return the JWT token
    */
-  public String createJwtToken(String username) {
+  public String createJwtToken(String email, Role role) {
     return JWT.create()
             .withIssuer("auth0")
-            .withClaim("username", username)
+            .withClaim("email", email)
             .withIssuedAt(new Date())
             .withExpiresAt(new Date(System.currentTimeMillis() + lifetimeJwt))
             .sign(algorithm);
@@ -57,7 +60,7 @@ public class UserService {
    */
   public String verifyJwtToken(String token) {
     try {
-      return JWT.require(algorithm).build().verify(token).getClaim("username").asString();
+      return JWT.require(algorithm).build().verify(token).getClaim("email").asString();
     } catch (Exception e) {
       return null;
     }
@@ -77,7 +80,7 @@ public class UserService {
     }
     String firstname = user.getFirstName();
     String lastname = user.getLastName();
-    String token = createJwtToken(email);
+    String token = createJwtToken(email, user.getRole());
     String address = user.getAddress();
     String phoneNumber = user.getPhoneNumber();
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
@@ -119,7 +122,19 @@ public class UserService {
         return false;
       }
 
-      createOne(title, firstName, lastName, password, address, phoneNumber, inscriptionDate, email);
+      Role r = new Role();
+      r.setRole("customer");
+
+      createOne(
+          title,
+          firstName,
+          lastName,
+          password,
+          address,
+          phoneNumber,
+          inscriptionDate,
+          email,
+          r);
 
       return true;
     } catch (Exception e) {
@@ -141,14 +156,15 @@ public class UserService {
   /**
    * Create a new user.
    *
-   * @param title is the title of the client
-   * @param firstName the first name
-   * @param lastName the last name
-   * @param password the password
-   * @param address the address
-   * @param phoneNumber the phone number
+   * @param title           is the title of the client
+   * @param firstName       the first name
+   * @param lastName        the last name
+   * @param password        the password
+   * @param address         the address
+   * @param phoneNumber     the phone number
    * @param inscriptionDate the inscription date
-   * @param email the email
+   * @param email           the email
+   * @param role            the role
    */
   public void createOne(
       String title,
@@ -158,7 +174,8 @@ public class UserService {
       String address,
       String phoneNumber,
       Date inscriptionDate,
-      String email) {
+      String email,
+      Role role) {
     String hashedPassword = passwordEncoder.encode(password);
 
     User user = new User();
@@ -170,6 +187,7 @@ public class UserService {
     user.setPhoneNumber(phoneNumber);
     user.setInscriptionDate(inscriptionDate);
     user.setEmail(email);
+    user.setRole(role);
 
     userRepository.save(user);
   }
@@ -195,8 +213,8 @@ public class UserService {
       throw new RuntimeException("Ancien mot de passe incorrect");
     }
 
-    if (newPassword.length() < 6) {
-      throw new RuntimeException("Le mot de passe doit contenir au moins 6 caractères");
+    if (newPassword.length() < 8) {
+      throw new RuntimeException("Le mot de passe doit contenir au moins 8 caractères");
     }
 
     user.setPassword(passwordEncoder.encode(newPassword));
