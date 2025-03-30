@@ -14,7 +14,7 @@ import { useBasketStore } from '../../utils/basket';
 
 const BasketPopover = () => {
   const { basket, removeFromBasket } = useBasketStore();
-    
+
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const navigate = useNavigate();
 
@@ -49,7 +49,7 @@ const BasketPopover = () => {
           {basket && basket.length === 0 ? (
             <Typography variant="body1">Votre panier est vide.</Typography>
           ) : (
-            basket?.map((basketBatch: BasketBatch) => (         
+            basket?.map((basketBatch: BasketBatch) => (
               <Box
                 key={basketBatch.batch.id}
                 sx={{ display: 'flex', alignItems: 'center', marginBottom: 1 }}

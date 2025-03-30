@@ -178,9 +178,7 @@ describe('BookingPage', () => {
     });
     fireEvent.click(screen.getByText(/Confirmer la réservation/i));
     expect(postFinalize).toHaveBeenCalledWith({
-      products: [
-        { id: 2, quantity: 2 },
-      ],
+      products: [{ id: 2, quantity: 2 }],
       retrievalDate: '2025-04-14',
     });
   });
@@ -199,13 +197,11 @@ describe('BookingPage', () => {
     );
     fireEvent.change(screen.getByLabelText(/Date de récupération/i), {
       target: { value: '2025-04-14' },
-    }); 
+    });
     fireEvent.click(screen.getByText(/Confirmer la réservation/i));
     await new Promise((r) => setTimeout(r, 0));
     expect(postFinalize).toHaveBeenCalledWith({
-      products: [
-        { id: 2, quantity: 2 },
-      ],
+      products: [{ id: 2, quantity: 2 }],
       retrievalDate: '2025-04-14',
     });
     expect(clearBasketMock).toHaveBeenCalled();
@@ -231,9 +227,7 @@ describe('BookingPage', () => {
     fireEvent.click(screen.getByText(/Confirmer la réservation/i));
     await new Promise((r) => setTimeout(r, 0));
     expect(postFinalize).toHaveBeenCalledWith({
-      products: [
-        { id: 2, quantity: 2 },
-      ],
+      products: [{ id: 2, quantity: 2 }],
       retrievalDate: '2025-04-14',
     });
     expect(clearBasketMock).toHaveBeenCalled();

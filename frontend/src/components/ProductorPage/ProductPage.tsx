@@ -1,5 +1,5 @@
 import {
-    getMyBatches,
+  getMyBatches,
   getMyBatchesAvalable,
   getMyBatchesSoldOut,
 } from '../../models/BatchModel';

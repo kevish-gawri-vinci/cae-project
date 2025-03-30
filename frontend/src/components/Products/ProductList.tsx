@@ -8,7 +8,15 @@ interface ProductListProps {
 
 const ProductList: React.FC<ProductListProps> = ({ batchs }) => {
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'center', alignItems: 'center' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 2,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
       {batchs.map((batch) => (
         <ProductCard key={batch.id} batch={batch} />
       ))}

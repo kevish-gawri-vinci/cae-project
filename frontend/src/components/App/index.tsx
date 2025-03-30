@@ -7,7 +7,7 @@ import { UserContextProvider } from '../../contexts/UserContext';
 
 const App = () => {
   return (
-    <UserContextProvider>      
+    <UserContextProvider>
       <Box>
         <Container
           component="main"

@@ -1,8 +1,7 @@
 import { Reservation } from '../types/basketTypes';
 import { getAuthenticatedUser } from '../utils/session';
 
-const apiBookingUrl =
-  'http://localhost:3000/reservations/finalize'; 
+const apiBookingUrl = 'http://localhost:3000/reservations/finalize';
 
 export const postFinalize = async (reservation: Reservation) => {
   const payload = { reservation };

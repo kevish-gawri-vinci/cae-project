@@ -39,24 +39,51 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
             <Typography variant="caption" sx={{ fontWeight: 'bold', mr: 1 }}>
               vendus:
             </Typography>
-            <Typography variant="caption" sx={{ fontWeight: 'bold', bgcolor: 'primary.main', color: 'black', borderRadius: 1, padding: 0.5 }}>
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 'bold',
+                bgcolor: 'primary.main',
+                color: 'black',
+                borderRadius: 1,
+                padding: 0.5,
+              }}
+            >
               {batch.soldQuantity}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', mr: 3 }}>
             <Typography variant="caption" sx={{ fontWeight: 'bold', mr: 1 }}>
-             reservation en cours:
+              reservation en cours:
             </Typography>
-            <Typography variant="caption" sx={{ fontWeight: 'bold', bgcolor: 'primary.main', color: 'black', borderRadius: 1, padding: 0.5 }}>
-            {batch.reserverdQuantity}
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 'bold',
+                bgcolor: 'primary.main',
+                color: 'black',
+                borderRadius: 1,
+                padding: 0.5,
+              }}
+            >
+              {batch.reserverdQuantity}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', mr: 1 }}>
             <Typography variant="caption" sx={{ fontWeight: 'normal', mr: 1 }}>
-             restants:
+              restants:
             </Typography>
-            <Typography variant="caption" sx={{ fontWeight: 'bold', bgcolor: 'primary.main', color: 'black', borderRadius: 1, padding: 0.5 }}>
-            {batch.stock}
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 'bold',
+                bgcolor: 'primary.main',
+                color: 'black',
+                borderRadius: 1,
+                padding: 0.5,
+              }}
+            >
+              {batch.stock}
             </Typography>
           </Box>
         </Box>

@@ -16,11 +16,11 @@ const BookingPage: React.FC = () => {
   const authenticatedUser = useContext<UserContextType>(UserContext);
 
   useEffect(() => {
-      if (!authenticatedUser) {
-        alert('Vous devez être connecté pour accéder à cette page.');
-        navigate('/login');
-      }
-    }, [authenticatedUser]);
+    if (!authenticatedUser) {
+      alert('Vous devez être connecté pour accéder à cette page.');
+      navigate('/login');
+    }
+  }, [authenticatedUser]);
 
   const verifieReservationDate = () => {
     if (!pickupDate) {
@@ -31,7 +31,9 @@ const BookingPage: React.FC = () => {
     const dayOfWeek = date.getDay();
 
     if (dayOfWeek < 1 || dayOfWeek > 5) {
-      alert('La date de réservation doit être un jour de semaine (lundi au vendredi).');
+      alert(
+        'La date de réservation doit être un jour de semaine (lundi au vendredi).',
+      );
       setPickupDate('');
       return false;
     } else if (date.getTime() < Date.now()) {
@@ -83,20 +85,20 @@ const BookingPage: React.FC = () => {
         {basket && basket.length > 0 && (
           <>
             <TextField
-            label="Date de récupération"
-            type="date"
-            fullWidth
-            sx={{ marginTop: 2, width: 150 }}
-            slotProps={{ inputLabel: { shrink: true } }}
-            value={pickupDate}
-            onChange={(e) => setPickupDate(e.target.value)}
-            onBlur={verifieReservationDate}
-          />
-            
+              label="Date de récupération"
+              type="date"
+              fullWidth
+              sx={{ marginTop: 2, width: 150 }}
+              slotProps={{ inputLabel: { shrink: true } }}
+              value={pickupDate}
+              onChange={(e) => setPickupDate(e.target.value)}
+              onBlur={verifieReservationDate}
+            />
+
             <Button
               variant="contained"
               color="primary"
-              sx={{ marginTop: 2 , display: 'block'}}
+              sx={{ marginTop: 2, display: 'block' }}
               onClick={handleConfirmReservation}
             >
               Confirmer la réservation

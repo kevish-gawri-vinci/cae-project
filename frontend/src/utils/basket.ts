@@ -17,19 +17,21 @@ const useBasketStore = create<BasketState>()(
       addToBasket: (newBatch) =>
         set((state) => {
           const exists = state.basket.some(
-            (basketBatch) => basketBatch.batch.id === newBatch.id
+            (basketBatch) => basketBatch.batch.id === newBatch.id,
           );
           if (exists) {
-            alert("Ce produit est déjà dans le panier !");
+            alert('Ce produit est déjà dans le panier !');
             return state;
           }
-          return { basket: [...state.basket, { batch: newBatch, quantity: 1 }] };
+          return {
+            basket: [...state.basket, { batch: newBatch, quantity: 1 }],
+          };
         }),
 
       removeFromBasket: (id: number) =>
         set((state) => ({
           basket: state.basket.filter(
-            (basketBatch) => basketBatch.batch.id !== id
+            (basketBatch) => basketBatch.batch.id !== id,
           ),
         })),
 
@@ -44,13 +46,12 @@ const useBasketStore = create<BasketState>()(
             return basketBatch;
           });
           return { basket: updatedBasket };
-        }
-        ),
+        }),
     }),
     {
-      name: "basket-storage", // Sauvegarde dans localStorage
-    }
-  )
+      name: 'basket-storage', // Sauvegarde dans localStorage
+    },
+  ),
 );
 
 export { useBasketStore };
