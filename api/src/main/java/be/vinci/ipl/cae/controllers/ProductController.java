@@ -1,14 +1,17 @@
 package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.NewProductDetails;
+import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.services.ProductService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -59,6 +62,18 @@ public class ProductController {
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
   public Product createNewProduct(@Valid @RequestBody NewProductDetails details) {
     return productService.addProduct(details);
+  }
+
+  /**
+   * Fetches a product by its name.
+   *
+   * @return the product
+   * @role Producer
+   */
+  @GetMapping("/search")
+  @PreAuthorize("hasRole('ROLE_PRODUCER')")
+  public ProductDto createNewProduct(@NotBlank @RequestParam(required = true) String name) {
+    return productService.searchProductByName(name);
   }
 }
 

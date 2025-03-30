@@ -21,3 +21,13 @@ Authorization: Bearer {{ProducerToken}}
   "type": "meat",
   "unit": "kg"
 }
+
+### Search a exitsting product
+GET {{BASE_URL}}/products/search?name=pomme%20espagnole
+Content-Type: application/json
+Authorization: Bearer {{ProducerToken}}
+
+### Search a non exitsting product
+GET {{BASE_URL}}/products/search?name=sweets
+Content-Type: application/json
+Authorization: Bearer {{ProducerToken}}

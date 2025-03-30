@@ -18,3 +18,20 @@ Authorization: Bearer {{ProducerToken}}
 GET {{BASE_URL}}/batches/active
 Authorization: Bearer {{ProducerToken}}
 
+### Add a new batch proposal
+POST {{BASE_URL}}/batches/new
+Authorization: Bearer {{ProducerToken}}
+Content-Type: application/json
+
+{
+  "product": {
+    "description": "Nouveau produit hyper stylé",
+    "name": "produitA",
+    "unit": "kg",
+    "type": "vegetable"
+  },
+  "quantity": 23,
+  "unitPrice": 52.32,
+  "availabilityDate": "2025-06-03",
+  "photoUrl": "https://dummyimage.com/600x400/000/fff.png"
+}

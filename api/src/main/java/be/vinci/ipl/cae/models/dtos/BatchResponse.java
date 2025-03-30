@@ -11,10 +11,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class BatchResponse {
   private Long id;
-  private ProductResponse product;
+  private ProductDto product;
   private double unitPrice;
   private LocalDate availabilityDate;
-  private PhotoResponse photo;
+  private PhotoDto photo;
   private int stock;
   private int soldQuantity;
   private int reservedQuantity;

@@ -1,6 +1,7 @@
 package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.models.dtos.NewProductDetails;
+import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.models.entities.ProductType;
 import be.vinci.ipl.cae.models.entities.Unit;
@@ -67,5 +68,19 @@ public class ProductService {
     newProduct.setType(type);
     productRepository.save(newProduct);
     return newProduct;
+  }
+
+  public ProductDto searchProductByName(String name) {
+    ProductDto res = new ProductDto();
+    Product product = productRepository.findByNameIgnoreCase(name)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "Produit n'existe pas"
+        ));
+    res.setName(product.getName());
+    res.setType(product.getType().getType());
+    res.setUnit(product.getUnit().getUnit());
+    res.setDescription(product.getDescription());
+    return res;
   }
 }

@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
  */
 @Data
 @NoArgsConstructor
-public class PhotoResponse {
+public class PhotoDto {
   private String url;
 }

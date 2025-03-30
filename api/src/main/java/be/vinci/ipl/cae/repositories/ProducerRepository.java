@@ -4,6 +4,8 @@ import be.vinci.ipl.cae.models.entities.Producer;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 /**
  * Producer repository.
  */
@@ -15,5 +17,5 @@ public interface ProducerRepository extends CrudRepository<Producer, Long> {
    * @param producerId is the id of the producer.
    * @return the producer, null if not found.
    */
-  Producer getProducerById(Long producerId);
+  Optional<Producer> getProducerById(Long producerId);
 }

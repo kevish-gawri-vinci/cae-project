@@ -14,8 +14,6 @@ import org.springframework.context.annotation.Bean;
 @SpringBootApplication
 public class Application {
 
-  private RoleRepository roleRepository;
-
   /**
    * Main method of the application.
    *

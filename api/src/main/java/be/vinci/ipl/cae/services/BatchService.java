@@ -1,19 +1,30 @@
 package be.vinci.ipl.cae.services;
 
+import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
-import be.vinci.ipl.cae.models.dtos.PhotoResponse;
-import be.vinci.ipl.cae.models.dtos.ProductResponse;
+import be.vinci.ipl.cae.models.dtos.PhotoDto;
+import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.BatchStatus;
+import be.vinci.ipl.cae.models.entities.Photo;
 import be.vinci.ipl.cae.models.entities.Producer;
+import be.vinci.ipl.cae.models.entities.Product;
+import be.vinci.ipl.cae.models.entities.ProductType;
+import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.BatchStatusRepository;
+import be.vinci.ipl.cae.repositories.PhotoRepository;
 import be.vinci.ipl.cae.repositories.ProducerRepository;
-import java.util.ArrayList;
-import java.util.List;
+import be.vinci.ipl.cae.repositories.ProductRepository;
+import be.vinci.ipl.cae.repositories.ProductTypeRepository;
+import be.vinci.ipl.cae.repositories.UnitRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * User service.
@@ -24,6 +35,10 @@ public class BatchService {
   private final BatchRepository batchRepository;
   private final ProducerRepository producerRepository;
   private final BatchStatusRepository batchStatusRepository;
+  private final ProductRepository productRepository;
+  private final ProductTypeRepository productTypeRepository;
+  private final UnitRepository unitRepository;
+  private final PhotoRepository photoRepository;
 
   /**
    * Constructor of BatchService.
@@ -33,10 +48,14 @@ public class BatchService {
   BatchService(
       BatchRepository batchRepository,
       ProducerRepository producerRepository,
-      BatchStatusRepository batchStatusRepository) {
+      BatchStatusRepository batchStatusRepository, ProductService productService, ProductRepository productRepository, ProductTypeRepository productTypeRepository, UnitRepository unitRepository, PhotoRepository photoRepository) {
     this.producerRepository = producerRepository;
     this.batchRepository = batchRepository;
     this.batchStatusRepository = batchStatusRepository;
+    this.productRepository = productRepository;
+    this.productTypeRepository = productTypeRepository;
+    this.unitRepository = unitRepository;
+    this.photoRepository = photoRepository;
   }
 
   /**
@@ -46,10 +65,9 @@ public class BatchService {
    * @return ArrayList of batches.
    */
   public List<BatchResponse> getPastReservations(Long producerId) {
-    Producer producer = producerRepository.getProducerById(producerId);
-    if (producer == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit");
-    }
+    Producer producer = producerRepository.getProducerById(producerId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit"));
+
     BatchStatus status = batchStatusRepository.findByStatus("sold_out");
     Iterable<Batch> result = batchRepository.findByProducerAndStatus(producer, status);
     // Prepare response DTO
@@ -67,11 +85,10 @@ public class BatchService {
       res.setStock(batch.getAvailableQuantity());
       res.setReservedQuantity(batch.getReservedQuantity());
       res.setStatus(batch.getStatus().getStatus());
-      PhotoResponse photo = new PhotoResponse();
+      PhotoDto photo = new PhotoDto();
       photo.setUrl(batch.getPhoto().getUrl());
       res.setPhoto(photo);
-      ProductResponse product = new ProductResponse();
-      product.setId(batch.getProduct().getId());
+      ProductDto product = new ProductDto();
       product.setName(batch.getProduct().getName());
       product.setDescription(batch.getProduct().getDescription());
       product.setUnit(batch.getProduct().getUnit().getUnit());
@@ -90,13 +107,53 @@ public class BatchService {
    * @return ArrayList of batches.
    */
   public List<BatchResponse> getActiveReservations(Long producerId) {
-    Producer producer = producerRepository.getProducerById(producerId);
-    if (producer == null) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit");
-    }
+    Producer producer = producerRepository.getProducerById(producerId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit"));
+
     BatchStatus status = batchStatusRepository.findByStatus("available");
     Iterable<Batch> result = batchRepository.findByProducerAndStatus(producer, status);
     return formatBatchResponse(result);
   }
 
+  /**
+   * Service method to add the batch proposal.
+   *
+   * @param details details of the batch.
+   */
+  public void addBatch(BatchProposalDto details, Long producerId) {
+    // Search for the product
+    Product product = productRepository.findByNameIgnoreCase(details.getProduct().getName())
+        .orElseGet(() -> {
+          Product productToBeAdded = new Product();
+          ProductType type = productTypeRepository.findByType(details.getProduct().getType());
+          Unit unit = unitRepository.findByUnit(details.getProduct().getUnit());
+          productToBeAdded.setName(details.getProduct().getName());
+          productToBeAdded.setDescription(details.getProduct().getDescription());
+          productToBeAdded.setType(type);
+          productToBeAdded.setUnit(unit);
+          productRepository.save(productToBeAdded);
+          return productToBeAdded;
+        });
+    // Get the producer
+    Producer producer = producerRepository.getProducerById(producerId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit"));
+
+    BatchStatus status = batchStatusRepository.findByStatus("proposed");
+
+    Batch proposedBatch = new Batch();
+    proposedBatch.setAvailabilityDate(LocalDate.parse(details.getAvailabilityDate()));
+    proposedBatch.setAvailableQuantity(details.getQuantity());
+    proposedBatch.setReservedQuantity(0);
+    proposedBatch.setSoldQuantity(0);
+    proposedBatch.setUnitPrice(details.getUnitPrice());
+    Photo photo = new Photo();
+    photo.setUrl(details.getPhotoUrl());
+    photo.setProduct(product);
+    photoRepository.save(photo);
+    proposedBatch.setPhoto(photo);
+    proposedBatch.setProducer(producer);
+    proposedBatch.setProduct(product);
+    proposedBatch.setStatus(status);
+    batchRepository.save(proposedBatch);
+  }
 }
