@@ -3,13 +3,14 @@ import { Container, Typography, Button, TextField } from '@mui/material';
 import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
 import { postFinalize } from '../../models/BookingModel';
-import { useBasketStore } from '../../utils/basket';
 import { Reservation } from '../../types/basketTypes';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
+import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { BasketContextType } from '../../types/basketTypes.ts';
 
 const BookingPage: React.FC = () => {
-  const { basket, clearBasket } = useBasketStore();
+  const { basket, clearBasket } = useContext<BasketContextType>(BasketContext);
   const navigate = useNavigate();
   const [pickupDate, setPickupDate] = useState<string>('');
   const { authenticatedUser } = useContext<UserContextType>(UserContext);

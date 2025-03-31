@@ -16,12 +16,16 @@ import {
 } from '@mui/material';
 import Body from './Body.tsx';
 import SearchIcon from '@mui/icons-material/Search';
-import { useBasketStore } from '../../utils/basket.ts';
 import { Batch } from '../../types/basketTypes.ts';
-
+import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { useContext } from 'react';
+import { BasketContextType } from '../../types/basketTypes.ts';
+import { UserContextType } from '../../types/types.ts';
+import { UserContext } from '../../contexts/UserContext.tsx';
 const HomePage = () => {
-  const { addToBasket } = useBasketStore();
-  // Création de deux produits
+  const { addToBasket } = useContext<BasketContextType>(BasketContext);
+  const { authenticatedUser } = useContext<UserContextType>(UserContext);
+
   const batch1: Batch = {
     id: 0,
     product: {
@@ -120,16 +124,17 @@ const HomePage = () => {
                 <Typography variant="body1">
                   Prix: {batch.unitPrice}€
                 </Typography>
-
-                <Button
-                  variant="contained"
-                  color="primary"
-                  fullWidth
-                  sx={{ marginTop: 1 }}
-                  onClick={() => addToBasket(batch)}
-                >
-                  Ajouter au panier
-                </Button>
+                {authenticatedUser?.role === 'customer' && (
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    fullWidth
+                    sx={{ marginTop: 1 }}
+                    onClick={() => addToBasket(batch)}
+                  >
+                    Ajouter au panier
+                  </Button>
+                )}
               </CardContent>
             </Card>
           </Grid>

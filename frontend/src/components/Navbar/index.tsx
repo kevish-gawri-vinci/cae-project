@@ -16,7 +16,6 @@ const NavBar = () => {
     useContext<UserContextType>(UserContext);
   const navigate = useNavigate();
   const role = authenticatedUser?.role;
-  console.log('jahja ', role);
   return (
     <AppBar
       position="sticky"

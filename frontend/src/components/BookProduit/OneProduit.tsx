@@ -8,14 +8,17 @@ import {
   CardMedia,
   Typography,
 } from '@mui/material';
-import { useBasketStore } from '../../utils/basket';
+import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { useContext } from 'react';
+import { BasketContextType } from '../../types/basketTypes.ts';
 
 interface OneProduitProps {
   batch: Batch;
 }
 
 const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
-  const { basket, updateQuantity } = useBasketStore();
+  const { basket, updateQuantity } =
+    useContext<BasketContextType>(BasketContext);
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
