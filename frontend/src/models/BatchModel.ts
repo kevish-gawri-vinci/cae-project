@@ -1,8 +1,8 @@
-import { Photo } from '../types/basketTypes';
-import { getAuthenticatedUser } from '../utils/session';
+// import { Photo } from '../types/basketTypes';
 
-export const getMyBatches = async () => {
-  const user = getAuthenticatedUser();
+import { Photo } from '../types/types';
+
+export const getMyBatches = async (token: string) => {
   const apiUrl = 'http://localhost:3000/batches';
 
   try {
@@ -10,7 +10,7 @@ export const getMyBatches = async () => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${user?.token}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -24,8 +24,7 @@ export const getMyBatches = async () => {
   }
 };
 
-export const getMyBatchesSoldOut = async () => {
-  const user = getAuthenticatedUser();
+export const getMyBatchesSoldOut = async (token: string) => {
   const apiUrl = 'http://localhost:3000/batches';
 
   try {
@@ -33,7 +32,7 @@ export const getMyBatchesSoldOut = async () => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${user?.token}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -47,8 +46,7 @@ export const getMyBatchesSoldOut = async () => {
   }
 };
 
-export const getMyBatchesAvalable = async () => {
-  const user = getAuthenticatedUser();
+export const getMyBatchesAvalable = async (token: string) => {
   const apiUrl = 'http://localhost:3000/batches';
 
   try {
@@ -56,7 +54,7 @@ export const getMyBatchesAvalable = async () => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${user?.token}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -70,16 +68,14 @@ export const getMyBatchesAvalable = async () => {
   }
 };
 
-export const getMyBatchesById = async (id: string) => {
-  const user = getAuthenticatedUser();
+export const getMyBatchesById = async (id: string, token: string) => {
   const apiUrl = 'http://localhost:3000/batches';
-
   try {
     const response = await fetch(`${apiUrl}/${id}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${user?.token}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -94,7 +90,6 @@ export const getMyBatchesById = async (id: string) => {
 };
 
 export const getAllImages = async (id: string) => {
-  const user = getAuthenticatedUser();
   const apiUrl = 'http://localhost:3000/batches';
 
   try {
@@ -102,7 +97,7 @@ export const getAllImages = async (id: string) => {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${user?.token}`,
+        // Authorization: `Bearer ${user?.token}`,
       },
     });
 
@@ -117,7 +112,6 @@ export const getAllImages = async (id: string) => {
 };
 
 export const uploadNewImage = async (id: number, image: File) => {
-  const user = getAuthenticatedUser();
   const apiUrl = 'http://localhost:3000/batches';
 
   const formData = new FormData();
@@ -129,7 +123,7 @@ export const uploadNewImage = async (id: number, image: File) => {
       method: 'POST',
       body: formData,
       headers: {
-        Authorization: `Bearer ${user?.token}`,
+        // Authorization: `Bearer ${user?.token}`,
       },
     });
 
@@ -144,7 +138,7 @@ export const uploadNewImage = async (id: number, image: File) => {
 };
 
 export const updateImage = async (id: string, image: Photo) => {
-  const user = getAuthenticatedUser();
+  // const user = getAuthenticatedUser();
   const apiUrl = 'http://localhost:3000/batches';
 
   try {
@@ -153,7 +147,7 @@ export const updateImage = async (id: string, image: Photo) => {
       body: JSON.stringify({ id, image }),
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${user?.token}`,
+        // Authorization: `Bearer ${user?.token}`,
       },
     });
 

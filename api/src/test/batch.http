@@ -1,6 +1,5 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzM1Nzk5NywiZXhwIjoxNzQzNDQ0Mzk3fQ.qS1cwj64oUSX7Kc7s-sAxqgUGmxG3LBUnsLifCT95IE
-
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzM3ODcxMiwiZXhwIjoxNzQzNDY1MTEyfQ.gCygT_R4Yw1TWji5_VUZcEdNLRewdjDCL_mhQdaBaSc
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
@@ -16,6 +15,10 @@ Authorization: Bearer {{ProducerToken}}
 
 ### Get active reservations
 GET {{BASE_URL}}/batches/active
+Authorization: Bearer {{ProducerToken}}
+
+### Get all reservations
+GET {{BASE_URL}}/batches/all
 Authorization: Bearer {{ProducerToken}}
 
 ### Add a new batch proposal

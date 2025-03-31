@@ -29,9 +29,13 @@ const BasketPopover = () => {
   return (
     <>
       {/* Basket Icône */}
-      <IconButton color="inherit" onClick={handleOpenBasket}>
+      <IconButton
+        color="inherit"
+        onClick={handleOpenBasket}
+        sx={{ marginLeft: 'auto' }}
+      >
         <Badge badgeContent={basket?.length || 0} color="error">
-          <ShoppingCartIcon />
+          <ShoppingCartIcon fontSize="large" sx={{ color: 'green' }} />
         </Badge>
       </IconButton>
 

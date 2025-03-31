@@ -23,7 +23,7 @@ const HomePage = () => {
   const { addToBasket } = useBasketStore();
   // Création de deux produits
   const batch1: Batch = {
-    id: 1,
+    id: 0,
     product: {
       name: 'Pommes Bio',
       description: 'Délicieuses pommes biologiques fraîchement récoltées.',
@@ -43,7 +43,7 @@ const HomePage = () => {
   };
 
   const batch2: Batch = {
-    id: 2,
+    id: 52,
     product: {
       name: 'Carottes Fraîches',
       description: 'Carottes croquantes parfaites pour vos repas.',

@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class ReservationProductLine {
-  @NotBlank
+  @NotBlank(message = "Erreur ID, veuillez contacter un développeur.")
   private Long id;
-  @NotBlank
-  @Min(1)
+  @NotBlank(message = "Quantité invalide.")
+  @Min(value = 1, message = "Quantité ne peut pas être inférieur à 1")
   private int quantity;
 }

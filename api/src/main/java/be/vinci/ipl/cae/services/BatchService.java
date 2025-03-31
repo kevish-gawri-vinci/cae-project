@@ -77,6 +77,15 @@ public class BatchService {
     return formatBatchResponse(result);
   }
 
+  public List<BatchResponse> getAllBatches(Long producerId) {
+    Producer producer = producerRepository.getProducerById(producerId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit"));
+
+    Iterable<Batch> result = batchRepository.findByProducer(producer);
+    // Prepare response DTO
+    return formatBatchResponse(result);
+  }
+
   private List<BatchResponse> formatBatchResponse(Iterable<Batch> result) {
     List<BatchResponse> responses = new ArrayList<>();
     result.forEach(batch -> {

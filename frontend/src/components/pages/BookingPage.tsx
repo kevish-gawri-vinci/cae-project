@@ -12,7 +12,7 @@ const BookingPage: React.FC = () => {
   const { basket, clearBasket } = useBasketStore();
   const navigate = useNavigate();
   const [pickupDate, setPickupDate] = useState<string>('');
-  const authenticatedUser = useContext<UserContextType>(UserContext);
+  const { authenticatedUser } = useContext<UserContextType>(UserContext);
 
   useEffect(() => {
     if (!authenticatedUser) {
@@ -59,7 +59,12 @@ const BookingPage: React.FC = () => {
       retrievalDate: pickupDate,
     };
     console.log(reservation);
-    await postFinalize(reservation);
+    if (!authenticatedUser?.token) {
+      alert('Une erreur est survenue. Veuillez vous reconnecter.');
+      navigate('/login');
+      return;
+    }
+    await postFinalize(reservation, authenticatedUser.token);
     clearBasket();
     navigate('/');
   };

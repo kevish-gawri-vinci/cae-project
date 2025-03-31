@@ -71,4 +71,17 @@ public class BatchController {
     Long producerId = (Long) request.getAttribute("requesterId");
     return batchService.getActiveReservations(producerId);
   }
+
+  /**
+   * Gets every batches of a producer.
+   *
+   * @role Producer
+   * @return a list of active batches
+   */
+  @GetMapping("/all")
+  @PreAuthorize("hasRole('ROLE_PRODUCER')")
+  public List<BatchResponse> getAllBatches(HttpServletRequest request) {
+    Long producerId = (Long) request.getAttribute("requesterId");
+    return batchService.getAllBatches(producerId);
+  }
 }
