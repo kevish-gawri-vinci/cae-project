@@ -28,7 +28,7 @@ test.describe("Formulaire de changement de mot de passe", () => {
       email,
       initialPassword
     );
-    await expect(page).toHaveURL("/login", { timeout: 10000  });
+    await expect(page).toHaveURL("/login");
     await goFromHomePageToLoginPage(page);
     await loginWith(page, email, initialPassword);
     await expect(page).toHaveURL("/");
