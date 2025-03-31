@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ProfilePage from './ProfilePage';
 import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 import { describe, expect, test, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 

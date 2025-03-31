@@ -1,0 +1,114 @@
+import React, { useState, useContext, useEffect } from 'react';
+import { Container, Typography, Button, TextField } from '@mui/material';
+import OneProduit from '../BookProduit/OneProduit';
+import { useNavigate } from 'react-router-dom';
+import { postFinalize } from '../../models/BookingModel';
+import { Reservation } from '../../types/basketTypes';
+import { UserContext } from '../../contexts/UserContext';
+import { UserContextType } from '../../types/types';
+import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { BasketContextType } from '../../types/basketTypes.ts';
+
+const BookingPage: React.FC = () => {
+  const { basket, clearBasket } = useContext<BasketContextType>(BasketContext);
+  const navigate = useNavigate();
+  const [pickupDate, setPickupDate] = useState<string>('');
+  const { authenticatedUser } = useContext<UserContextType>(UserContext);
+
+  useEffect(() => {
+    if (!authenticatedUser) {
+      alert('Vous devez être connecté pour accéder à cette page.');
+      navigate('/login');
+    }
+  }, [authenticatedUser, navigate]);
+
+  const verifieReservationDate = () => {
+    if (!pickupDate) {
+      alert('Veuillez sélectionner une date valide.');
+      return false;
+    }
+    const date = new Date(pickupDate);
+    const dayOfWeek = date.getDay();
+
+    if (dayOfWeek < 1 || dayOfWeek > 5) {
+      alert(
+        'La date de réservation doit être un jour de semaine (lundi au vendredi).',
+      );
+      setPickupDate('');
+      return false;
+    } else if (date.getTime() < Date.now()) {
+      alert('La date de réservation doit être dans le futur.');
+      setPickupDate('');
+      return false;
+    }
+    return true;
+  };
+
+  const handleConfirmReservation = async () => {
+    if (!verifieReservationDate()) {
+      return;
+    }
+    if (!basket) {
+      alert('Le panier est vide');
+      return;
+    }
+    const reservation: Reservation = {
+      products: basket.map((basketBatch) => ({
+        id: basketBatch.batch.id.toString(),
+        quantity: basketBatch.quantity.toString(),
+      })),
+      retrievalDate: pickupDate,
+    };
+    console.log(reservation);
+    if (!authenticatedUser?.token) {
+      alert('Une erreur est survenue. Veuillez vous reconnecter.');
+      navigate('/login');
+      return;
+    }
+    await postFinalize(reservation, authenticatedUser.token);
+    clearBasket();
+    navigate('/');
+  };
+
+  return (
+    <Container sx={{ marginTop: 4 }}>
+      <Typography variant="h4" gutterBottom>
+        Résumé de votre réservation
+      </Typography>
+
+      {basket && basket.length === 0 ? (
+        <Typography variant="body1">Votre panier est vide.</Typography>
+      ) : (
+        basket?.map((basketBatch) => (
+          <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
+        ))
+      )}
+
+      {basket && basket.length > 0 && (
+        <>
+          <TextField
+            label="Date de récupération"
+            type="date"
+            fullWidth
+            sx={{ marginTop: 2, width: 150 }}
+            slotProps={{ inputLabel: { shrink: true } }}
+            value={pickupDate}
+            onChange={(e) => setPickupDate(e.target.value)}
+            onBlur={verifieReservationDate}
+          />
+
+          <Button
+            variant="contained"
+            color="primary"
+            sx={{ marginTop: 2, display: 'block' }}
+            onClick={handleConfirmReservation}
+          >
+            Confirmer la réservation
+          </Button>
+        </>
+      )}
+    </Container>
+  );
+};
+
+export default BookingPage;

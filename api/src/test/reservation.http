@@ -1,5 +1,5 @@
 @BASE_URL = http://localhost:3000
-@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiam9obi5kb2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3NDMyNzY0NDgsImV4cCI6MTc0MzM2Mjg0OH0.qh887FQWm0-9vHUTi49ZN6HiwLxy2hqo-NRVBWHpUJM
+@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiam9obi5kb2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3NDMzNzY2NjEsImV4cCI6MTc0MzQ2MzA2MX0.BhrQE2PufAePOftgKbTo4xD2AshvBHJqGFqaJ-YaRAY
 
 ### Login of a customer to get a valid token
 POST {{BASE_URL}}/auths/login

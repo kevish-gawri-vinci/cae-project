@@ -10,7 +10,7 @@ import {
   IconButton,
 } from '@mui/material';
 import { useContext, useEffect, useState } from 'react';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import Slider from 'react-slick';

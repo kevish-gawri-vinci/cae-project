@@ -1,4 +1,8 @@
-import { User, AuthenticatedUser, MaybeAuthenticatedUser } from '../types';
+import {
+  User,
+  AuthenticatedUser,
+  MaybeAuthenticatedUser,
+} from '../types/types';
 import {
   clearAuthenticatedUser,
   storeAuthenticatedUser,
@@ -92,7 +96,7 @@ export const loginUser = async (
   user: User,
   rememberMe: boolean,
   setAuthenticatedUser: (user: AuthenticatedUser) => void,
-) => {
+): Promise<AuthenticatedUser> => {
   console.log('loginUser utilisé');
   try {
     const response = await fetch(`${API_BASE_URL}/login`, {
@@ -118,6 +122,7 @@ export const loginUser = async (
     rememberMe
       ? storeAuthenticatedUser(authenticatedUser)
       : localStorage.removeItem('authenticatedUser');
+    return authenticatedUser;
   } catch (error) {
     console.error('loginUser::error:', error);
     throw error;

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import PasswordForm from './PasswordForm';
 import { UserContext } from '../../contexts/UserContext';
 import { describe, expect, test, vi, beforeEach } from 'vitest';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 
 // Mock user data
 const mockUser = {

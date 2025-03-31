@@ -1,6 +1,5 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzM1Nzk5NywiZXhwIjoxNzQzNDQ0Mzk3fQ.qS1cwj64oUSX7Kc7s-sAxqgUGmxG3LBUnsLifCT95IE
-
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzM3ODcxMiwiZXhwIjoxNzQzNDY1MTEyfQ.gCygT_R4Yw1TWji5_VUZcEdNLRewdjDCL_mhQdaBaSc
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
@@ -18,20 +17,37 @@ Authorization: Bearer {{ProducerToken}}
 GET {{BASE_URL}}/batches/active
 Authorization: Bearer {{ProducerToken}}
 
+### Get all reservations
+GET {{BASE_URL}}/batches/all
+Authorization: Bearer {{ProducerToken}}
+
 ### Add a new batch proposal
 POST {{BASE_URL}}/batches/new
 Authorization: Bearer {{ProducerToken}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="details"
 Content-Type: application/json
 
 {
   "product": {
-    "description": "",
-    "name": "",
+    "description": "aza",
+    "name": "aa",
     "unit": "kg",
-    "type": ""
+    "type": "vegetable"
   },
   "quantity": 23,
   "unitPrice": 52.32,
   "availabilityDate": "2025-09-12",
   "photoUrl": "https://dummyimage.com/600x400/000/fff.png"
 }
+
+--boundary
+Content-Disposition: form-data; name="photoFile"; filename="image.jpg"
+Content-Type: image/jpg
+
+// The 'pizza.png' file will be uploaded
+< ./test-image.jpg
+
+--boundary

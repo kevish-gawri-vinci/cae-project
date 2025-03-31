@@ -1,81 +1,63 @@
 import { useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
-import { AppBar, Toolbar, Button, Typography } from '@mui/material';
+
+import { AppBar, Toolbar, Button } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 import logo from '../../assets/images/logo.png';
+import AnonymousNavBar from './anonymous';
+import ManagerNavbar from './manager';
+import CustomerNavbar from './customer';
+import ProducerNavbar from './producer';
+import AuthenticatedUserButtons from './AuthenticatedUserButtons';
 
 const NavBar = () => {
   const { authenticatedUser, clearUser } =
     useContext<UserContextType>(UserContext);
   const navigate = useNavigate();
-
+  const role = authenticatedUser?.role;
   return (
     <AppBar
       position="sticky"
-      sx={{ marginBottom: 2, padding: 1, width: '100%' }}
+      sx={{ marginBottom: 2, padding: 1, width: '100%', display: 'grid' }}
     >
       <Toolbar>
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
           <img src={logo} alt="Logo" style={{ height: 200 }} />
         </Button>
-        <Button
+        {/* <Button
           size="large"
           color="inherit"
           onClick={() => navigate('/')}
           sx={{ fontSize: '1.25rem' }}
         >
           Accueil
+        </Button> */}
+        {/* <Button color="inherit" onClick={() => navigate('/productPage')}>
+          Produits
         </Button>
+        <Button color="inherit" onClick={() => navigate('/productPageById')}>
+          puoductById
+        </Button> */}
         {authenticatedUser ? (
-          <>
-            <Button
-              color="inherit"
-              onClick={() => clearUser()}
-              size="large"
-              sx={{ fontSize: '1.25rem' }}
-            >
-              Se déconnecter
-            </Button>
-            <Button
-              color="inherit"
-              onClick={() => navigate('/profile')}
-              size="large"
-              sx={{ fontSize: '1.25rem' }}
-            >
-              Mon profil
-            </Button>
-            <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-              Bonjour cher {authenticatedUser.firstName}
-            </Typography>
-            {/* TODO: adapter aux roles */}
-            <Button
-              color="inherit"
-              onClick={() => navigate('/addBatch')}
-              sx={{ fontSize: '1.25rem' }}
-            >
-              Proposer un lot
-            </Button>
-          </>
+          role === 'manager' ? (
+            <>
+              <ManagerNavbar />
+              <AuthenticatedUserButtons clearUser={clearUser} />
+            </>
+          ) : role === 'customer' ? (
+            <>
+              <CustomerNavbar firstname={authenticatedUser?.firstName || ''} />
+              <AuthenticatedUserButtons clearUser={clearUser} />
+            </>
+          ) : role === 'producer' ? (
+            <>
+              <ProducerNavbar />
+              <AuthenticatedUserButtons clearUser={clearUser} />
+            </>
+          ) : null
         ) : (
-          <>
-            <Button
-              size="large"
-              color="inherit"
-              onClick={() => navigate('/register')}
-              sx={{ fontSize: '1.25rem' }}
-            >
-              s'inscrire
-            </Button>
-            <Button
-              size="large"
-              color="inherit"
-              onClick={() => navigate('/login')}
-              sx={{ fontSize: '1.25rem' }}
-            >
-              Se connecter
-            </Button>
-          </>
+          <AnonymousNavBar />
         )}
       </Toolbar>
     </AppBar>

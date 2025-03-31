@@ -19,5 +19,13 @@ public interface BatchRepository extends CrudRepository<Batch, Long> {
    * @return an Iterable of batches.
    */
   Iterable<Batch> findByProducerAndStatus(Producer producer, BatchStatus status);
+
+  /**
+   * Finds every batch of the producer.
+   *
+   * @param producer producer.
+   * @return an Iterable of batches.
+   */
+  Iterable<Batch> findByProducer(Producer producer);
   //  ArrayList<Batch> findByProducerAndStatus(Producer producer, BatchStatus status);
 }

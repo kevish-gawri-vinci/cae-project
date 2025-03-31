@@ -3,12 +3,14 @@ package be.vinci.ipl.cae.services;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.dtos.ReservationProductLine;
 import be.vinci.ipl.cae.models.entities.Batch;
+import be.vinci.ipl.cae.models.entities.BatchStatus;
 import be.vinci.ipl.cae.models.entities.ProductReservation;
 import be.vinci.ipl.cae.models.entities.ProductReservationId;
 import be.vinci.ipl.cae.models.entities.Reservation;
 import be.vinci.ipl.cae.models.entities.ReservationStatus;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.BatchRepository;
+import be.vinci.ipl.cae.repositories.BatchStatusRepository;
 import be.vinci.ipl.cae.repositories.ProductReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationStatusRepository;
@@ -29,6 +31,7 @@ public class ReservationService {
   private final BatchRepository batchRepository;
   private final UserRepository userRepository;
   private final ReservationStatusRepository reservationStatusRepository;
+  private final BatchStatusRepository batchStatusRepository;
 
   /**
    * Constructor of the service.
@@ -43,12 +46,13 @@ public class ReservationService {
                             ProductReservationRepository productReservationRepository,
                             BatchRepository batchRepository,
                             UserRepository userRepository,
-                            ReservationStatusRepository reservationStatusRepository) {
+                            ReservationStatusRepository reservationStatusRepository, BatchStatusRepository batchStatusRepository) {
     this.reservationRepository = reservationRepository;
     this.productReservationRepository = productReservationRepository;
     this.batchRepository = batchRepository;
     this.userRepository = userRepository;
     this.reservationStatusRepository = reservationStatusRepository;
+    this.batchStatusRepository = batchStatusRepository;
   }
 
   /**
@@ -101,11 +105,13 @@ public class ReservationService {
 
       //Check if batch is in sale
       if (!"available".equals(batch.getStatus().getStatus())) {
+        reservationRepository.delete(reservation);
         throw new ResponseStatusException(HttpStatus.CONFLICT, "Le produit n'est pas en vente");
       }
 
       // Check if enough in stock
       if (lineQuantity > batch.getAvailableQuantity()) {
+        reservationRepository.delete(reservation);
         throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant.");
       }
       // Insert ProductReservation
@@ -129,6 +135,12 @@ public class ReservationService {
       batch.setReservedQuantity(updatedReservedQ);
       int updatedAvailableQ = batch.getAvailableQuantity() - lineQuantity;
       batch.setAvailableQuantity(updatedAvailableQ);
+
+      // If stock == 0 set status to sold_out
+      if (updatedAvailableQ == 0) {
+        BatchStatus newStatus = batchStatusRepository.findByStatus("sold_out");
+        batch.setStatus(newStatus);
+      }
       batchRepository.save(batch);
     }
     reservation.setTotalPrice(totalPrice);

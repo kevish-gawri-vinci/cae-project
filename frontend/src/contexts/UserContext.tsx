@@ -5,7 +5,7 @@ import {
   useEffect,
   useCallback,
 } from 'react';
-import { MaybeAuthenticatedUser, UserContextType } from '../types';
+import { MaybeAuthenticatedUser, UserContextType } from '../types/types';
 import { useNavigate } from 'react-router-dom';
 import {
   fetchUserProfile,
@@ -19,7 +19,7 @@ import {
 const defaultUserContext: UserContextType = {
   authenticatedUser: undefined,
   registerUser: async () => {},
-  loginUser: async () => {},
+  loginUser: async () => Promise.reject(new Error('Implementation error')),
   clearUser: () => {},
   changePassword: async () => {},
 };
