@@ -6,12 +6,15 @@ import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import logo from '../../assets/images/logo.png';
 import BasketPopover from '../Basket/BasketPop';
+import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { BasketContextType } from '../../types/basketTypes.ts';
 
 const NavBar = () => {
   const { authenticatedUser, clearUser } =
     useContext<UserContextType>(UserContext);
   const navigate = useNavigate();
 
+  const { clearBasket } = useContext<BasketContextType>(BasketContext);
   return (
     <AppBar
       position="sticky"
@@ -40,7 +43,10 @@ const NavBar = () => {
           <>
             <Button
               color="inherit"
-              onClick={() => clearUser()}
+              onClick={() => {
+                clearUser();
+                clearBasket();
+              }}
               size="large"
               sx={{ fontSize: '1.25rem' }}
             >

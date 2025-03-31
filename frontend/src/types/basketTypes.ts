@@ -40,6 +40,15 @@ interface Reservation {
   products: Products[];
   retrievalDate: string;
 }
+
+interface BasketContextType {
+  basket: BasketBatch[];
+  addToBasket: (newBatch: Batch) => void;
+  removeFromBasket: (id: number) => void;
+  clearBasket: () => void;
+  updateQuantity: (id: number, quantity: number) => void;
+}
+
 export type {
   Photo,
   Product,
@@ -48,4 +57,5 @@ export type {
   Reservation,
   Batch,
   BasketBatch,
+  BasketContextType,
 };

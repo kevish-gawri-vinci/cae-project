@@ -10,10 +10,13 @@ import {
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { BasketBatch } from '../../types/basketTypes';
 import { useNavigate } from 'react-router-dom';
-import { useBasketStore } from '../../utils/basket';
+import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { useContext } from 'react';
+import { BasketContextType } from '../../types/basketTypes.ts';
 
 const BasketPopover = () => {
-  const { basket, removeFromBasket } = useBasketStore();
+  const { basket, removeFromBasket } =
+    useContext<BasketContextType>(BasketContext);
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const navigate = useNavigate();
