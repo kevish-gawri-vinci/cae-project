@@ -55,7 +55,7 @@ test.describe("Register", () => {
       email,
       password
     );
-    await expect(page).toHaveURL("/login", { timeout: 15000  });
+    await expect(page).toHaveURL("/login");
   });
 
   test("TC2.1: should not register a new user when empty data except title & lastname", async ({ page }) => {
@@ -92,7 +92,7 @@ test.describe("Register", () => {
       email,
       password
     );
-    await expect(page).toHaveURL("/login", { timeout: 10000  });
+    await expect(page).toHaveURL("/login");
   });
 
   test("TC3.1: should not register when password doesn't meet requirements", async ({ page }) => {
