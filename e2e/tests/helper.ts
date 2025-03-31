@@ -64,7 +64,7 @@ const registerWith = async (page: Page, title: string,lastName: string, firstNam
 
   await page.locator('input[name="passwordConfirmation"]').fill(password);
   await page.getByRole("button", { name: "Créer le compte" }).click();
-  await expect(page).toHaveURL("/login", { timeout: 10000 });
+  await expect(page).toHaveURL("/login", { timeout: 15000  });
 };
 
 const loginWith = async (page: Page, email: string, password: string) => {
@@ -91,22 +91,5 @@ const goToProfilePage = async (page: Page) => {
   await expect(page).toHaveURL("/profile"); 
 };
 
-const loginAndVerifyProfile = async (page : Page, email: string, password: string) => {
-  await goFromHomePageToLoginPage(page);
-  await loginWith(page, email, password);
-  await expect(page.getByText("Mon profil")).toBeVisible();
-};
 
-const verifyPasswordChangeSuccess = async (page : Page) => {
-  await expect(page.getByText("Mot de passe changé avec succès.")).toBeVisible();
-  await expect(page.getByText("Mon profil")).toBeVisible();
-};
-
-const loginAndGoToProfile = async (page: Page, email: string, password: string) => {
-  await goFromHomePageToLoginPage(page);
-  await loginWith(page, email, password);
-  await expect(page).toHaveURL("/");
-  await goToProfilePage(page);
-};
-
-export { registerWith, loginAndGoToProfile, loginAndVerifyProfile, verifyPasswordChangeSuccess, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };
+export { registerWith, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };

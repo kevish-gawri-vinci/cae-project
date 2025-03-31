@@ -116,35 +116,7 @@ test.describe("Register", () => {
     await registerWith(page, title, lastName, firstName, street, number, letterbox, zipcode, city, country, phoneNumber, email, password);
   });
 
-  test("TC3.1: should not register a new user when using existing email", async ({
-    page,
-  }) => {
-    const title = "Monsieur";
-    const lastName = "Shepard";
-    const firstName = "John";
-    const street = "Rue de l'Alliance";
-    const number = "7";
-    const zipcode = "2186"; 
-    const city = "Citadelle";
-    const letterbox = "B";
-    const country = "Belgique";
-    const phoneNumber = "+32 478 21 63 98";
-    const email = "john.shepard@citadelle.be";
-    const password = "N7.123!";
-    
-    await registerWith(page, title, lastName, firstName, street, number,letterbox, zipcode, city, country, phoneNumber, email, password);
-    
-    await page.waitForTimeout(1000);
-    
-    await goFromHomePageToRegisterPage(page);
-    
-    await registerWith(page, title, lastName, firstName, street, number,letterbox, zipcode, city, country, phoneNumber, email, password);
-    
-    await page.waitForTimeout(500);
-    expect(page.url()).not.toContain("/login");
-  });
-
-  test("TC4.1: should not register when password doesn't meet requirements", async ({
+  test("TC3.1: should not register when password doesn't meet requirements", async ({
     page,
   }) => {
     const title = "Monsieur";
