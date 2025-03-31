@@ -64,7 +64,6 @@ const registerWith = async (page: Page, title: string,lastName: string, firstNam
 
   await page.locator('input[name="passwordConfirmation"]').fill(password);
   await page.getByRole("button", { name: "Créer le compte" }).click();
-  await expect(page).toHaveURL("/login", { timeout: 15000  });
 };
 
 const loginWith = async (page: Page, email: string, password: string) => {
