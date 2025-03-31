@@ -1,14 +1,24 @@
 import { test, expect } from "@playwright/test";
-import { loginWith, goFromHomePageToLoginPage, openPasswordForm, changePassword } from "./helper";
+import { loginWith, goFromHomePageToLoginPage, openPasswordForm, changePassword, registerWith, goFromHomePageToRegisterPage } from "./helper";
 
 test.describe("Formulaire de changement de mot de passe", () => {
   const initialPassword = "Mdp.123!";
-  const newPassword = "Mdp.1234!";   
+  const newPassword = "Mdp.1234!";
+  
+  test.beforeAll(async ({ browser }) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    await goFromHomePageToRegisterPage(page);
+    await registerWith(page, "Mme", "test", "test", "Rue", "1", "1", "A", "Bxl", "Be", "3654312356", "test@test.be", initialPassword);
+    
+    await context.close();
+  });
 
 
   test.beforeEach(async ({ page }) => {
     await goFromHomePageToLoginPage(page);
-    await loginWith(page, "marie.dubois89@valmont.be", initialPassword);
+    await loginWith(page, "test@test.be", initialPassword);
     await expect(page).toHaveURL("/");
     await page.getByText("Mon profil").click();
     await expect(page).toHaveURL("/profile");
@@ -51,7 +61,7 @@ test.describe("Formulaire de changement de mot de passe", () => {
 
     await page.getByText("Se déconnecter").click();
     await goFromHomePageToLoginPage(page);
-    await loginWith(page, "marie.dubois89@valmont.be", newPassword);
+    await loginWith(page, "test@test.be", newPassword);
     await expect(page).toHaveURL("/");
   });
 });
