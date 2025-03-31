@@ -7,7 +7,7 @@ const ProducerNavbar = () => {
     <>
       <Button
         color="inherit"
-        onClick={() => navigate('/productPage')}
+        onClick={() => navigate('/addBatch')}
         sx={{ marginLeft: 'auto', fontSize: '1.1rem' }}
       >
         Ajouter un lot

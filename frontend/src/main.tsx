@@ -16,6 +16,9 @@ import BookingPage from './components/pages/BookingPage.tsx';
 import ProductPage from './components/ProductorPage/ProductPage.tsx';
 import AddBatchPage from './components/AddBatchPage/AddBatchPage.tsx';
 import ProductById from './components/ProductById/ProductById.tsx';
+import RegisterManagerPage from './components/pages/RegisterManagerPage.tsx';
+import RegisterProducerPage from './components/pages/RegisterProducerPage.tsx';
+import { VolunteerPage } from './components/pages/VolunteerPage.tsx';
 
 const router = createBrowserRouter([
   {
@@ -53,6 +56,18 @@ const router = createBrowserRouter([
       {
         path: 'productPageById',
         element: <ProductById />,
+      },
+      {
+        path: 'register/manager',
+        element: <RegisterManagerPage />,
+      },
+      {
+        path: 'register/producer',
+        element: <RegisterProducerPage />,
+      },
+      {
+        path: 'volunteer',
+        element: <VolunteerPage />,
       },
     ],
   },

@@ -14,7 +14,7 @@ import {
   Autocomplete,
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import createBatch from '../../models/batchService';
+import { createBatch, fetchProductsByName } from '../../models/batchService';
 import { BatchProposal } from '../../types/types';
 import { useNavigate } from 'react-router-dom';
 
@@ -33,64 +33,8 @@ const units = [
   ['Unité', 'pc'],
 ];
 
-const products = [
-  {
-    name: 'Pomme',
-    description: 'Un fruit délicieux et croquant.',
-    type: 'fruit',
-    unit: 'kg',
-  },
-  {
-    name: 'Banane',
-    description: 'Un fruit tropical riche en potassium.',
-    type: 'fruit',
-    unit: 'kg',
-  },
-  {
-    name: 'Carotte',
-    description: 'Un légume orange riche en vitamines.',
-    type: 'vegetable',
-    unit: 'kg',
-  },
-  {
-    name: 'Tomate',
-    description: 'Un légume/fruit juteux utilisé dans de nombreux plats.',
-    type: 'vegetable',
-    unit: 'kg',
-  },
-  {
-    name: 'Lait',
-    description: 'Un produit laitier essentiel pour la santé.',
-    type: 'dairy',
-    unit: 'l',
-  },
-  {
-    name: 'Viande de boeuf',
-    description: 'Une viande rouge riche en protéines.',
-    type: 'meat',
-    unit: 'kg',
-  },
-  {
-    name: 'Eau',
-    description: 'Une boisson essentielle pour l’hydratation.',
-    type: 'drink',
-    unit: 'l',
-  },
-  {
-    name: 'Pain',
-    description: 'Un produit de boulangerie de base.',
-    type: 'bakery',
-    unit: 'unit',
-  },
-  {
-    name: 'Ajouter un nouveau produit',
-    description: '',
-    type: 'others',
-    unit: '',
-  },
-];
-
 const AddProductBatch = () => {
+  const [products, setProducts] = useState([]);
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     productType: '',
@@ -103,6 +47,7 @@ const AddProductBatch = () => {
     picture: '',
   });
   const [error, setError] = useState('');
+  const [image, setImage] = useState<File | undefined>(undefined);
 
   const { authenticatedUser } = useContext(UserContext);
   console.log(authenticatedUser);
@@ -153,6 +98,12 @@ const AddProductBatch = () => {
     }));
   };
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setImage(e.target.files[0]);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     console.log('Données du lot de produit :', formData);
@@ -164,6 +115,7 @@ const AddProductBatch = () => {
         unit: formData.unit,
       },
       photoUrl: 'testing',
+      photoFile: image,
       unitPrice: formData.price,
       availabilityDate: formData.availabilityDate,
       quantity: formData.quantity,
@@ -242,15 +194,36 @@ const AddProductBatch = () => {
                 freeSolo
                 renderInput={(product) => <TextField {...product} />}
                 getOptionLabel={(option) => {
-                  return typeof option === 'string' ? option : option.name;
+                  return typeof option === 'string'
+                    ? option
+                    : (option as { name: string }).name;
                 }}
                 onInputChange={(_event, newInputValue) => {
                   setFormData((prev) => ({
                     ...prev,
                     productName: newInputValue,
                   }));
+                  setTimeout(async () => {
+                    const response = await fetchProductsByName(
+                      formData.productName,
+                      authenticatedUser.token,
+                    );
+                    console.log(products);
+                    setProducts(response);
+                  }, 1000);
                 }}
-                onChange={(_event, value) => {
+                onChange={(
+                  _event,
+                  value:
+                    | string
+                    | {
+                        name: string;
+                        description: string;
+                        type: string;
+                        unit: string;
+                      }
+                    | null,
+                ) => {
                   console.log(value);
                   if (typeof value === 'string') {
                     setFormData((prev) => ({
@@ -338,16 +311,19 @@ const AddProductBatch = () => {
               Veuillez ajouter une photo de votre produit ou en choisir une
             </Typography>
             {/* Ajouter une photo */}
-            <Button
-              variant="outlined"
-              component="label"
-              sx={{ backgroundColor: '#785725' }}
-            >
-              <Typography color="white" fontWeight="bold">
-                Ajouter une photo
-              </Typography>
-              <input type="file" hidden />
-            </Button>
+            <Box sx={{ marginBottom: 2 }}>
+              <TextField
+                fullWidth
+                id="image"
+                name="image"
+                type="file"
+                slotProps={{ htmlInput: { accept: 'image/*' } }}
+                variant="outlined"
+                required
+                color="primary"
+                onChange={handleImageChange}
+              />
+            </Box>
 
             {/* Bouton de soumission */}
             <Button

@@ -24,17 +24,30 @@ Authorization: Bearer {{ProducerToken}}
 ### Add a new batch proposal
 POST {{BASE_URL}}/batches/new
 Authorization: Bearer {{ProducerToken}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="details"
 Content-Type: application/json
 
 {
   "product": {
-    "description": "",
-    "name": "",
+    "description": "aza",
+    "name": "aa",
     "unit": "kg",
-    "type": ""
+    "type": "vegetable"
   },
   "quantity": 23,
   "unitPrice": 52.32,
   "availabilityDate": "2025-09-12",
   "photoUrl": "https://dummyimage.com/600x400/000/fff.png"
 }
+
+--boundary
+Content-Disposition: form-data; name="photoFile"; filename="image.jpg"
+Content-Type: image/jpg
+
+// The 'pizza.png' file will be uploaded
+< ./test-image.jpg
+
+--boundary

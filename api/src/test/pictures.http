@@ -1,0 +1,24 @@
+@BASE_URL = http://localhost:3000
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzQxNzA5MCwiZXhwIjoxNzQzNTAzNDkwfQ.RdzfpTBkflEAjAM_TLG7jcKIxegQUT9QlbC6DZy0iAY
+### Login of a producer to get a valid token
+POST {{BASE_URL}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "producer@poirre.com",
+  "password": "aapalsas"
+}
+
+### Get pictures by name
+GET {{BASE_URL}}/photos/get?param=banane
+Authorization: Bearer {{ProducerToken}}
+
+### Update the link of an image
+POST {{BASE_URL}}/photos/update
+Authorization: Bearer {{ProducerToken}}
+Content-Type: application/json
+
+{
+  "id": "0",
+  "pictureUrl": "http://google.com"
+}

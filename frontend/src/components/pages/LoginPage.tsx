@@ -8,7 +8,7 @@ import {
   TextField,
   useTheme,
 } from '@mui/material';
-import { UserContextType } from '../../types/types';
+import { AuthenticatedUser, UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
 import './index.css';
 import { getAuthenticatedUser } from '../../utils/session';
@@ -37,8 +37,16 @@ const LoginPage = () => {
     setPasswordError('');
     setError('');
     try {
-      await loginUser({ email, password }, rememberMe);
-      navigate('/');
+      const authenticatedUser: AuthenticatedUser = await loginUser(
+        { email, password },
+        rememberMe,
+      );
+      if (authenticatedUser?.role === 'volunteer') {
+        console.log('volunteer');
+        navigate('/volunteer');
+      } else {
+        navigate('/');
+      }
     } catch (err) {
       console.error('LoginPage::error: ', err);
       if (err instanceof Error) {

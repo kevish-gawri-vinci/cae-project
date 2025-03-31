@@ -7,14 +7,14 @@ const ManagerNavbar = () => {
     <>
       <Button
         color="inherit"
-        onClick={() => navigate('/addBatch')}
+        onClick={() => navigate('/register/manager')}
         sx={{ fontSize: '1.1rem', marginLeft: 'auto' }}
       >
         Nouveau gestionnaire
       </Button>
       <Button
         color="inherit"
-        onClick={() => navigate('/addBatch')}
+        onClick={() => navigate('/register/producer')}
         sx={{ fontSize: '1.1rem', marginRight: 'auto', marginLeft: 2 }}
       >
         Nouveau producteur

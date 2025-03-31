@@ -19,7 +19,7 @@ import {
 const defaultUserContext: UserContextType = {
   authenticatedUser: undefined,
   registerUser: async () => {},
-  loginUser: async () => {},
+  loginUser: async () => Promise.reject(new Error('Implementation error')),
   clearUser: () => {},
   changePassword: async () => {},
 };

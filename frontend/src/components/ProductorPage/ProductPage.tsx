@@ -24,7 +24,7 @@ const ProductPage = () => {
       .catch((error) => {
         console.error('Error fetching batches:', error);
       });
-  }, []);
+  }, [authenticatedUser?.token]);
 
   useEffect(() => {
     getMyBatchesAvalable(authenticatedUser?.token || '')
@@ -34,7 +34,7 @@ const ProductPage = () => {
       .catch((error) => {
         console.error('Error fetching batches:', error);
       });
-  }, []);
+  }, [authenticatedUser?.token]);
 
   useEffect(() => {
     getMyBatches(authenticatedUser?.token || '')
@@ -44,7 +44,7 @@ const ProductPage = () => {
       .catch((error) => {
         console.error('Error fetching batches:', error);
       });
-  }, []);
+  }, [authenticatedUser?.token]);
 
   const handleTabChange = (_event: React.SyntheticEvent, newIndex: number) => {
     setTabIndex(newIndex);

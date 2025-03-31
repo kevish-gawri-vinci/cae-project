@@ -2,6 +2,7 @@ package be.vinci.ipl.cae.repositories;
 
 import be.vinci.ipl.cae.models.entities.Product;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -26,4 +27,13 @@ public interface ProductRepository extends CrudRepository<Product, Long> {
    * @return the product if found, null otherwise.
    */
   Optional<Product> findByNameIgnoreCase(String name);
+
+  /**
+   * Gets a list of products that contains the name.
+   *
+   * @param name parameter to be searched.
+   * @return a list of the products.
+   */
+  List<Product> findByNameContainingIgnoreCase(String name);
+
 }

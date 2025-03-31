@@ -1,6 +1,6 @@
 interface Photo {
-  id: string;
-  url: string;
+  url?: string | undefined;
+  imageFile?: File | undefined;
 }
 interface Product {
   name: string;

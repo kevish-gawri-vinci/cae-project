@@ -45,7 +45,6 @@ const ProductById: React.FC = () => {
     unitPrice: 2.0,
     availabilityDate: '2025-04-12',
     photo: {
-      id: '1',
       url: 'https://img.freepik.com/photos-gratuite/carottes_23-2148173936.jpg?ga=GA1.1.298990141.1732294895&semt=ais_hybrid',
     },
     stock: 0,
@@ -57,15 +56,12 @@ const ProductById: React.FC = () => {
 
   const lestPhotosTest: Photo[] = [
     {
-      id: '3',
       url: 'https://img.freepik.com/photos-gratuite/carottes-biologiques-fraichement-cueillies-ferme-planche-decouper-bois-lumiere-du-soleil-vue-dessus-copie-espace-preparer-plat_166373-3504.jpg?ga=GA1.1.298990141.1732294895&semt=ais_hybrid',
     },
     {
-      id: '4',
       url: 'https://img.freepik.com/photos-premium/carottes-laides-aux-formes-inhabituelles_124595-236.jpg?ga=GA1.1.298990141.1732294895&semt=ais_hybrid',
     },
     {
-      id: '5',
       url: 'https://img.freepik.com/photos-gratuite/vue-carottes-hachees-dans-plaque-patisserie_23-2150316430.jpg?ga=GA1.1.298990141.1732294895&semt=ais_hybrid',
     },
   ];
@@ -128,7 +124,12 @@ const ProductById: React.FC = () => {
   };
   const handleUpdateImage = () => {
     if (batch && selectedImage) {
-      updateImage(batch.id.toString(), selectedImage);
+      if (selectedImage?.url) {
+        updateImage(batch.id.toString(), {
+          ...selectedImage,
+          url: selectedImage.url,
+        });
+      }
     }
   };
 
@@ -167,16 +168,11 @@ const ProductById: React.FC = () => {
                 >
                   {listImages.map((item) => (
                     <ImageListItem
-                      key={item.id}
+                      key={item.url}
                       onClick={() => handleSelectImage(item)}
                       sx={{ cursor: 'pointer' }}
                     >
-                      <img
-                        srcSet={item.url}
-                        src={item.url}
-                        alt={item.id}
-                        loading="lazy"
-                      />
+                      <img srcSet={item.url} src={item.url} loading="lazy" />
                     </ImageListItem>
                   ))}
                 </ImageList>
