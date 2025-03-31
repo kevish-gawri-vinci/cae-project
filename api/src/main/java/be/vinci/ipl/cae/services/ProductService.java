@@ -8,6 +8,10 @@ import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.UnitRepository;
+
+import java.util.stream.Collectors;
+import java.util.List;
+import java.util.ArrayList;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -90,4 +94,65 @@ public class ProductService {
     res.setDescription(product.getDescription());
     return res;
   }
+  
+  public List<ProductDto> publicSearchProducts(String keyword, String type) {
+    List<Product> products;
+    if (keyword == null || keyword.trim().isEmpty()) {
+        // Si le mot-clé est vide ou null, recherche tous les produits
+        if (type == null || type.trim().isEmpty()) {
+            // Récupère tous les produits si le type est aussi vide
+            Iterable<Product> productsIterable = productRepository.findAll();
+            products = new ArrayList<>();
+            productsIterable.forEach(products::add);
+        } else {
+            // Recherche par type uniquement
+            products = productRepository.findByType_NameIgnoreCase(type);
+        }
+    } else {
+        // Recherche par mot-clé
+        if (type == null || type.trim().isEmpty()) {
+            // Recherche uniquement par mot-clé
+            products = productRepository.findByNameContainingIgnoreCase(keyword);
+        } else {
+            // Recherche par mot-clé ET par type
+            products = productRepository.findByNameContainingIgnoreCaseAndType_NameIgnoreCase(keyword, type);
+        }
+    }
+    
+    return products.stream()
+      .map(product -> {
+        ProductDto dto = new ProductDto();
+        dto.setName(product.getName());
+        dto.setDescription(product.getDescription());
+        dto.setType(product.getType().getType());
+        dto.setUnit(product.getUnit().getUnit());
+        return dto;
+      })
+      .collect(Collectors.toList());
 }
+
+public List<ProductDto> searchProductsByType(String type) {
+  List<Product> products;
+  
+  if (type == null || type.trim().isEmpty()) {
+      // Si aucun type n'est spécifié, on retourne une liste vide ou tous les produits
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type de produit requis");
+  } else {
+      // Recherche par type uniquement
+      products = productRepository.findByType_NameIgnoreCase(type);
+  }
+
+  return products.stream()
+      .map(product -> {
+          ProductDto dto = new ProductDto();
+          dto.setName(product.getName());
+          dto.setDescription(product.getDescription());
+          dto.setType(product.getType().getType());
+          dto.setUnit(product.getUnit().getUnit());
+          return dto;
+      })
+      .collect(Collectors.toList());
+}
+
+}
+

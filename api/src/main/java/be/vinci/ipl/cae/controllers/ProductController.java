@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.*;
 
 /**
  * Controller to handle requests related to users.
@@ -75,6 +76,29 @@ public class ProductController {
   public ProductDto createNewProduct(@NotBlank @RequestParam(required = true) String name) {
     return productService.searchProductByName(name);
   }
+  /**
+   * Recherche un produit par son nom (accessible à tous les utilisateurs).
+   *
+   * @param name Le nom du produit.
+   * @return Le produit correspondant.
+   */
+  @GetMapping("/search")
+  public ProductDto searchProductByName(@NotBlank @RequestParam String name) {
+    return productService.searchProductByName(name);
+  }
+
+  @GetMapping("/searchByKeyword")
+  public List<ProductDto> searchProductsByKeywordAndType(
+      @RequestParam(required = false) String keyword, 
+      @RequestParam(required = false) String type) {
+      return productService.publicSearchProducts(keyword, type);
+  }
+
+  @GetMapping("/searchByType")
+public List<ProductDto> searchProductsByType(@RequestParam String type) {
+    return productService.searchProductsByType(type);
+}
+
 }
 
 
