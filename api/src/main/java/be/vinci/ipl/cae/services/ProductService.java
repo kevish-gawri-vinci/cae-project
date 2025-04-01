@@ -14,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-
 /**
  * Product service.
  */
@@ -25,16 +24,16 @@ public class ProductService {
   private final ProductTypeRepository productTypeRepository;
   private final UnitRepository unitRepository;
 
-
-
   /**
    * Contructor of the service.
    *
-   * @param productRepository is an injected repository.
+   * @param productRepository     is an injected repository.
    * @param productTypeRepository is an injected repository.
-   * @param unitRepository is an injected repository.
+   * @param unitRepository        is an injected repository.
    */
-  public ProductService(ProductRepository productRepository, ProductTypeRepository productTypeRepository, UnitRepository unitRepository) {
+  public ProductService(ProductRepository productRepository,
+      ProductTypeRepository productTypeRepository,
+      UnitRepository unitRepository) {
     this.productRepository = productRepository;
     this.productTypeRepository = productTypeRepository;
     this.unitRepository = unitRepository;
@@ -96,34 +95,4 @@ public class ProductService {
     System.out.println(list);
     return list;
   }
-
-  /**
- * Get the products by type.
- *
- * @param type type of the product.
- * @return the products of the given type.
- * @throws ResponseStatusException if no products found.
- */
-public List<ProductDto> searchProductsByType(String type) {
-
-  List<Product> products = productRepository.findByTypeContainingIgnoreCase(type);
-
-  List<ProductDto> list = new ArrayList<>();
-
-  for (Product value : products) {
-      ProductDto res = new ProductDto();
-      res.setName(value.getName());
-      res.setType(value.getType().getType());
-      res.setUnit(value.getUnit().getUnit());
-      res.setDescription(value.getDescription());
-      list.add(res);
-  }
-
-  System.out.println(type);
-  System.out.println(list);
-
-  return list;
-}
-
-
 }

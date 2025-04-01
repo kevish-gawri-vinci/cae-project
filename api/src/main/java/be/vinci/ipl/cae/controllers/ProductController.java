@@ -7,7 +7,6 @@ import be.vinci.ipl.cae.services.ProductService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -80,11 +79,16 @@ public class ProductController {
     return productService.searchProductsByName(name);
   }
 
-      @GetMapping("/search")
-    public ResponseEntity<List<ProductDto>> searchProducts(@RequestParam String name) {
-        List<ProductDto> products = productService.searchProductsByName(name);
-        return ResponseEntity.ok(products);
-    }
+  /**
+   * Fetches a product by its name.
+   *
+   * @return the product
+   */
+  @GetMapping("/search")
+  public ResponseEntity<List<ProductDto>> searchProducts(@RequestParam String name) {
+    List<ProductDto> products = productService.searchProductsByName(name);
+    return ResponseEntity.ok(products);
+  }
 }
 
 
