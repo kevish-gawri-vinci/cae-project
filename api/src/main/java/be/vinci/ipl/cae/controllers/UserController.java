@@ -93,7 +93,6 @@ public class UserController {
    *                - "newPassword": the new password to be set
    */
   @PostMapping("/change-password")
-  @PreAuthorize("hasRole('ROLE_CUSTOMER')")
   public ResponseEntity<String> changePassword(@RequestBody Map<String, String> request) {
     String email = request.get("email");
     String currentPassword = request.get("currentPassword");

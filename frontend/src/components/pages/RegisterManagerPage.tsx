@@ -164,7 +164,6 @@ const RegisterManagerPage = () => {
       setIsSuccessful(true);
       setTimeout(() => {
         setIsLoading(false);
-        navigate('/login');
       }, 2000);
     } catch (error) {
       console.error("Erreur lors de l'inscription :", error);
