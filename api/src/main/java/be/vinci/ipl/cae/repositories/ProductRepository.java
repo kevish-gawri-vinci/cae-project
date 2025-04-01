@@ -36,7 +36,7 @@ public interface ProductRepository extends CrudRepository<Product, Long> {
    */
   List<Product> findByNameContainingIgnoreCase(String name);
 
-
+/**
   * Gets a list of products that contains the type (case insensitive).
   *
   * @param type parameter to be searched.
