@@ -106,13 +106,10 @@ public class ProductService {
  */
 public List<ProductDto> searchProductsByType(String type) {
 
-  // Recherche des produits par type dans la base de données (en ignorant la casse)
   List<Product> products = productRepository.findByTypeContainingIgnoreCase(type);
 
-  // Liste de résultats (DTO)
   List<ProductDto> list = new ArrayList<>();
 
-  // Pour chaque produit trouvé, créer un DTO et l'ajouter à la liste
   for (Product value : products) {
       ProductDto res = new ProductDto();
       res.setName(value.getName());
@@ -122,11 +119,9 @@ public List<ProductDto> searchProductsByType(String type) {
       list.add(res);
   }
 
-  // Affichage dans la console pour débogage
   System.out.println(type);
   System.out.println(list);
 
-  // Retourne la liste des produits correspondants au type
   return list;
 }
 
