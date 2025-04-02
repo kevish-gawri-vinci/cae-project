@@ -32,7 +32,7 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
       () => clearUser(setAuthenticatedUser),
       navigate,
     );
-  }, []);
+  }, [navigate]);
 
   const myContext: UserContextType = {
     authenticatedUser,
