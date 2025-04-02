@@ -9,7 +9,7 @@ import {
   getAuthenticatedUser,
 } from '../utils/session';
 
-const API_BASE_URL = 'http://localhost:3000/auths';
+const API_BASE_URL = '/api';
 const apiBaseUrlUsers = 'http://localhost:3000/users';
 
 export const fetchUserProfile = async (
@@ -99,7 +99,7 @@ export const loginUser = async (
 ): Promise<AuthenticatedUser> => {
   console.log('loginUser utilisé');
   try {
-    const response = await fetch(`${API_BASE_URL}/login`, {
+    const response = await fetch(`${API_BASE_URL}/auths/login`, {
       method: 'POST',
       body: JSON.stringify(user),
       headers: { 'Content-Type': 'application/json' },
