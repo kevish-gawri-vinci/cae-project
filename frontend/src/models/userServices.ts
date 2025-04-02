@@ -55,9 +55,8 @@ export const refreshToken = async (
       },
     });
 
-
     if (!response.ok) throw new Error('Token invalide ou expiré');
-    
+
     const authenticatedUser = await response.json();
 
     setAuthenticatedUser(authenticatedUser);
@@ -126,7 +125,10 @@ export const loginUser = async (
       ? storeAuthenticatedUser(authenticatedUser, rememberMe)
       : localStorage.removeItem('authenticatedUser');
 
-    sessionStorage.setItem('authenticatedUser', JSON.stringify(authenticatedUser));  
+    sessionStorage.setItem(
+      'authenticatedUser',
+      JSON.stringify(authenticatedUser),
+    );
     return authenticatedUser;
   } catch (error) {
     console.error('loginUser::error:', error);

@@ -26,10 +26,10 @@ import { UserContext } from '../../contexts/UserContext.tsx';
 const HomePage = () => {
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
-  
+
   // État pour la recherche par nom
   const [searchTerm, setSearchTerm] = useState('');
-  
+
   // État pour le type sélectionné
   const [selectedType, setSelectedType] = useState(''); // Valeur initiale vide ou un type par défaut
 
@@ -76,8 +76,12 @@ const HomePage = () => {
 
   // Filtrage des produits en fonction du searchTerm et du selectedType
   const filteredProducts = allProducts.filter((batch) => {
-    const matchesSearch = batch.product.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesType = selectedType ? batch.product.type.toLowerCase() === selectedType.toLowerCase() : true; // Si aucun type sélectionné, ne filtre pas par type
+    const matchesSearch = batch.product.name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesType = selectedType
+      ? batch.product.type.toLowerCase() === selectedType.toLowerCase()
+      : true; // Si aucun type sélectionné, ne filtre pas par type
     return matchesSearch && matchesType;
   });
 
@@ -93,11 +97,12 @@ const HomePage = () => {
             labelId="select-product-type"
             id="select-type"
             label="ProductType"
-            value={selectedType}  // L'état qui gère le type sélectionné
-            onChange={(e) => setSelectedType(e.target.value)}  // Met à jour l'état lors du changement
+            value={selectedType} // L'état qui gère le type sélectionné
+            onChange={(e) => setSelectedType(e.target.value)} // Met à jour l'état lors du changement
             color="secondary"
           >
-            <MenuItem value="">Tous</MenuItem> {/* Option pour tous les types */}
+            <MenuItem value="">Tous</MenuItem>{' '}
+            {/* Option pour tous les types */}
             <MenuItem value="Légume">Légumes</MenuItem>
             <MenuItem value="Fruit">Fruits</MenuItem>
             <MenuItem value="Boulangerie">Boulangerie</MenuItem>

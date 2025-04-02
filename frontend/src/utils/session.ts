@@ -1,15 +1,23 @@
 import { AuthenticatedUser, MaybeAuthenticatedUser } from '../types/types';
 
-const storeAuthenticatedUser = (authenticatedUser: AuthenticatedUser, rememberMe: boolean) => {
+const storeAuthenticatedUser = (
+  authenticatedUser: AuthenticatedUser,
+  rememberMe: boolean,
+) => {
   if (rememberMe) {
-    sessionStorage.setItem('authenticatedUser', JSON.stringify(authenticatedUser));
+    sessionStorage.setItem(
+      'authenticatedUser',
+      JSON.stringify(authenticatedUser),
+    );
   } else {
     sessionStorage.removeItem('authenticatedUser');
   }
 };
 
 const getAuthenticatedUser = (): MaybeAuthenticatedUser => {
-  const authenticatedUser = sessionStorage.getItem('authenticatedUser') || localStorage.getItem('authenticatedUser');
+  const authenticatedUser =
+    sessionStorage.getItem('authenticatedUser') ||
+    localStorage.getItem('authenticatedUser');
 
   if (!authenticatedUser) return undefined;
 
