@@ -3,6 +3,7 @@ package be.vinci.ipl.cae.controllers;
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,27 +41,17 @@ public class UserController {
   /**
    * Controller of the POST /users/me request.
    *
-   * @param token is the token sent by the client.
    * @return response 200 si user bien authentifié, 401 si non.
    */
   @PostMapping("/me")
   @PreAuthorize("hasRole('ROLE_CUSTOMER')")
   public ResponseEntity<AuthenticatedUser> updateToken(
-      @RequestHeader("Authorization") String token) {
-    String email = extractAndVerifyToken(token);
+      HttpServletRequest request) {
 
-    AuthenticatedUser authenticatedUser = new AuthenticatedUser();
+    Long userId = (Long) request.getAttribute("requesterId");
 
-    User user = userService.readOneFromEmail(email);
-    authenticatedUser.setFirstName(user.getFirstName());
-    authenticatedUser.setLastName(user.getLastName());
-    authenticatedUser.setAddress(user.getAddress());
-    authenticatedUser.setPhoneNumber(user.getPhoneNumber());
+    AuthenticatedUser authenticatedUser = userService.UpdateToken(userId);
 
-    String newToken = userService.createJwtToken(email, user.getRole());
-    authenticatedUser.setToken(newToken);
-    authenticatedUser.setEmail(email);
-    authenticatedUser.setRole(user.getRole().getRole());
     return ResponseEntity.ok(authenticatedUser);
   }
 
@@ -70,29 +61,11 @@ public class UserController {
    * @return 200 OK if successful, 400 BAD REQUEST otherwise
    */
   @GetMapping("/profile")
-  public ResponseEntity<AuthenticatedUser> getProfile(@RequestHeader("Authorization") String token) {
-    String email = extractAndVerifyToken(token);
+  @PreAuthorize("hasAnyRole('ROLE_CUSTOMER', 'ROLE_PRODUCER', 'ROLE_MANAGER')")
+  public ResponseEntity<AuthenticatedUser> getProfile(HttpServletRequest request) {
+    Long userId = (Long) request.getAttribute("requesterId");
 
-    if (email == null) {
-      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-    }
-
-    User user = userService.readOneFromEmail(email);
-    if (user == null) {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-    }
-    AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-
-    authenticatedUser.setFirstName(user.getFirstName());
-    authenticatedUser.setLastName(user.getLastName());
-    authenticatedUser.setAddress(user.getAddress());
-    authenticatedUser.setPhoneNumber(user.getPhoneNumber());
-
-    String newToken = userService.createJwtToken(email, user.getRole());
-    authenticatedUser.setToken(newToken);
-    authenticatedUser.setEmail(email);
-    authenticatedUser.setRole(user.getRole().getRole());
-
+    AuthenticatedUser authenticatedUser = userService.getProfile(userId);
 
     return ResponseEntity.ok(authenticatedUser);
   }

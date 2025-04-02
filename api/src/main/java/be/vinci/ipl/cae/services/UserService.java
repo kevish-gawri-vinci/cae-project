@@ -190,6 +190,48 @@ public class UserService {
   }
 
   /**
+   * Get profile details of user.
+   *
+   * @param userId id of user
+   * @return AuthenticatedUser object
+   */
+  public AuthenticatedUser getProfile(Long userId) {
+    AuthenticatedUser authenticatedUser = new AuthenticatedUser();
+
+    User user = userRepository.findById(userId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+    authenticatedUser.setFirstName(user.getFirstName());
+    authenticatedUser.setLastName(user.getLastName());
+    authenticatedUser.setAddress(user.getAddress());
+    authenticatedUser.setPhoneNumber(user.getPhoneNumber());
+    String newToken = createJwtToken(user.getEmail(), user.getRole());
+    authenticatedUser.setToken(newToken);
+    authenticatedUser.setEmail(user.getEmail());
+    authenticatedUser.setRole(user.getRole().getRole());
+
+    return authenticatedUser;
+  }
+
+  public AuthenticatedUser UpdateToken(Long userId) {
+    AuthenticatedUser authenticatedUser = new AuthenticatedUser();
+
+    User user = userRepository.findById(userId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+    authenticatedUser.setFirstName(user.getFirstName());
+    authenticatedUser.setLastName(user.getLastName());
+    authenticatedUser.setAddress(user.getAddress());
+    authenticatedUser.setPhoneNumber(user.getPhoneNumber());
+    String newToken = createJwtToken(user.getEmail(), user.getRole());
+    authenticatedUser.setToken(newToken);
+    authenticatedUser.setEmail(user.getEmail());
+    authenticatedUser.setRole(user.getRole().getRole());
+
+    return authenticatedUser;
+  }
+
+  /**
    * Read a user from its username.
    *
    * @param email the username

@@ -5,7 +5,6 @@ import { UserContextType } from '../../types/types';
 
 interface PasswordFormProps {
   onSubmit: (
-    email: string,
     currentPassword: string,
     newPassword: string,
   ) => void;
@@ -78,7 +77,7 @@ const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
     }
 
     // If all validations pass, call onSubmit
-    onSubmit(authenticatedUser.email, currentPassword, newPassword);
+    onSubmit(currentPassword, newPassword);
   };
 
   return (

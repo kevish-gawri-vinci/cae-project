@@ -14,13 +14,11 @@ const mockUser = {
   token: '1234567890',
 };
 
-const mockChangePassword = vi.fn();
 const mockUserContext: UserContextType = {
   authenticatedUser: mockUser,
   registerUser: vi.fn(),
   loginUser: vi.fn(),
   clearUser: vi.fn(),
-  changePassword: mockChangePassword,
 };
 
 const renderWithContext = () => {

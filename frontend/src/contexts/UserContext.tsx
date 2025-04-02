@@ -3,25 +3,22 @@ import {
   useState,
   ReactNode,
   useEffect,
-  useCallback,
 } from 'react';
 import { MaybeAuthenticatedUser, UserContextType } from '../types/types';
 import { useNavigate } from 'react-router-dom';
 import {
-  fetchUserProfile,
   refreshToken,
   registerUser,
   loginUser,
-  changePassword,
   clearUser,
 } from '../models/userServices';
+import { getAuthenticatedUser } from '../utils/session';
 
 const defaultUserContext: UserContextType = {
   authenticatedUser: undefined,
   registerUser: async () => {},
   loginUser: async () => Promise.reject(new Error('Implementation error')),
   clearUser: () => {},
-  changePassword: async () => {},
 };
 
 const UserContext = createContext<UserContextType>(defaultUserContext);
@@ -31,22 +28,13 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     useState<MaybeAuthenticatedUser>(undefined);
   const navigate = useNavigate();
 
-  const fetchUserProfileCallback = useCallback(
-    (token: string) =>
-      fetchUserProfile(token, setAuthenticatedUser, () =>
-        clearUser(setAuthenticatedUser),
-      ),
-    [],
-  );
 
   useEffect(() => {
-    refreshToken(
-      setAuthenticatedUser,
-      () => clearUser(setAuthenticatedUser),
-      fetchUserProfileCallback,
-      navigate,
-    );
-  }, [navigate, fetchUserProfileCallback]);
+    const storedUser = getAuthenticatedUser();
+    if (!storedUser) return;
+
+    refreshToken(setAuthenticatedUser, () => clearUser(setAuthenticatedUser), navigate);
+  }, []);
 
   const myContext: UserContextType = {
     authenticatedUser,
@@ -54,8 +42,6 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     loginUser: (user, rememberMe) =>
       loginUser(user, rememberMe, setAuthenticatedUser),
     clearUser: () => clearUser(setAuthenticatedUser),
-    changePassword: (email, currentPassword, newPassword) =>
-      changePassword(email, currentPassword, newPassword, authenticatedUser),
   };
 
   return (

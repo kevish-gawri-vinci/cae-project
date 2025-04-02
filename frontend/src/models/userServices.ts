@@ -12,31 +12,9 @@ import {
 const API_BASE_URL = 'http://localhost:3000/auths';
 const apiBaseUrlUsers = 'http://localhost:3000/users';
 
-export const fetchUserProfile = async (
-  token: string,
-  setAuthenticatedUser: (user: AuthenticatedUser | undefined) => void,
-  clearUser: () => void,
-) => {
-  try {
-    const response = await fetch(`${apiBaseUrlUsers}/profile`, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    if (!response.ok) throw new Error('Échec de la récupération du profil');
-
-    const userProfile = await response.json();
-    setAuthenticatedUser(userProfile);
-  } catch (error) {
-    console.error('fetchUserProfile::error:', error);
-    clearUser();
-  }
-};
-
 export const refreshToken = async (
   setAuthenticatedUser: (user: AuthenticatedUser | undefined) => void,
   _clearUser: () => void,
-  fetchUserProfile: (token: string) => void,
   navigate: (path: string) => void,
 ) => {
   console.log('refreshToken::start');
@@ -45,6 +23,7 @@ export const refreshToken = async (
     console.log('refreshToken::no user found in localStorage');
     return;
   }
+  console.log('refreshToken::user dans storage:', storedUser);
 
   try {
     const response = await fetch(`${apiBaseUrlUsers}/me`, {
@@ -60,9 +39,10 @@ export const refreshToken = async (
     const authenticatedUser = await response.json();
 
     setAuthenticatedUser(authenticatedUser);
+    console.log('refreshToken::user state mis a jour:', authenticatedUser);
+    
+    console.log('refreshToken::authenticatedUser:', authenticatedUser);
     storeAuthenticatedUser(authenticatedUser, true);
-
-    fetchUserProfile(authenticatedUser.token);
   } catch (err) {
     console.error('refreshToken::error:', err);
     clearAuthenticatedUser();
@@ -137,12 +117,12 @@ export const loginUser = async (
 };
 
 export const changePassword = async (
-  email: string,
   currentPassword: string,
   newPassword: string,
   authenticatedUser: MaybeAuthenticatedUser,
 ) => {
   if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+  const email = authenticatedUser.email;
 
   try {
     const response = await fetch(`${apiBaseUrlUsers}/change-password`, {

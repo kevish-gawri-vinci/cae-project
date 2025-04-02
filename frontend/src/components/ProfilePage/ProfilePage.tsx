@@ -11,6 +11,7 @@ import {
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import PasswordForm from './PasswordForm';
+import { changePassword } from '../../models/userServices';
 
 const OutlinedButton = styled(Button)(({ theme }) => ({
   borderRadius: 20,
@@ -21,19 +22,22 @@ const OutlinedButton = styled(Button)(({ theme }) => ({
 }));
 
 const ProfilePage = () => {
-  const { authenticatedUser, changePassword } =
-    useContext<UserContextType>(UserContext);
+  const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
 
   useEffect(() => {
-    if (!authenticatedUser) {
-      setError('Utilisateur non authentifié.');
+    setLoading(false);
+    const time = setTimeout(() => {
       setLoading(false);
-    } else {
-      setLoading(false);
+      if (!authenticatedUser) {
+      setError('Vous n’êtes pas connecté');
     }
+    }, 1000);  
+    return () => {
+      clearTimeout(time);
+    };  
   }, [authenticatedUser]);
 
   if (loading) {
@@ -62,14 +66,21 @@ const ProfilePage = () => {
     );
   }
 
-  const handleChangePassword = (
-    email: string,
+  const handleChangePassword = async (
     currentPassword: string,
     newPassword: string,
   ) => {
-    if (authenticatedUser) {
-      changePassword(email, currentPassword, newPassword);
+    if (!authenticatedUser) return;
+
+    try {
+      await changePassword(currentPassword, newPassword, authenticatedUser);
+      alert('Mot de passe changé avec succès');
       setShowPasswordForm(false);
+    } catch (error) {
+      console.error('Erreur lors du changement de mot de passe:', error);
+      alert(
+        'echec lors du changement de mot de passe: ' + (error as Error).message,
+      );
     }
   };
 

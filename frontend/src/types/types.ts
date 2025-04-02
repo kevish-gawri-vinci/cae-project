@@ -3,11 +3,6 @@ interface UserContextType {
   registerUser: (newUser: User) => Promise<void>;
   loginUser: (user: User, rememberMe: boolean) => Promise<AuthenticatedUser>;
   clearUser: () => void;
-  changePassword: (
-    email: string,
-    currentPassword: string,
-    newPassword: string,
-  ) => Promise<void>;
 }
 
 interface User {
