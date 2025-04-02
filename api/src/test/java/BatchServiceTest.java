@@ -50,17 +50,28 @@ class BatchServiceTest {
     private Product product;
     private Batch batch;
     private Photo photo;
+    private Unit unit;
+    private ProductType type;
 
     @BeforeEach
     void setUp() {
         producer = new Producer();
         producer.setId(1L);
 
+        unit = new Unit();
+        unit.setUnit("Kg");
+
+        type = new ProductType();
+        type.setType("Fruit");
+
         status = new BatchStatus();
         status.setStatus("sold_out");
 
         product = new Product();
         product.setName("Pomme Golden");
+        product.setUnit(unit);
+        product.setType(type);
+        product.setDescription("Pomme Golden de qualité supérieure");
 
         photo = new Photo();
         photo.setUrl("http://example.com/photo.jpg");
@@ -70,21 +81,22 @@ class BatchServiceTest {
         batch.setProducer(producer);
         batch.setStatus(status);
         batch.setProduct(product);
-        batch.setPhoto(photo); // Ajout de la photo pour éviter NullPointerException
+        batch.setPhoto(photo);
     }
 
-    /*@Test
+    @Test
     void shouldGetPastReservations() {
         when(producerRepository.getProducerById(1L)).thenReturn(Optional.of(producer));
         when(batchStatusRepository.findByStatus("sold_out")).thenReturn(status);
+        System.out.println("status: " + status.getStatus());
+        System.out.println(batchStatusRepository.findByStatus(("sold_out")));
         when(batchRepository.findByProducerAndStatus(producer, status)).thenReturn(Collections.singletonList(batch));
-
         List<BatchResponse> result = batchService.getPastReservations(1L);
 
         assertFalse(result.isEmpty());
         assertEquals(1, result.size());
         verify(batchRepository, times(1)).findByProducerAndStatus(producer, status);
-    }*/
+    }
 
     @Test
     void shouldThrowExceptionWhenProducerNotFound() {

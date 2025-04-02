@@ -16,7 +16,4 @@ public class ReservationProductLine {
   @NotBlank
   @Min(1)
   private int quantity;
-
-  public ReservationProductLine(long l, int i) {
-  }
 }

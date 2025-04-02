@@ -32,13 +32,39 @@ class ReservationServiceTest {
 
     private User client;
     private ReservationDetails details;
+    private ProductReservation produitReservation;
     private ReservationStatus statut;
     private Batch lot;
+    private Product product;
+    private Unit unite;
+    private ProductType typeProduit;
+
+    private ReservationProductLine ligneProduit;
 
     @BeforeEach
     void setUp() {
         client = new User();
         client.setId(1L);
+
+        unite = new Unit();
+        unite.setUnit("Kg");
+
+        typeProduit = new ProductType();
+        typeProduit.setType("Fruit");
+
+        product= new Product();
+        product.setId(2L);
+        product.setName("Pomme");
+        product.setDescription("Une pomme toute verte bien croquante");
+        product.setType(typeProduit);
+        product.setUnit(unite);
+
+        produitReservation = new ProductReservation();
+        produitReservation.setQuantity(10);
+
+        ligneProduit = new ReservationProductLine();
+        ligneProduit.setQuantity(10);
+        ligneProduit.setId(3L);
 
         statut = new ReservationStatus();
         statut.setStatus("created");
@@ -53,17 +79,17 @@ class ReservationServiceTest {
 
         details = new ReservationDetails();
         details.setRetrievalDate(LocalDate.now().toString());
-        ReservationProductLine ligneProduit = new ReservationProductLine(1L, 2);
         details.setProducts(List.of(ligneProduit));
+
     }
 
-   /* @Test
+    /*@Test
     void finalizeReservation_ShouldCreateReservation_WhenValid() {
         when(utilisateurRepository.findById(1L)).thenReturn(Optional.of(client));
         when(statutReservationRepository.findByStatus("created")).thenReturn(Optional.of(statut));
-
-
-        reservationService.finalizeReservation(details, 1L);
+        when(lotRepository.findById(1L)).thenReturn(Optional.of(lot));
+        when(produitReservationRepository.save(any(ProductReservation.class))).thenReturn(produitReservation);
+        reservationService.finalizeReservation( details, 1L);
 
         verify(reservationRepository, times(2)).save(any(Reservation.class));
         verify(produitReservationRepository, times(1)).save(any(ProductReservation.class));
