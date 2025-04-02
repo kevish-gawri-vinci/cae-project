@@ -1,6 +1,6 @@
 import { BatchProposal } from '../types/types';
 
-const API_BASE_URL = 'http://localhost:3000/batches';
+const API_BASE_URL = 'api/batches';
 
 export const createBatch = async (data: BatchProposal, token: string) => {
   console.log('Creating a batch ', data);
@@ -42,7 +42,7 @@ export const createBatch = async (data: BatchProposal, token: string) => {
 };
 
 export const fetchProductsByName = async (name: string, token: string) => {
-  const apiUrl = 'http://localhost:3000/products/search';
+  const apiUrl = 'api/products/search';
   const encodedName = encodeURI(name);
   try {
     const response = await fetch(`${apiUrl}?name=${encodedName}`, {

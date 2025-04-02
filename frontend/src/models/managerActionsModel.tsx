@@ -1,6 +1,6 @@
 import { User, NewProducer } from '../types/types';
 
-const API_BASE_URL = 'http://localhost:3000/';
+const API_BASE_URL = 'api/';
 
 export const registerNewManager = async (newUser: User, token: string) => {
   console.log('RegisterUser utilisé');

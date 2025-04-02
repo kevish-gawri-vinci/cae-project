@@ -10,7 +10,7 @@ import {
 } from '../utils/session';
 
 const API_BASE_URL = '/api';
-const apiBaseUrlUsers = 'http://localhost:3000/users';
+const apiBaseUrlUsers = 'api/users';
 
 export const fetchUserProfile = async (
   token: string,
@@ -72,7 +72,7 @@ export const refreshToken = async (
 export const registerUser = async (newUser: User) => {
   console.log('RegisterUser utilisé');
   try {
-    const response = await fetch(`${API_BASE_URL}/register`, {
+    const response = await fetch(`${API_BASE_URL}/auths/register`, {
       method: 'POST',
       body: JSON.stringify(newUser),
       headers: { 'Content-Type': 'application/json' },
