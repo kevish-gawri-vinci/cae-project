@@ -25,7 +25,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const [basket, setBasket] = useState<BasketBatch[]>([]);
   useEffect(() => {
-    if (!authenticatedUser || authenticatedUser.role !== 'customer') {
+    if (!authenticatedUser || authenticatedUser?.role !== 'customer') {
       setBasket([]);
       return;
     }
@@ -38,7 +38,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     if (authenticatedUser?.role === 'customer') {
       localStorage.setItem('basket', JSON.stringify(basket));
     }
-  }, [basket]);
+  }, [basket, authenticatedUser]);
 
   const addToBasket = (newBatch: Batch) => {
     setBasket((prev) => {
