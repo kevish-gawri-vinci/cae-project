@@ -79,16 +79,16 @@ public class ProductController {
     return productService.searchProductsByName(name);
   }
 
-  /**
-   * Fetches a product by its name.
-   *
-   * @return the product
-   */
-  @GetMapping("/search")
-  public ResponseEntity<List<ProductDto>> searchProducts(@RequestParam String name) {
-    List<ProductDto> products = productService.searchProductsByName(name);
-    return ResponseEntity.ok(products);
-  }
+//  /**
+//   * Fetches a product by its name.
+//   *
+//   * @return the product
+//   */
+//  @GetMapping("/search")
+//  public ResponseEntity<List<ProductDto>> searchProducts(@RequestParam String name) {
+//    List<ProductDto> products = productService.searchProductsByName(name);
+//    return ResponseEntity.ok(products);
+//  }
 }
 
 

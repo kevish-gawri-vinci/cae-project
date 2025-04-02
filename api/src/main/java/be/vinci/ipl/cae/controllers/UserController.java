@@ -59,7 +59,8 @@ public class UserController {
 
     String newToken = userService.createJwtToken(email, user.getRole());
     authenticatedUser.setToken(newToken);
-
+    authenticatedUser.setEmail(email);
+    authenticatedUser.setRole(user.getRole().getRole());
     return ResponseEntity.ok(authenticatedUser);
   }
 
@@ -69,7 +70,7 @@ public class UserController {
    * @return 200 OK if successful, 400 BAD REQUEST otherwise
    */
   @GetMapping("/profile")
-  public ResponseEntity<User> getProfile(@RequestHeader("Authorization") String token) {
+  public ResponseEntity<AuthenticatedUser> getProfile(@RequestHeader("Authorization") String token) {
     String email = extractAndVerifyToken(token);
 
     if (email == null) {
@@ -80,8 +81,20 @@ public class UserController {
     if (user == null) {
       return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
+    AuthenticatedUser authenticatedUser = new AuthenticatedUser();
 
-    return ResponseEntity.ok(user);
+    authenticatedUser.setFirstName(user.getFirstName());
+    authenticatedUser.setLastName(user.getLastName());
+    authenticatedUser.setAddress(user.getAddress());
+    authenticatedUser.setPhoneNumber(user.getPhoneNumber());
+
+    String newToken = userService.createJwtToken(email, user.getRole());
+    authenticatedUser.setToken(newToken);
+    authenticatedUser.setEmail(email);
+    authenticatedUser.setRole(user.getRole().getRole());
+
+
+    return ResponseEntity.ok(authenticatedUser);
   }
 
   /**

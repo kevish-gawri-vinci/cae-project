@@ -41,31 +41,34 @@ export const refreshToken = async (
 ) => {
   console.log('refreshToken::start');
   const storedUser = getAuthenticatedUser();
+  if (!storedUser) {
+    console.log('refreshToken::no user found in localStorage');
+    return;
+  }
 
-  if (storedUser) {
-    try {
-      const response = await fetch(`${apiBaseUrlUsers}/me`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${storedUser.token}`,
-        },
-      });
+  try {
+    const response = await fetch(`${apiBaseUrlUsers}/me`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${storedUser.token}`,
+      },
+    });
 
-      if (!response.ok) throw new Error('Token invalide ou expiré');
 
-      const authenticatedUser = await response.json();
-      setAuthenticatedUser(authenticatedUser);
-      storeAuthenticatedUser(authenticatedUser);
-      fetchUserProfile(authenticatedUser.token);
-    } catch (err) {
-      console.error('refreshToken::error:', err);
-      clearAuthenticatedUser();
-      navigate('/login');
-    }
-  } else {
-    navigate('/');
-    console.log('Aucun utilisateur trouvé en localStorage');
+    if (!response.ok) throw new Error('Token invalide ou expiré');
+    
+    const authenticatedUser = await response.json();
+
+    setAuthenticatedUser(authenticatedUser);
+    storeAuthenticatedUser(authenticatedUser, true);
+
+    fetchUserProfile(authenticatedUser.token);
+  } catch (err) {
+    console.error('refreshToken::error:', err);
+    clearAuthenticatedUser();
+    _clearUser();
+    navigate('/login');
   }
 };
 
@@ -120,8 +123,10 @@ export const loginUser = async (
     const authenticatedUser: AuthenticatedUser = await response.json();
     setAuthenticatedUser(authenticatedUser);
     rememberMe
-      ? storeAuthenticatedUser(authenticatedUser)
+      ? storeAuthenticatedUser(authenticatedUser, rememberMe)
       : localStorage.removeItem('authenticatedUser');
+
+    sessionStorage.setItem('authenticatedUser', JSON.stringify(authenticatedUser));  
     return authenticatedUser;
   } catch (error) {
     console.error('loginUser::error:', error);

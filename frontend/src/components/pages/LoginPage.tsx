@@ -6,7 +6,6 @@ import {
   Checkbox,
   FormControlLabel,
   TextField,
-  useTheme,
 } from '@mui/material';
 import { AuthenticatedUser, UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
@@ -22,7 +21,6 @@ const LoginPage = () => {
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [error, setError] = useState('');
-  const theme = useTheme();
 
   useEffect(() => {
     const savedUser = getAuthenticatedUser();
@@ -108,7 +106,7 @@ const LoginPage = () => {
             required
             color="secondary"
             sx={{
-              input: { color: theme.palette.secondary.contrastText },
+              input: { color: 'black' },
             }}
           />
           {emailError && (
@@ -132,7 +130,7 @@ const LoginPage = () => {
             required
             color="secondary"
             sx={{
-              input: { color: theme.palette.secondary.contrastText },
+              input: { color: 'black' },
             }}
           />
           {passwordError && (
