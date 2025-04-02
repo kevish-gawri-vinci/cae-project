@@ -29,7 +29,7 @@ variables:
   REGISTRY_IMAGE_BASE_PATH: $REGISTRY/$CI_PROJECT_PATH
   AZURE_WEBAPP_NAME: cae-group04-staging-app # Remplacer par le nom de votre Web App Azure
   AZURE_WEBAPP_RESOURCE_GROUP: cae-group04-staging-app # Remplacer par le nom de votre Resource Group Azure
-  BASE_URL: cae-group04-staging-app-habmhwbcfyd2dvbk.centralus-01.azurewebsites.net
+  BASE_URL: https://cae-group04-staging-app-habmhwbcfyd2dvbk.centralus-01.azurewebsites.net
   NODE_ENV: staging
 
 api test:
