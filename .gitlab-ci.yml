@@ -118,6 +118,7 @@ e2e tests:
   script:
     - cd ./e2e
     - npm ci
+    - npx playwright install
     - npx playwright test 
     - if [ $? -ne 0 ]; then echo "E2E tests failed"; exit 1; fi
   artifacts:
