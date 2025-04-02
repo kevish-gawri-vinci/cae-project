@@ -18,6 +18,8 @@ services:
     depends_on:
       - db
     entrypoint: ["java", "-jar", "app.jar", "--spring.profiles.active=test"]
+    env_file:
+      - api/.env 
 
   db:
     image: postgres:latest
