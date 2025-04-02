@@ -5,7 +5,7 @@ const storeAuthenticatedUser = (
   rememberMe: boolean,
 ) => {
   if (rememberMe) {
-    sessionStorage.setItem(
+    localStorage.setItem(
       'authenticatedUser',
       JSON.stringify(authenticatedUser),
     );

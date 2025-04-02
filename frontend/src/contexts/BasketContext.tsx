@@ -2,13 +2,14 @@ import {
   createContext,
   useState,
   ReactNode,
-  useEffect,
   useContext,
+  useEffect,
 } from 'react';
 
 import { Batch, BasketContextType, BasketBatch } from '../types/basketTypes';
 
 import { UserContext } from './UserContext';
+import { UserContextType } from '../types/types';
 
 const defaultBasketContext: BasketContextType = {
   basket: [],
@@ -21,21 +22,23 @@ const defaultBasketContext: BasketContextType = {
 const BasketContext = createContext<BasketContextType>(defaultBasketContext);
 
 const BasketContextProvider = ({ children }: { children: ReactNode }) => {
-  const { authenticatedUser } = useContext(UserContext);
-  const [basket, setBasket] = useState<BasketBatch[]>(() => {
+  const { authenticatedUser } = useContext<UserContextType>(UserContext);
+  const [basket, setBasket] = useState<BasketBatch[]>([]);
+  useEffect(() => {
+    if (!authenticatedUser || authenticatedUser.role !== 'customer') {
+      setBasket([]);
+      return;
+    }
+
     const storedBasket = localStorage.getItem('basket');
-    return authenticatedUser?.role === 'customer' && storedBasket
-      ? JSON.parse(storedBasket)
-      : [];
-  });
+    setBasket(storedBasket ? JSON.parse(storedBasket) : []);
+  }, [authenticatedUser]);
 
   useEffect(() => {
-    if (authenticatedUser && authenticatedUser.role === 'customer') {
-      localStorage.setItem('basket', JSON.stringify(basket)); // Sauvegarde le panier uniquement si un utilisateur est connecté
-    } else {
-      localStorage.removeItem('basket'); // Supprime le panier si l'utilisateur se déconnecte
+    if (authenticatedUser?.role === 'customer') {
+      localStorage.setItem('basket', JSON.stringify(basket));
     }
-  }, [basket, authenticatedUser]);
+  }, [basket]);
 
   const addToBasket = (newBatch: Batch) => {
     setBasket((prev) => {

@@ -7,7 +7,6 @@ import {
   loginUser,
   clearUser,
 } from '../models/userServices';
-import { getAuthenticatedUser } from '../utils/session';
 
 const defaultUserContext: UserContextType = {
   authenticatedUser: undefined,
@@ -24,15 +23,24 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const storedUser = getAuthenticatedUser();
-    if (!storedUser) return;
+    const storedUser = localStorage.getItem('authenticatedUser');
+    if (!storedUser) {
+      console.log('UserContextProvider::no user found in localStorage');
+      const storedUserSession = sessionStorage.getItem('authenticatedUser');
+      if (!storedUserSession) {
+        console.log('UserContextProvider::no user found in sessionStorage');
+        return;
+      }
+      setAuthenticatedUser(JSON.parse(storedUserSession));
+      return;
+    }
 
     refreshToken(
       setAuthenticatedUser,
       () => clearUser(setAuthenticatedUser),
       navigate,
     );
-  }, [navigate]);
+  }, [navigate, setAuthenticatedUser]);
 
   const myContext: UserContextType = {
     authenticatedUser,

@@ -23,8 +23,25 @@ const mockUserContext = {
   registerUser: vi.fn(),
   loginUser: vi.fn(),
   clearUser: vi.fn(),
-  changePassword: mockChangePassword,
 };
+
+vi.mock('../../models/userServices', () => ({
+  changePassword: vi.fn(
+    (
+      currentPassword: string,
+      newPassword: string,
+      authenticatedUser: typeof mockUser,
+    ) => {
+      return new Promise((resolve, reject) => {
+        if (authenticatedUser && currentPassword && newPassword) {
+          resolve({ success: true });
+        } else {
+          reject(new Error('Invalid input'));
+        }
+      });
+    },
+  ),
+}));
 
 // Render utility for tests
 const renderWithContext = (context: UserContextType) => {
@@ -128,7 +145,6 @@ describe('PasswordForm', () => {
     await waitFor(() => {
       expect(mockChangePassword).toHaveBeenCalledTimes(1);
       expect(mockChangePassword).toHaveBeenCalledWith(
-        mockUser.email,
         'oldPassword123!',
         'NewPassword123!',
       );

@@ -17,20 +17,14 @@ export const refreshToken = async (
   _clearUser: () => void,
   navigate: (path: string) => void,
 ) => {
-  console.log('refreshToken::start');
   const storedUser = getAuthenticatedUser();
-  if (!storedUser) {
-    console.log('refreshToken::no user found in localStorage');
-    return;
-  }
-  console.log('refreshToken::user dans storage:', storedUser);
 
   try {
     const response = await fetch(`${apiBaseUrlUsers}/me`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${storedUser.token}`,
+        Authorization: `Bearer ${storedUser?.token}`,
       },
     });
 
@@ -39,9 +33,6 @@ export const refreshToken = async (
     const authenticatedUser = await response.json();
 
     setAuthenticatedUser(authenticatedUser);
-    console.log('refreshToken::user state mis a jour:', authenticatedUser);
-
-    console.log('refreshToken::authenticatedUser:', authenticatedUser);
     storeAuthenticatedUser(authenticatedUser, true);
   } catch (err) {
     console.error('refreshToken::error:', err);
@@ -103,12 +94,12 @@ export const loginUser = async (
     setAuthenticatedUser(authenticatedUser);
     rememberMe
       ? storeAuthenticatedUser(authenticatedUser, rememberMe)
-      : localStorage.removeItem('authenticatedUser');
+      : sessionStorage.setItem(
+          'authenticatedUser',
+          JSON.stringify(authenticatedUser),
+        );
 
-    sessionStorage.setItem(
-      'authenticatedUser',
-      JSON.stringify(authenticatedUser),
-    );
+    localStorage.removeItem('basket');
     return authenticatedUser;
   } catch (error) {
     console.error('loginUser::error:', error);

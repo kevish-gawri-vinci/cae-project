@@ -29,15 +29,9 @@ const ProfilePage = () => {
 
   useEffect(() => {
     setLoading(false);
-    const time = setTimeout(() => {
-      setLoading(false);
-      if (!authenticatedUser) {
-        setError('Vous n’êtes pas connecté');
-      }
-    }, 1000);
-    return () => {
-      clearTimeout(time);
-    };
+    if (!authenticatedUser) {
+      setError('Vous n’êtes pas connecté');
+    }
   }, [authenticatedUser]);
 
   if (loading) {
@@ -97,22 +91,20 @@ const ProfilePage = () => {
           }}
         >
           <Box sx={{ mb: { xs: 2, sm: 0 } }}>
-            {authenticatedUser && (
-              <>
-                <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
-                  {authenticatedUser.firstName} {authenticatedUser.lastName}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {authenticatedUser.address}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {authenticatedUser.email}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {authenticatedUser.phoneNumber}
-                </Typography>
-              </>
-            )}
+            <>
+              <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+                {authenticatedUser?.firstName} {authenticatedUser?.lastName}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {authenticatedUser?.address}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {authenticatedUser?.email}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {authenticatedUser?.phoneNumber}
+              </Typography>
+            </>
           </Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             <OutlinedButton
