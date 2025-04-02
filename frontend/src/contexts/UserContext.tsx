@@ -1,9 +1,4 @@
-import {
-  createContext,
-  useState,
-  ReactNode,
-  useEffect,
-} from 'react';
+import { createContext, useState, ReactNode, useEffect } from 'react';
 import { MaybeAuthenticatedUser, UserContextType } from '../types/types';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -28,12 +23,15 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     useState<MaybeAuthenticatedUser>(undefined);
   const navigate = useNavigate();
 
-
   useEffect(() => {
     const storedUser = getAuthenticatedUser();
     if (!storedUser) return;
 
-    refreshToken(setAuthenticatedUser, () => clearUser(setAuthenticatedUser), navigate);
+    refreshToken(
+      setAuthenticatedUser,
+      () => clearUser(setAuthenticatedUser),
+      navigate,
+    );
   }, []);
 
   const myContext: UserContextType = {

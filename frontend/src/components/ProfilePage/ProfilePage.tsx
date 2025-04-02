@@ -32,12 +32,12 @@ const ProfilePage = () => {
     const time = setTimeout(() => {
       setLoading(false);
       if (!authenticatedUser) {
-      setError('Vous n’êtes pas connecté');
-    }
-    }, 1000);  
+        setError('Vous n’êtes pas connecté');
+      }
+    }, 1000);
     return () => {
       clearTimeout(time);
-    };  
+    };
   }, [authenticatedUser]);
 
   if (loading) {

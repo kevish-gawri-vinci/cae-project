@@ -4,10 +4,7 @@ import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 
 interface PasswordFormProps {
-  onSubmit: (
-    currentPassword: string,
-    newPassword: string,
-  ) => void;
+  onSubmit: (currentPassword: string, newPassword: string) => void;
 }
 
 const PasswordForm = ({ onSubmit }: PasswordFormProps) => {

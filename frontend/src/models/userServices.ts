@@ -40,7 +40,7 @@ export const refreshToken = async (
 
     setAuthenticatedUser(authenticatedUser);
     console.log('refreshToken::user state mis a jour:', authenticatedUser);
-    
+
     console.log('refreshToken::authenticatedUser:', authenticatedUser);
     storeAuthenticatedUser(authenticatedUser, true);
   } catch (err) {
