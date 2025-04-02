@@ -78,17 +78,6 @@ public class ProductController {
   public List<ProductDto> createNewProduct(@NotBlank @RequestParam(required = true) String name) {
     return productService.searchProductsByName(name);
   }
-
-  /**
-   * Fetches a product by its name.
-   *
-   * @return the product
-   */
-  @GetMapping("/search")
-  public ResponseEntity<List<ProductDto>> searchProducts(@RequestParam String name) {
-    List<ProductDto> products = productService.searchProductsByName(name);
-    return ResponseEntity.ok(products);
-  }
 }
 
 
