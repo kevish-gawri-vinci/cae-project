@@ -31,7 +31,11 @@ describe('LoginPage', () => {
       if (rememberMe) {
         localStorage.setItem('authenticatedUser', JSON.stringify(user));
       }
-      return Promise.resolve();
+      return Promise.resolve({
+        email: user.email,
+        firstName: 'Test',
+        token: 'testtoken',
+      });
     });
     const navigateMock = vi.fn();
     const mockContextValue = {
@@ -75,7 +79,11 @@ describe('LoginPage', () => {
       if (rememberMe) {
         localStorage.setItem('authenticatedUser', JSON.stringify(user));
       }
-      return Promise.resolve();
+      return Promise.resolve({
+        email: user.email,
+        firstName: 'Test',
+        token: 'testtoken',
+      });
     });
     const navigateMock = vi.fn();
     const mockContextValue = {

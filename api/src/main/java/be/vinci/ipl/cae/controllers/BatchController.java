@@ -9,9 +9,10 @@ import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * AuthController to handle user authentication.
@@ -39,10 +40,12 @@ public class BatchController {
   @PostMapping("/new")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
   public void createNewBatch(
-      @Valid @RequestBody BatchProposalDto details,
-      HttpServletRequest request) {
+      @Valid @RequestPart BatchProposalDto details,
+      HttpServletRequest request,
+      @RequestPart("photoFile") MultipartFile imageFile) {
+    System.out.println(details);
     Long producerId = (Long) request.getAttribute("requesterId");
-    batchService.addBatch(details, producerId);
+    batchService.addBatch(details, producerId, imageFile);
   }
 
   /**
@@ -70,5 +73,18 @@ public class BatchController {
   public List<BatchResponse> getActiveBatches(HttpServletRequest request) {
     Long producerId = (Long) request.getAttribute("requesterId");
     return batchService.getActiveBatches(producerId);
+  }
+
+  /**
+   * Gets every batches of a producer.
+   *
+   * @role Producer
+   * @return a list of active batches
+   */
+  @GetMapping("/all")
+  @PreAuthorize("hasRole('ROLE_PRODUCER')")
+  public List<BatchResponse> getAllBatches(HttpServletRequest request) {
+    Long producerId = (Long) request.getAttribute("requesterId");
+    return batchService.getAllBatches(producerId);
   }
 }

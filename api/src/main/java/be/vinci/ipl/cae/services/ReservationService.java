@@ -3,12 +3,14 @@ package be.vinci.ipl.cae.services;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.dtos.ReservationProductLine;
 import be.vinci.ipl.cae.models.entities.Batch;
+import be.vinci.ipl.cae.models.entities.BatchStatus;
 import be.vinci.ipl.cae.models.entities.ProductReservation;
 import be.vinci.ipl.cae.models.entities.ProductReservationId;
 import be.vinci.ipl.cae.models.entities.Reservation;
 import be.vinci.ipl.cae.models.entities.ReservationStatus;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.BatchRepository;
+import be.vinci.ipl.cae.repositories.BatchStatusRepository;
 import be.vinci.ipl.cae.repositories.ProductReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationStatusRepository;
@@ -29,32 +31,35 @@ public class ReservationService {
   private final BatchRepository batchRepository;
   private final UserRepository userRepository;
   private final ReservationStatusRepository reservationStatusRepository;
+  private final BatchStatusRepository batchStatusRepository;
 
   /**
    * Constructor of the service.
    *
-   * @param reservationRepository is the injected repository.
+   * @param reservationRepository        is the injected repository.
    * @param productReservationRepository is the injected repository.
-   * @param batchRepository is the injected repository.
-   * @param userRepository is the injected repository.
-   * @param reservationStatusRepository is the injected repository.
+   * @param batchRepository              is the injected repository.
+   * @param userRepository               is the injected repository.
+   * @param reservationStatusRepository  is the injected repository.
    */
   public ReservationService(ReservationRepository reservationRepository,
-                            ProductReservationRepository productReservationRepository,
-                            BatchRepository batchRepository,
-                            UserRepository userRepository,
-                            ReservationStatusRepository reservationStatusRepository) {
+      ProductReservationRepository productReservationRepository,
+      BatchRepository batchRepository,
+      UserRepository userRepository,
+      ReservationStatusRepository reservationStatusRepository,
+      BatchStatusRepository batchStatusRepository) {
     this.reservationRepository = reservationRepository;
     this.productReservationRepository = productReservationRepository;
     this.batchRepository = batchRepository;
     this.userRepository = userRepository;
     this.reservationStatusRepository = reservationStatusRepository;
+    this.batchStatusRepository = batchStatusRepository;
   }
 
   /**
    * Finalize a reservation.
    *
-   * @param details details of the reservation.
+   * @param details    details of the reservation.
    * @param customerId is the customer id making the reservation.
    */
   public void finalizeReservation(ReservationDetails details, Long customerId) {
@@ -66,8 +71,7 @@ public class ReservationService {
     ReservationStatus status = reservationStatusRepository.findByStatus("created")
         .orElseThrow(() -> new ResponseStatusException(
             HttpStatus.BAD_REQUEST,
-            "Erreur dans l'enregistrement de la réservation"
-        ));
+            "Erreur dans l'enregistrement de la réservation"));
 
     reservation.setStatus(status);
     reservation.setCustomer(customer);
@@ -87,8 +91,7 @@ public class ReservationService {
       if (lineQuantity <= 0) {
         throw new ResponseStatusException(
             HttpStatus.BAD_REQUEST,
-            "La quantité ne peut pas être moins de 1"
-        );
+            "La quantité ne peut pas être moins de 1");
       }
 
       Batch batch = batchRepository.findById(product.getId())
@@ -96,17 +99,18 @@ public class ReservationService {
             reservationRepository.delete(reservation);
             return new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
-                "Le produit ou lot n'existe pas."
-            );
+                "Le produit ou lot n'existe pas.");
           });
 
-      //Check if batch is in sale
+      // Check if batch is in sale
       if (!"available".equals(batch.getStatus().getStatus())) {
+        reservationRepository.delete(reservation);
         throw new ResponseStatusException(HttpStatus.CONFLICT, "Le produit n'est pas en vente");
       }
 
       // Check if enough in stock
       if (lineQuantity > batch.getAvailableQuantity()) {
+        reservationRepository.delete(reservation);
         throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant.");
       }
       // Insert ProductReservation
@@ -130,6 +134,12 @@ public class ReservationService {
       batch.setReservedQuantity(updatedReservedQ);
       int updatedAvailableQ = batch.getAvailableQuantity() - lineQuantity;
       batch.setAvailableQuantity(updatedAvailableQ);
+
+      // If stock == 0 set status to sold_out
+      if (updatedAvailableQ == 0) {
+        BatchStatus newStatus = batchStatusRepository.findByStatus("sold_out");
+        batch.setStatus(newStatus);
+      }
       batchRepository.save(batch);
     }
     reservation.setTotalPrice(totalPrice);

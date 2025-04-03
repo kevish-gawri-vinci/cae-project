@@ -6,6 +6,7 @@ import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.services.ProductService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 
 /**
  * Controller to handle requests related to users.
@@ -72,8 +74,8 @@ public class ProductController {
    */
   @GetMapping("/search")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public ProductDto createNewProduct(@NotBlank @RequestParam(required = true) String name) {
-    return productService.searchProductByName(name);
+  public List<ProductDto> createNewProduct(@NotBlank @RequestParam(required = true) String name) {
+    return productService.searchProductsByName(name);
   }
 }
 

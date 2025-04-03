@@ -1,12 +1,16 @@
-import { User, AuthenticatedUser, MaybeAuthenticatedUser } from '../types';
+import {
+  User,
+  AuthenticatedUser,
+  MaybeAuthenticatedUser,
+} from '../types/types';
 import {
   clearAuthenticatedUser,
   storeAuthenticatedUser,
   getAuthenticatedUser,
 } from '../utils/session';
 
-const API_BASE_URL = 'http://localhost:3000/auths';
-const apiBaseUrlUsers = 'http://localhost:3000/users';
+const API_BASE_URL = '/api';
+const apiBaseUrlUsers = 'api/users';
 
 export const fetchUserProfile = async (
   token: string,
@@ -68,7 +72,7 @@ export const refreshToken = async (
 export const registerUser = async (newUser: User) => {
   console.log('RegisterUser utilisé');
   try {
-    const response = await fetch(`${API_BASE_URL}/register`, {
+    const response = await fetch(`${API_BASE_URL}/auths/register`, {
       method: 'POST',
       body: JSON.stringify(newUser),
       headers: { 'Content-Type': 'application/json' },
@@ -92,10 +96,10 @@ export const loginUser = async (
   user: User,
   rememberMe: boolean,
   setAuthenticatedUser: (user: AuthenticatedUser) => void,
-) => {
+): Promise<AuthenticatedUser> => {
   console.log('loginUser utilisé');
   try {
-    const response = await fetch(`${API_BASE_URL}/login`, {
+    const response = await fetch(`${API_BASE_URL}/auths/login`, {
       method: 'POST',
       body: JSON.stringify(user),
       headers: { 'Content-Type': 'application/json' },
@@ -118,6 +122,7 @@ export const loginUser = async (
     rememberMe
       ? storeAuthenticatedUser(authenticatedUser)
       : localStorage.removeItem('authenticatedUser');
+    return authenticatedUser;
   } catch (error) {
     console.error('loginUser::error:', error);
     throw error;

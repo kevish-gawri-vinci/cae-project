@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import { Button, Menu, MenuItem } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { Person2 } from '@mui/icons-material';
+
+const AuthenticatedUserButtons = ({ clearUser }: { clearUser: () => void }) => {
+  const navigate = useNavigate();
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  return (
+    <>
+      <Button
+        color="inherit"
+        onClick={handleClick}
+        sx={{ fontSize: '1.25rem' }}
+      >
+        <Person2 sx={{ color: 'green' }} fontSize="large" />
+      </Button>
+      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
+        <MenuItem
+          onClick={() => {
+            handleClose();
+            navigate('/profile');
+          }}
+          sx={{
+            fontSize: '1.15rem',
+          }}
+        >
+          Mon profil
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            handleClose();
+            clearUser();
+          }}
+          sx={{
+            fontSize: '1.15rem',
+          }}
+        >
+          Se déconnecter
+        </MenuItem>
+      </Menu>
+    </>
+  );
+};
+
+export default AuthenticatedUserButtons;

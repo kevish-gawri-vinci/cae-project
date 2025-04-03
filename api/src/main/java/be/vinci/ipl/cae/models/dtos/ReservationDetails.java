@@ -13,8 +13,8 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class ReservationDetails {
-  @NotBlank
+  @NotBlank(message = "La date de récupération est invalide")
   private String retrievalDate;
-  @NotEmpty
+  @NotEmpty(message = "Produits invalides.")
   private List<ReservationProductLine> products;
 }

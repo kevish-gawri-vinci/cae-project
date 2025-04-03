@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { TextField, Button, Box, Typography } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 
 interface PasswordFormProps {
   onSubmit: (

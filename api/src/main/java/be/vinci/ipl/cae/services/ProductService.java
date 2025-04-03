@@ -8,6 +8,8 @@ import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.UnitRepository;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -25,17 +27,17 @@ public class ProductService {
   /**
    * Contructor of the service.
    *
-   * @param productRepository is an injected repository.
+   * @param productRepository     is an injected repository.
    * @param productTypeRepository is an injected repository.
-   * @param unitRepository is an injected repository.
+   * @param unitRepository        is an injected repository.
    */
-  public ProductService(
-      ProductRepository productRepository,
+  public ProductService(ProductRepository productRepository,
       ProductTypeRepository productTypeRepository,
       UnitRepository unitRepository) {
     this.productRepository = productRepository;
     this.productTypeRepository = productTypeRepository;
     this.unitRepository = unitRepository;
+
   }
 
   /**
@@ -77,17 +79,20 @@ public class ProductService {
    * @return the product if found.
    * @throws ResponseStatusException if no product found.
    */
-  public ProductDto searchProductByName(String name) {
-    ProductDto res = new ProductDto();
-    Product product = productRepository.findByNameIgnoreCase(name)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND,
-            "Produit n'existe pas"
-        ));
-    res.setName(product.getName());
-    res.setType(product.getType().getType());
-    res.setUnit(product.getUnit().getUnit());
-    res.setDescription(product.getDescription());
-    return res;
+  public List<ProductDto> searchProductsByName(String name) {
+
+    List<Product> products = productRepository.findByNameContainingIgnoreCase(name);
+    List<ProductDto> list = new ArrayList<>();
+    for (Product value : products) {
+      ProductDto res = new ProductDto();
+      res.setName(value.getName());
+      res.setType(value.getType().getType());
+      res.setUnit(value.getUnit().getUnit());
+      res.setDescription(value.getDescription());
+      list.add(res);
+    }
+    System.out.println(name);
+    System.out.println(list);
+    return list;
   }
 }

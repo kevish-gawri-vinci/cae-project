@@ -1,5 +1,6 @@
 package be.vinci.ipl.cae.services;
 
+
 import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.PhotoDto;
@@ -18,11 +19,19 @@ import be.vinci.ipl.cae.repositories.ProducerRepository;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.UnitRepository;
+import com.azure.storage.blob.BlobClientBuilder;
+import com.azure.storage.blob.models.BlobHttpHeaders;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -38,6 +47,9 @@ public class BatchService {
   private final ProductTypeRepository productTypeRepository;
   private final UnitRepository unitRepository;
   private final PhotoRepository photoRepository;
+  private final String blobServiceEndpoint;
+  private final String sasToken;
+  private final String containerName;
 
   /**
    * Constructor of BatchService.
@@ -51,7 +63,10 @@ public class BatchService {
       ProductRepository productRepository,
       ProductTypeRepository productTypeRepository,
       UnitRepository unitRepository,
-      PhotoRepository photoRepository) {
+      PhotoRepository photoRepository,
+      @Value("${azure.blob.service-endpoint}") String blobServiceEndpoint,
+      @Value("${azure.blob.sas-token}") String sasToken,
+      @Value("${azure.blob.container-name}") String containerName) {
     this.producerRepository = producerRepository;
     this.batchRepository = batchRepository;
     this.batchStatusRepository = batchStatusRepository;
@@ -59,6 +74,9 @@ public class BatchService {
     this.productTypeRepository = productTypeRepository;
     this.unitRepository = unitRepository;
     this.photoRepository = photoRepository;
+    this.blobServiceEndpoint = blobServiceEndpoint;
+    this.sasToken = sasToken;
+    this.containerName = containerName;
   }
 
   /**
@@ -73,6 +91,21 @@ public class BatchService {
 
     BatchStatus status = batchStatusRepository.findByStatus("sold_out");
     Iterable<Batch> result = batchRepository.findByProducerAndStatus(producer, status);
+    // Prepare response DTO
+    return formatBatchResponse(result);
+  }
+
+  /**
+   * Service method to get every batches made by the producer.
+   *
+   * @param producerId id of the producer making the request.
+   * @return a list of the batches
+   */
+  public List<BatchResponse> getAllBatches(Long producerId) {
+    Producer producer = producerRepository.getProducerById(producerId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit"));
+
+    Iterable<Batch> result = batchRepository.findByProducer(producer);
     // Prepare response DTO
     return formatBatchResponse(result);
   }
@@ -123,7 +156,7 @@ public class BatchService {
    *
    * @param details details of the batch.
    */
-  public void addBatch(BatchProposalDto details, Long producerId) {
+  public void addBatch(BatchProposalDto details, Long producerId, MultipartFile image) {
     Batch proposedBatch = new Batch();
     // Search for the product
     Product product = productRepository.findByNameIgnoreCase(details.getProduct().getName())
@@ -155,12 +188,44 @@ public class BatchService {
     proposedBatch.setUnitPrice(details.getUnitPrice());
 
     Photo photo = new Photo();
-    photo.setUrl(details.getPhotoUrl());
+    String imageUrl = uploadImageToBlob(image);
+    photo.setUrl(imageUrl);
     photo.setProduct(product);
     photoRepository.save(photo);
     proposedBatch.setPhoto(photo);
     proposedBatch.setProducer(producer);
     proposedBatch.setStatus(status);
     batchRepository.save(proposedBatch);
+  }
+
+  /**
+   * Upload an image to a blob on Azure storage with a generated UUID as filename.
+   * The image is uploaded to the "images" folder.
+   * The original filename is stored in the metadata.
+   *
+   * @param image is the File to be added.
+   * @return the blob url
+   */
+  private String uploadImageToBlob(MultipartFile image) {
+    String imageUuid = UUID.randomUUID().toString();
+    Map<String, String> metadata = new HashMap<>();
+
+    metadata.put("originalFileName", image.getOriginalFilename());
+    BlobClientBuilder blobClientBuilder = new BlobClientBuilder()
+        .endpoint(blobServiceEndpoint)
+        .sasToken(sasToken)
+        .containerName(containerName)
+        .blobName(imageUuid);
+
+    try {
+      blobClientBuilder.buildClient().upload(image.getInputStream(), image.getSize(), true);
+      blobClientBuilder.buildClient().setMetadata(metadata);
+    } catch (IOException e) {
+      throw new RuntimeException(e);
+    }
+    blobClientBuilder.buildClient()
+        .setHttpHeaders(new BlobHttpHeaders().setContentType(image.getContentType()));
+
+    return blobClientBuilder.buildClient().getBlobUrl();
   }
 }

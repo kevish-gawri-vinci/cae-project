@@ -10,7 +10,7 @@ import {
   CircularProgress,
   Stack,
 } from '@mui/material';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
 import './index.css';
 
@@ -114,7 +114,9 @@ const RegisterPage = () => {
     const newErrorFields: { [key: string]: boolean } = {};
     Object.keys(formData).forEach((key) => {
       if (formData[key as keyof typeof formData].length === 0) {
-        newErrorFields[key] = true;
+        if (key != 'letterbox') {
+          newErrorFields[key] = true;
+        }
       }
     });
 

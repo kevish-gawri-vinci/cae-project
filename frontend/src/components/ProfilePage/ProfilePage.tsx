@@ -9,7 +9,7 @@ import {
   styled,
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types';
+import { UserContextType } from '../../types/types';
 import PasswordForm from './PasswordForm';
 
 const OutlinedButton = styled(Button)(({ theme }) => ({
