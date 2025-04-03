@@ -1,7 +1,6 @@
 package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
-import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
@@ -11,7 +10,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,12 +30,6 @@ public class UserController {
     this.userService = userService;
   }
 
-  // Extracted method to handle token verification and user retrieval
-  private String extractAndVerifyToken(String token) {
-    String extractedToken = token.replace("Bearer ", "");
-    return userService.verifyJwtToken(extractedToken);
-  }
-
   /**
    * Controller of the POST /users/me request.
    *
@@ -50,7 +42,7 @@ public class UserController {
 
     Long userId = (Long) request.getAttribute("requesterId");
 
-    AuthenticatedUser authenticatedUser = userService.UpdateToken(userId);
+    AuthenticatedUser authenticatedUser = userService.updateToken(userId);
 
     return ResponseEntity.ok(authenticatedUser);
   }

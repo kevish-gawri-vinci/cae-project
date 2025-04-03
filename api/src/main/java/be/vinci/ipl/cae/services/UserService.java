@@ -213,7 +213,7 @@ public class UserService {
     return authenticatedUser;
   }
 
-  public AuthenticatedUser UpdateToken(Long userId) {
+  public AuthenticatedUser updateToken(Long userId) {
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
 
     User user = userRepository.findById(userId)
