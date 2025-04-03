@@ -109,7 +109,7 @@ public class BatchService {
    * @param producerId id of the producer.
    * @return ArrayList of batches.
    */
-  public List<BatchResponse> getActiveReservations(Long producerId) {
+  public List<BatchResponse> getActiveBatches(Long producerId) {
     Producer producer = producerRepository.getProducerById(producerId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit"));
 

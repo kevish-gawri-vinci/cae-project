@@ -2,12 +2,20 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
+import be.vinci.ipl.cae.models.dtos.ManagerRegisterCredentials;
+import be.vinci.ipl.cae.models.dtos.ProducerRegisterCredentials;
 import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
+import be.vinci.ipl.cae.models.entities.Manager;
+import be.vinci.ipl.cae.models.entities.Producer;
 import be.vinci.ipl.cae.models.entities.Role;
 import be.vinci.ipl.cae.models.entities.User;
+import be.vinci.ipl.cae.repositories.ManagerRepository;
+import be.vinci.ipl.cae.repositories.ProducerRepository;
 import be.vinci.ipl.cae.repositories.RoleRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import java.util.Date;
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,7 +23,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import be.vinci.ipl.cae.services.UserService;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
+
+import javax.swing.text.html.Option;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -25,6 +37,12 @@ class UserServiceTest {
 
     @Mock
     private RoleRepository roleRepository;
+
+    @Mock
+    private ManagerRepository managerRepository;
+
+    @Mock
+    private ProducerRepository producerRepository;
 
     @Mock
     private BCryptPasswordEncoder passwordEncoder;
@@ -257,5 +275,119 @@ class UserServiceTest {
         verify(userRepository, never()).save(any(User.class));
     }
 
+    @Test
+    void shouldNotRegisterManagerExistingEmail() {
+        // Arrange
+        ManagerRegisterCredentials credentials = new ManagerRegisterCredentials();
+        credentials.setTitle(title);
+        credentials.setEmail(email);
+        credentials.setPassword(password);
+        credentials.setAddress(address);
+        credentials.setLastName(lastName);
+        credentials.setFirstName(firstName);
+        credentials.setRequesterId(9999L);
+        User existingUser = new User();
+        existingUser.setEmail(email);
+        when(userRepository.findByEmail(email)).thenReturn(existingUser);
+
+        // Act
+        assertThrows(RuntimeException.class, () -> userService.registerManager(credentials));
+    }
+
+    @Test
+    void shouldNotRegisterWithNonExistingCreator() {
+        ManagerRegisterCredentials credentials = new ManagerRegisterCredentials();
+        credentials.setTitle(title);
+        credentials.setEmail(email);
+        credentials.setPassword(password);
+        credentials.setAddress(address);
+        credentials.setLastName(lastName);
+        credentials.setFirstName(firstName);
+        credentials.setRequesterId(9999L);
+        when(userRepository.findByEmail(email)).thenReturn(null);
+
+        // Act
+        when(managerRepository.findManagerById(credentials.getRequesterId())).thenReturn(null);
+
+        // Assert
+        assertThrows(RuntimeException.class, () -> userService.registerManager(credentials));
+    }
+
+    @Test
+    void shouldRegisterManagerSuccessfully() {
+        ManagerRegisterCredentials credentials = new ManagerRegisterCredentials();
+        credentials.setTitle(title);
+        credentials.setEmail(email);
+        credentials.setPassword(password);
+        credentials.setAddress(address);
+        credentials.setLastName(lastName);
+        credentials.setFirstName(firstName);
+        credentials.setRequesterId(99L);
+        when(userRepository.findByEmail(email)).thenReturn(null);
+
+        // Act
+        Manager creator = new Manager();
+        Manager newManager = new Manager();
+        when(managerRepository.findManagerById(credentials.getRequesterId())).thenReturn(creator);
+
+        assertDoesNotThrow(() -> userService.registerManager(credentials));
+
+        // Assert
+        verify(managerRepository, times(1)).save(any(Manager.class));
+    }
+
+    @Test
+    void shouldNotRegisterProducerExistingEmail() {
+        // Arrange
+        ProducerRegisterCredentials credentials = new ProducerRegisterCredentials();
+        credentials.setTitle(title);
+        credentials.setEmail(email);
+        credentials.setPassword(password);
+        credentials.setAddress(address);
+        credentials.setLastName(lastName);
+        credentials.setFirstName(firstName);
+        User existingUser = new User();
+        existingUser.setEmail(email);
+        when(userRepository.findByEmail(email)).thenReturn(existingUser);
+
+        // Act
+        assertFalse(userService.registerProducer(credentials));
+    }
+
+    @Test
+    void shouldNotRegisterProducerIfExceptionIsThrown() {
+        ProducerRegisterCredentials credentials = new ProducerRegisterCredentials();
+        credentials.setTitle(title);
+        credentials.setEmail(email);
+        credentials.setPassword(password);
+        credentials.setAddress(address);
+        credentials.setLastName(lastName);
+        credentials.setFirstName(firstName);
+        when(userRepository.findByEmail(email)).thenReturn(null);
+
+        // Act
+        when(producerRepository.save(any(Producer.class))).thenThrow(RuntimeException.class);
+
+        // Assert
+        assertThrows(RuntimeException.class, () -> userService.registerProducer(credentials));
+    }
+
+    @Test
+    void shouldRegisterProducerSuccessfully() {
+        ProducerRegisterCredentials credentials = new ProducerRegisterCredentials();
+        credentials.setTitle(title);
+        credentials.setEmail(email);
+        credentials.setPassword(password);
+        credentials.setAddress(address);
+        credentials.setLastName(lastName);
+        credentials.setFirstName(firstName);
+        when(userRepository.findByEmail(email)).thenReturn(null);
+
+        // Act
+        assertTrue(userService.registerProducer(credentials));
+
+        // Assert
+        verify(producerRepository, times(1)).save(any(Producer.class));
+    }
 
 }

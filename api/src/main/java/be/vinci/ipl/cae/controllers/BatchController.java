@@ -69,6 +69,6 @@ public class BatchController {
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
   public List<BatchResponse> getActiveBatches(HttpServletRequest request) {
     Long producerId = (Long) request.getAttribute("requesterId");
-    return batchService.getActiveReservations(producerId);
+    return batchService.getActiveBatches(producerId);
   }
 }

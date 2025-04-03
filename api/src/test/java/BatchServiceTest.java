@@ -7,6 +7,7 @@ import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.entities.*;
 import be.vinci.ipl.cae.repositories.*;
 import be.vinci.ipl.cae.services.BatchService;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -125,5 +126,66 @@ class BatchServiceTest {
         batchService.addBatch(proposal, 1L);
 
         verify(batchRepository, times(1)).save(any(Batch.class));
+    }
+
+    @Test
+    void souldAddBatchWithNewProduct() {
+        BatchProposalDto proposal = new BatchProposalDto();
+        ProductDto productDto = new ProductDto();
+        productDto.setName("Pomme Golden");
+        proposal.setProduct(productDto);
+        proposal.setAvailabilityDate("2025-04-01");
+        proposal.setQuantity(100);
+        proposal.setUnitPrice(5.0);
+
+        when(producerRepository.getProducerById(1L)).thenReturn(Optional.of(producer));
+        when(productRepository.findByNameIgnoreCase("Pomme Golden")).thenReturn(Optional.empty());
+        when(batchStatusRepository.findByStatus("proposed")).thenReturn(status);
+
+        batchService.addBatch(proposal, 1L);
+
+        verify(batchRepository, times(1)).save(any(Batch.class));
+        verify(productRepository, times(1)).save(any(Product.class));
+    }
+
+    @Test
+    void shouldGetActiveBatches() {
+        Producer requester = new Producer();
+        requester.setId(1L);
+        when(producerRepository.getProducerById(requester.getId())).thenReturn(Optional.of(requester));
+        BatchStatus availableStatus = new BatchStatus();
+        availableStatus.setStatus("available");
+        when(batchStatusRepository.findByStatus("available")).thenReturn(availableStatus);
+        ArrayList<Batch> batches = new ArrayList<>();
+        Batch item = new Batch();
+        item.setStatus(availableStatus);
+        item.setProducer(producer);
+        Photo itemPhoto = new Photo();
+        item.setPhoto(itemPhoto);
+        Product product = new Product();
+        Unit unit = new Unit();
+        product.setUnit(unit);
+        ProductType type = new ProductType();
+        product.setType(type);
+        item.setProduct(product);
+
+
+        batches.add(item);
+        when(batchRepository.findByProducerAndStatus(requester, availableStatus)).thenReturn(batches);
+
+        List<BatchResponse> response = batchService.getActiveBatches(1L);
+
+        assertNotNull(response);
+        assertNotEquals(0, response.size());
+        assertEquals(response.getFirst().getStatus(), batches.getFirst().getStatus().getStatus());
+    }
+
+    @Test
+    void getActiveBatches_shouldThrowException_nonExistentProducer() {
+        when(producerRepository.getProducerById(0L)).thenReturn(Optional.empty());
+
+        assertThrows(ResponseStatusException.class, () -> {
+            batchService.getActiveBatches(0L);
+        });
     }
 }

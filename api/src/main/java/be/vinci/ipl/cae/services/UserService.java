@@ -128,7 +128,7 @@ public class UserService {
       if (user != null) {
         return false;
       }
-      regiserNewUser(credentials, "customer");
+      registerNewUser(credentials, "customer");
 
       return true;
     } catch (Exception e) {
@@ -148,7 +148,7 @@ public class UserService {
       if (user != null) {
         return false;
       }
-      User newUser = regiserNewUser(credentials, "producer");
+      User newUser = registerNewUser(credentials, "producer");
       Producer producer = new Producer();
       producer.setUser(newUser);
       producer.setCompany(credentials.getCompanyName());
@@ -174,7 +174,7 @@ public class UserService {
             "Compte avec cet addresse mail existe déjà"
         );
       }
-      User newUser = regiserNewUser(credentials, "manager");
+      User newUser = registerNewUser(credentials, "manager");
       Manager manager = new Manager();
       manager.setUser(newUser);
       // Get the manager creator
@@ -238,7 +238,7 @@ public class UserService {
     return userRepository.save(user);
   }
 
-  private User regiserNewUser(RegisterCredentials credentials, String role) {
+  private User registerNewUser(RegisterCredentials credentials, String role) {
     Role r = roleRepository.findByRole(role);
     Date inscriptionDate = new Date();
     return createOne(

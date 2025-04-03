@@ -82,6 +82,7 @@ public class ReservationService {
     // Total price calculation
     List<ReservationProductLine> products = details.getProducts();
     for (ReservationProductLine product : products) {
+      // Validate quantity
       int lineQuantity = product.getQuantity();
       if (lineQuantity <= 0) {
         throw new ResponseStatusException(
