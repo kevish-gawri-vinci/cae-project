@@ -14,7 +14,7 @@ import {
   loginUser,
   changePassword,
   clearUser,
-} from '../models/userServices';
+} from '../models/userModel';
 
 const defaultUserContext: UserContextType = {
   authenticatedUser: undefined,

@@ -2,7 +2,7 @@ import React, { useState, useContext, useEffect } from 'react';
 import { Container, Typography, Button, TextField } from '@mui/material';
 import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
-import { postFinalize } from '../../models/BookingModel';
+import { postFinalize } from '../../models/BookingModel.tsx';
 import { Reservation } from '../../types/basketTypes';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
