@@ -18,6 +18,7 @@ import AddBatchPage from './components/AddBatchPage/AddBatchPage.tsx';
 import ProductById from './components/ProductById/ProductById.tsx';
 import RegisterManagerPage from './components/pages/RegisterManagerPage.tsx';
 import RegisterProducerPage from './components/pages/RegisterProducerPage.tsx';
+import DashBoardPage from './components/pages/DashBoardPage.tsx';
 import { VolunteerPage } from './components/pages/VolunteerPage.tsx';
 
 const router = createBrowserRouter([
@@ -68,6 +69,10 @@ const router = createBrowserRouter([
       {
         path: 'volunteer',
         element: <VolunteerPage />,
+      },
+      {
+        path: 'dashboard',
+        element: <DashBoardPage />,
       },
     ],
   },

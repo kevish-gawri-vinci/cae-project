@@ -64,7 +64,7 @@ export const refreshToken = async (
       navigate('/login');
     }
   } else {
-    navigate('/');
+    // navigate('/');
     console.log('Aucun utilisateur trouvé en localStorage');
   }
 };
