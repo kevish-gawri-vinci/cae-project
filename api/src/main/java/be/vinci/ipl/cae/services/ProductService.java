@@ -14,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-
 /**
  * Product service.
  */
@@ -25,16 +24,16 @@ public class ProductService {
   private final ProductTypeRepository productTypeRepository;
   private final UnitRepository unitRepository;
 
-
-
   /**
    * Contructor of the service.
    *
-   * @param productRepository is an injected repository.
+   * @param productRepository     is an injected repository.
    * @param productTypeRepository is an injected repository.
-   * @param unitRepository is an injected repository.
+   * @param unitRepository        is an injected repository.
    */
-  public ProductService(ProductRepository productRepository, ProductTypeRepository productTypeRepository, UnitRepository unitRepository) {
+  public ProductService(ProductRepository productRepository,
+      ProductTypeRepository productTypeRepository,
+      UnitRepository unitRepository) {
     this.productRepository = productRepository;
     this.productTypeRepository = productTypeRepository;
     this.unitRepository = unitRepository;
@@ -96,6 +95,4 @@ public class ProductService {
     System.out.println(list);
     return list;
   }
-
-
 }

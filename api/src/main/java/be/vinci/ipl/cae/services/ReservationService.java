@@ -36,17 +36,18 @@ public class ReservationService {
   /**
    * Constructor of the service.
    *
-   * @param reservationRepository is the injected repository.
+   * @param reservationRepository        is the injected repository.
    * @param productReservationRepository is the injected repository.
-   * @param batchRepository is the injected repository.
-   * @param userRepository is the injected repository.
-   * @param reservationStatusRepository is the injected repository.
+   * @param batchRepository              is the injected repository.
+   * @param userRepository               is the injected repository.
+   * @param reservationStatusRepository  is the injected repository.
    */
   public ReservationService(ReservationRepository reservationRepository,
-                            ProductReservationRepository productReservationRepository,
-                            BatchRepository batchRepository,
-                            UserRepository userRepository,
-                            ReservationStatusRepository reservationStatusRepository, BatchStatusRepository batchStatusRepository) {
+      ProductReservationRepository productReservationRepository,
+      BatchRepository batchRepository,
+      UserRepository userRepository,
+      ReservationStatusRepository reservationStatusRepository,
+      BatchStatusRepository batchStatusRepository) {
     this.reservationRepository = reservationRepository;
     this.productReservationRepository = productReservationRepository;
     this.batchRepository = batchRepository;
@@ -58,7 +59,7 @@ public class ReservationService {
   /**
    * Finalize a reservation.
    *
-   * @param details details of the reservation.
+   * @param details    details of the reservation.
    * @param customerId is the customer id making the reservation.
    */
   public void finalizeReservation(ReservationDetails details, Long customerId) {
@@ -70,8 +71,7 @@ public class ReservationService {
     ReservationStatus status = reservationStatusRepository.findByStatus("created")
         .orElseThrow(() -> new ResponseStatusException(
             HttpStatus.BAD_REQUEST,
-            "Erreur dans l'enregistrement de la réservation"
-        ));
+            "Erreur dans l'enregistrement de la réservation"));
 
     reservation.setStatus(status);
     reservation.setCustomer(customer);
@@ -90,8 +90,7 @@ public class ReservationService {
       if (lineQuantity <= 0) {
         throw new ResponseStatusException(
             HttpStatus.BAD_REQUEST,
-            "La quantité ne peut pas être moins de 1"
-        );
+            "La quantité ne peut pas être moins de 1");
       }
 
       Batch batch = batchRepository.findById(product.getId())
@@ -99,11 +98,10 @@ public class ReservationService {
             reservationRepository.delete(reservation);
             return new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
-                "Le produit ou lot n'existe pas."
-            );
+                "Le produit ou lot n'existe pas.");
           });
 
-      //Check if batch is in sale
+      // Check if batch is in sale
       if (!"available".equals(batch.getStatus().getStatus())) {
         reservationRepository.delete(reservation);
         throw new ResponseStatusException(HttpStatus.CONFLICT, "Le produit n'est pas en vente");

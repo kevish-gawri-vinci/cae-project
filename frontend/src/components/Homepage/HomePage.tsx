@@ -18,14 +18,22 @@ import Body from './Body.tsx';
 import SearchIcon from '@mui/icons-material/Search';
 import { Batch } from '../../types/basketTypes.ts';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { BasketContextType } from '../../types/basketTypes.ts';
 import { UserContextType } from '../../types/types.ts';
 import { UserContext } from '../../contexts/UserContext.tsx';
+
 const HomePage = () => {
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
+  
+  // État pour la recherche par nom
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  // État pour le type sélectionné
+  const [selectedType, setSelectedType] = useState(''); // Valeur initiale vide ou un type par défaut
 
+  // Produits fictifs
   const batch1: Batch = {
     id: 0,
     product: {
@@ -64,6 +72,15 @@ const HomePage = () => {
     status: 'available',
   };
 
+  const allProducts = [batch1, batch2];
+
+  // Filtrage des produits en fonction du searchTerm et du selectedType
+  const filteredProducts = allProducts.filter((batch) => {
+    const matchesSearch = batch.product.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesType = selectedType ? batch.product.type.toLowerCase() === selectedType.toLowerCase() : true; // Si aucun type sélectionné, ne filtre pas par type
+    return matchesSearch && matchesType;
+  });
+
   return (
     <Container sx={{ marginTop: '20px' }}>
       <Stack direction="row" spacing={2} alignItems="center">
@@ -76,25 +93,29 @@ const HomePage = () => {
             labelId="select-product-type"
             id="select-type"
             label="ProductType"
-            defaultValue="legumes"
+            value={selectedType}  // L'état qui gère le type sélectionné
+            onChange={(e) => setSelectedType(e.target.value)}  // Met à jour l'état lors du changement
             color="secondary"
           >
-            <MenuItem value="legumes">Légumes</MenuItem>
-            <MenuItem value="fruits">Fruits</MenuItem>
-            <MenuItem value="boulangerie">Boulangerie</MenuItem>
-            <MenuItem value="viandes">Viandes</MenuItem>
+            <MenuItem value="">Tous</MenuItem> {/* Option pour tous les types */}
+            <MenuItem value="Légume">Légumes</MenuItem>
+            <MenuItem value="Fruit">Fruits</MenuItem>
+            <MenuItem value="Boulangerie">Boulangerie</MenuItem>
+            <MenuItem value="Viandes">Viandes</MenuItem>
             <MenuItem value="Produits laitiers">Produits laitiers</MenuItem>
-            <MenuItem value="boissons">Boissons</MenuItem>
-            <MenuItem value="autres">Autres</MenuItem>
+            <MenuItem value="Boissons">Boissons</MenuItem>
+            <MenuItem value="Autres">Autres</MenuItem>
           </Select>
         </FormControl>
 
-        {/* Barre de recherche avec InputProps (solution correcte) */}
+        {/* Barre de recherche */}
         <TextField
           variant="outlined"
           placeholder="Rechercher un produit..."
           fullWidth
           color="secondary"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
@@ -105,9 +126,9 @@ const HomePage = () => {
         />
       </Stack>
 
-      {/* Affichage des produits */}
+      {/* Affichage des produits filtrés */}
       <Grid container spacing={2} sx={{ marginTop: 2 }}>
-        {[batch1, batch2].map((batch) => (
+        {filteredProducts.map((batch) => (
           <Grid item xs={12} sm={6} md={4} key={batch.id}>
             <Card sx={{ maxWidth: 300, padding: 2 }}>
               <CardMedia

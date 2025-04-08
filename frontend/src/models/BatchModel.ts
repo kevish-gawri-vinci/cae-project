@@ -2,9 +2,9 @@
 
 import { Photo } from '../types/types';
 
-export const getMyBatches = async (token: string) => {
-  const apiUrl = 'http://localhost:3000/batches';
+const apiUrl = 'api/batches';
 
+export const getMyBatches = async (token: string) => {
   try {
     const response = await fetch(`${apiUrl}/all`, {
       method: 'GET',
@@ -25,8 +25,6 @@ export const getMyBatches = async (token: string) => {
 };
 
 export const getMyBatchesSoldOut = async (token: string) => {
-  const apiUrl = 'http://localhost:3000/batches';
-
   try {
     const response = await fetch(`${apiUrl}/past`, {
       method: 'GET',
@@ -47,8 +45,6 @@ export const getMyBatchesSoldOut = async (token: string) => {
 };
 
 export const getMyBatchesAvalable = async (token: string) => {
-  const apiUrl = 'http://localhost:3000/batches';
-
   try {
     const response = await fetch(`${apiUrl}/active`, {
       method: 'GET',
@@ -69,7 +65,6 @@ export const getMyBatchesAvalable = async (token: string) => {
 };
 
 export const getMyBatchesById = async (id: string, token: string) => {
-  const apiUrl = 'http://localhost:3000/batches';
   try {
     const response = await fetch(`${apiUrl}/${id}`, {
       method: 'GET',
@@ -90,8 +85,6 @@ export const getMyBatchesById = async (id: string, token: string) => {
 };
 
 export const getAllImages = async (id: string) => {
-  const apiUrl = 'http://localhost:3000/batches';
-
   try {
     const response = await fetch(`${apiUrl}/${id}/photos`, {
       method: 'GET',
@@ -112,8 +105,6 @@ export const getAllImages = async (id: string) => {
 };
 
 export const uploadNewImage = async (id: number, image: File) => {
-  const apiUrl = 'http://localhost:3000/batches';
-
   const formData = new FormData();
   formData.append('file', image);
   formData.append('id', id.toString());
@@ -139,7 +130,6 @@ export const uploadNewImage = async (id: number, image: File) => {
 
 export const updateImage = async (id: string, image: Photo) => {
   // const user = getAuthenticatedUser();
-  const apiUrl = 'http://localhost:3000/batches';
 
   try {
     const response = await fetch(`${apiUrl}/updatePhoto`, {
