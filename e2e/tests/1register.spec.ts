@@ -55,6 +55,7 @@ test.describe("Register", () => {
       email,
       password
     );
+    await expect(page.getByTestId('success-message')).toHaveText('Compte crée !');
     await expect(page).toHaveURL("/login");
   });
 
@@ -92,6 +93,7 @@ test.describe("Register", () => {
       email,
       password
     );
+    await expect(page.getByTestId('success-message')).toHaveText('Compte crée !');
     await expect(page).toHaveURL("/login");
   });
 

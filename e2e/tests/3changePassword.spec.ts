@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { faker } from "@faker-js/faker";
-import { loginWith, goFromHomePageToLoginPage, openPasswordForm, changePassword, registerWith, goFromHomePageToRegisterPage } from "./helper";
+import { loginWith, goFromHomePageToLoginPage, openPasswordForm, changePassword, registerWith, goFromHomePageToRegisterPage, goToProfilePage } from "./helper";
 
 test.describe("Formulaire de changement de mot de passe", () => {
   const initialPassword = "Mdp.123!";
@@ -28,13 +28,13 @@ test.describe("Formulaire de changement de mot de passe", () => {
       email,
       initialPassword
     );
+    await expect(page.getByTestId('success-message')).toHaveText('Compte crée !');
     await expect(page).toHaveURL("/login");
     await goFromHomePageToLoginPage(page);
     await loginWith(page, email, initialPassword);
     await expect(page).toHaveURL("/");
 
-    await page.getByText("Mon profil").click();
-    await expect(page).toHaveURL("/profile");
+    await goToProfilePage(page);
     await openPasswordForm(page);
   });
 

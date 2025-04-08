@@ -86,7 +86,8 @@ const changePassword = async (page: Page, currentPassword: string, newPassword: 
 
 
 const goToProfilePage = async (page: Page) => {
-  await page.getByText("Mon profil").click();
+  await page.getByTestId('profile-menu-button').click();
+  await page.getByTestId('go-to-profile').click();
   await expect(page).toHaveURL("/profile"); 
 };
 

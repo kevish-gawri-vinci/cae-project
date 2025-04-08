@@ -176,6 +176,7 @@ const RegisterPage = () => {
       >
         {isSuccessful ? (
           <Typography
+            data-testid="success-message"
             sx={{
               color: 'white',
               backgroundColor: 'green',
