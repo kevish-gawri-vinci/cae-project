@@ -11,7 +11,7 @@ import { UserContext } from '../../contexts/UserContext';
 
 const ProductPage = () => {
   const [tabIndex, setTabIndex] = useState(0);
-  const [avalableBatchs, setAvalableBatchs] = useState<Batch[]>([]);
+  const [avalableBatchs, setAvailableBatches] = useState<Batch[]>([]);
   const [soldOutBatchs, setSoldOutBatchs] = useState<Batch[]>([]);
   const [batchs, setBatchs] = useState<Batch[]>([]);
   const { authenticatedUser } = useContext(UserContext);
@@ -29,7 +29,7 @@ const ProductPage = () => {
   useEffect(() => {
     getMyBatchesAvalable(authenticatedUser?.token || '')
       .then((data) => {
-        setAvalableBatchs(data);
+        setAvailableBatches(data);
       })
       .catch((error) => {
         console.error('Error fetching batches:', error);
