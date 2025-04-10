@@ -19,6 +19,13 @@ const ManagerNavbar = () => {
       >
         Nouveau producteur
       </Button>
+      <Button
+        color="inherit"
+        onClick={() => navigate('/dashboard')}
+        sx={{ fontSize: '1.1rem', marginRight: 'auto', marginLeft: 2 }}
+      >
+        Tableau de bord
+      </Button>
     </>
   );
 };
