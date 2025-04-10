@@ -170,21 +170,6 @@ const AddProductBatch = () => {
           <Stack spacing={2}>
             {/* Type de produit */}
             <Stack direction="row" spacing={2}>
-              <FormControl fullWidth sx={{ ...FieldStyle, width: '40%' }}>
-                <InputLabel>Type de produit</InputLabel>
-                <Select
-                  name="productType"
-                  defaultValue="Type du produit"
-                  value={formData.productType}
-                  onChange={handleSelectChange}
-                >
-                  {productTypes.map((type) => (
-                    <MenuItem key={type[1]} value={type[1]}>
-                      {type[0]}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
               <Autocomplete
                 options={products}
                 sx={{
@@ -241,6 +226,21 @@ const AddProductBatch = () => {
                   }
                 }}
               />
+              <FormControl fullWidth sx={{ ...FieldStyle, width: '40%' }}>
+                <InputLabel>Type de produit</InputLabel>
+                <Select
+                  name="productType"
+                  defaultValue="Type du produit"
+                  value={formData.productType}
+                  onChange={handleSelectChange}
+                >
+                  {productTypes.map((type) => (
+                    <MenuItem key={type[1]} value={type[1]}>
+                      {type[0]}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
             </Stack>
 
             {/* Description */}

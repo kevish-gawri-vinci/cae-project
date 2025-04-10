@@ -46,31 +46,23 @@ const RegisterPage = () => {
   const validatePassword = (password: string): boolean => {
     const minLength = 8;
     if (password.length < minLength) {
-      setPasswordError(
-        `Le mot de passe doit contenir au moins ${minLength} caractères`,
-      );
+      setPasswordError(`Le mot de passe ne correspond pas aux critères`);
       return false;
     }
     if (!/[A-Z]/.test(password)) {
-      setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre majuscule',
-      );
+      setPasswordError('Le mot de passe ne correspond pas aux critères');
       return false;
     }
     if (!/[a-z]/.test(password)) {
-      setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre minuscule',
-      );
+      setPasswordError('Le mot de passe ne correspond pas aux critères');
       return false;
     }
     if (!/[0-9]/.test(password)) {
-      setPasswordError('Le mot de passe doit contenir au moins un chiffre');
+      setPasswordError('Le mot de passe ne correspond pas aux critères');
       return false;
     }
     if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
-      setPasswordError(
-        'Le mot de passe doit contenir au moins un caractère spécial',
-      );
+      setPasswordError('Le mot de passe ne correspond pas aux critères');
       return false;
     }
     setPasswordError('');

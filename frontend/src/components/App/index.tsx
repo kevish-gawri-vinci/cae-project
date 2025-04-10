@@ -15,6 +15,7 @@ const App = () => {
             component="main"
             sx={{
               flex: '1',
+              minHeight: '80vh',
             }}
             disableGutters
             maxWidth={false}
