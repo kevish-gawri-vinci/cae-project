@@ -59,7 +59,7 @@ const ProfilePage = () => {
     if (authenticatedUser) {
       fetchProfile();
     }
-  }, [getProfile]);
+  }, [getProfile, authenticatedUser]);
 
   if (loading) {
     return (
