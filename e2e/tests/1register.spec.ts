@@ -31,7 +31,7 @@ test.describe("Register", () => {
       letterbox: faker.string.alpha(1),
       city: faker.location.city(),
       country: "Belgique",
-      phoneNumber: faker.phone.number("+32 ### ## ## ##"),
+      phoneNumber: faker.phone.number(),
     };
 
     email = faker.internet.email({ firstName: userData.firstName, lastName: userData.lastName });

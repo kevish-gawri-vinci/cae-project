@@ -34,13 +34,13 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('/')`. */
     // baseURL: 'http://127.0.0.1:3000',
     
-    baseURL:
-    process.env.NODE_ENV === undefined ||
-    process.env.NODE_ENV === "development"
-      ? "http://localhost:5173"
-      : process.env.BASE_URL === undefined
-      ? "http://reverse-proxy:80"
-      : process.env.BASE_URL,
+    baseURL: 'https://cae-group04-staging-app-habmhwbcfyd2dvbk.centralus-01.azurewebsites.net',
+    //process.env.NODE_ENV === undefined ||
+    //process.env.NODE_ENV === "development"
+    //  ? "http://localhost:5173"
+    //  : process.env.BASE_URL === undefined
+    //  ? "http://reverse-proxy:80"
+    //  : process.env.BASE_URL,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
