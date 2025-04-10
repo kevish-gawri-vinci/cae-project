@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import ProductCard from './ProductCard';
+import ProductCard from './ProductCardProducer';
 import { Batche } from '../../types/batcheTypes';
 
 interface ProductListProps {

@@ -9,7 +9,7 @@ interface Product {
   type: string;
 }
 
-interface Batche {
+interface Batch {
   id: number;
   product: Product;
   unitPrice: number;
@@ -17,9 +17,12 @@ interface Batche {
   photo: Photo;
   stock: number;
   soldQuantity: number;
-  reserverdQuantity: number;
+  reservedQuantity: number;
   status: string;
 }
+
+interface batch {
+
 
 interface BatchProposal {
   product: Product;
@@ -30,7 +33,7 @@ interface BatchProposal {
   quantity: string;
 }
 
-type BatcheStatus = 'all' | 'available' | 'sold_out';
+type BatcheStatus = 'all' | 'active' | 'past';
 
 interface BatchContextType {
   createBatche: (batche: BatchProposal) => void;

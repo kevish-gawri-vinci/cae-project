@@ -1,4 +1,4 @@
-import ProductList from '../Products/ProductList';
+import ProductList from '../Products/ProductListProducer';
 import { Batche } from '../../types/batcheTypes';
 import { useState, useEffect, useContext } from 'react';
 import { Box, Tabs, Tab, Container, CircularProgress } from '@mui/material';
@@ -26,7 +26,7 @@ const ProductPage = () => {
   }, [isReady]);
 
   useEffect(() => {
-    getMyBatches('sold_out')
+    getMyBatches('past')
       .then((data) => {
         setSoldOutBatchs(data);
       })
@@ -36,7 +36,7 @@ const ProductPage = () => {
   });
 
   useEffect(() => {
-    getMyBatches('available')
+    getMyBatches('active')
       .then((data) => {
         setAvalableBatchs(data);
       })

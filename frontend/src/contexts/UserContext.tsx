@@ -5,6 +5,7 @@ import {
   User,
   AuthenticatedUser,
   Profile,
+  NewProducer,
 } from '../types/types';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -18,6 +19,10 @@ import {
   storeAuthenticatedUser,
   clearAuthenticatedUser,
 } from '../utils/session';
+import {
+  registerNewManagerService,
+  registerNewProducerService,
+} from '../models/managerActionsService';
 
 const defaultUserContext: UserContextType = {
   authenticatedUser: undefined,
@@ -27,6 +32,8 @@ const defaultUserContext: UserContextType = {
   changePassword: async () => {},
   getProfile: async () => Promise.reject(new Error('Implementation error')),
   isReady: false,
+  registerNewManager: async () => {},
+  registerNewProducer: async () => {},
 };
 
 const UserContext = createContext<UserContextType>(defaultUserContext);
@@ -115,6 +122,20 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     setAuthenticatedUser(undefined);
   };
 
+  const registerNewManager = async (newUser: User) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (authenticatedUser?.role != 'manager')
+      throw new Error('Utilisateur non manager');
+    await registerNewManagerService(newUser, authenticatedUser.token);
+  };
+
+  const registerNewProducer = async (newUser: NewProducer) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (authenticatedUser?.role != 'manager')
+      throw new Error('Utilisateur non manager');
+    await registerNewProducerService(newUser, authenticatedUser.token);
+  };
+
   const myContext: UserContextType = {
     authenticatedUser,
     isReady,
@@ -123,6 +144,8 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     changePassword,
     getProfile,
     clearUser,
+    registerNewManager,
+    registerNewProducer,
   };
 
   return (

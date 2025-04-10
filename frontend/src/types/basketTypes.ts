@@ -22,7 +22,7 @@ interface Reservation {
 
 interface BasketContextType {
   basket: BasketBatch[];
-  addToBasket: (newBatch: Batche) => void;
+  addToBasket: (newBatch: Batche, quantity: number) => void;
   removeFromBasket: (id: number) => void;
   clearBasket: () => void;
   updateQuantity: (id: number, quantity: number) => void;

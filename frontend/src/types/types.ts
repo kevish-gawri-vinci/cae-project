@@ -9,6 +9,8 @@ interface UserContextType {
   ) => Promise<void>;
   getProfile: () => Promise<Profile>;
   isReady: boolean;
+  registerNewManager: (newUser: User) => Promise<void>;
+  registerNewProducer: (newUser: NewProducer) => Promise<void>;
 }
 
 interface User {

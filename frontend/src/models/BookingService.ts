@@ -1,6 +1,6 @@
 import { Reservation } from '../types/basketTypes';
 
-const apiBookingUrl = 'http://localhost:3000/reservations/finalize';
+const apiBookingUrl = '/api/reservations';
 
 export const postFinalizeService = async (
   reservation: Reservation,
@@ -9,7 +9,7 @@ export const postFinalizeService = async (
   const payload = { reservation };
   console.log('booking::payload:', payload);
   try {
-    const response = await fetch(`${apiBookingUrl}`, {
+    const response = await fetch(`${apiBookingUrl}/finalize`, {
       method: 'POST',
       body: JSON.stringify(reservation),
 

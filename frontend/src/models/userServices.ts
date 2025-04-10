@@ -1,7 +1,7 @@
 import { User, AuthenticatedUser, Profile } from '../types/types';
 
-const API_BASE_URL = 'http://localhost:3000/auths';
-const apiBaseUrlUsers = 'http://localhost:3000/users';
+const API_BASE_URL = '/api/auths';
+const apiBaseUrlUsers = '/api/users';
 
 export const refreshTokenService = async (token: string) => {
   const response = await fetch(`${apiBaseUrlUsers}/me`, {
@@ -66,7 +66,6 @@ export const loginUserService = async (
   return authenticatedUser;
 };
 
-// voir avec kevish email dans le body?
 export const changePasswordService = async (
   currentPassword: string,
   newPassword: string,
@@ -90,7 +89,6 @@ export const changePasswordService = async (
 };
 
 export const getProfileService = async (token: string): Promise<Profile> => {
-  // modifier apiurl
   const response = await fetch(`${apiBaseUrlUsers}/profile`, {
     method: 'GET',
     headers: {

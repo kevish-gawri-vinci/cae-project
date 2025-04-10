@@ -1,6 +1,7 @@
 import { BatchProposal, BatcheStatus } from '../types/batcheTypes';
 
-const API_BASE_URL = 'http://localhost:3000/batches';
+const API_BASE_URL = '/api/batches';
+const API_BASE_URL_IMAGE = '/api/photos';
 
 export const createBatchService = async (
   data: BatchProposal,
@@ -48,10 +49,9 @@ export const fetchProductsByNameService = async (
   name: string,
   token: string,
 ) => {
-  const apiUrl = 'http://localhost:3000/products/search';
   const encodedName = encodeURI(name);
   try {
-    const response = await fetch(`${apiUrl}?name=${encodedName}`, {
+    const response = await fetch(`${API_BASE_URL}?name=${encodedName}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -72,10 +72,9 @@ export const getMyBatchesService = async (
   token: string,
   filtre: BatcheStatus,
 ) => {
-  const apiUrl = new URL('http://localhost:3000/batches');
-  apiUrl.searchParams.append('/status', filtre);
+  const encodedName = encodeURI(filtre);
   try {
-    const response = await fetch(`${apiUrl}`, {
+    const response = await fetch(`${API_BASE_URL}?type=${encodedName}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -94,11 +93,10 @@ export const getMyBatchesService = async (
 };
 
 export const getAllImagesService = async (name: string, token: string) => {
-  const apiUrl = 'http://localhost:3000/photos';
   console.log('name:', encodeURIComponent(name));
   try {
     const response = await fetch(
-      `${apiUrl}/get?param=${encodeURIComponent(name)}`,
+      `${API_BASE_URL_IMAGE}/get?param=${encodeURIComponent(name)}`,
       {
         method: 'GET',
         headers: {
@@ -122,14 +120,12 @@ export const uploadNewImageService = async (
   image: File,
   token: string,
 ) => {
-  const apiUrl = 'http://localhost:3000/photos';
-
   const formData = new FormData();
   formData.append('file', image);
   formData.append('id', id.toString());
 
   try {
-    const response = await fetch(`${apiUrl}/upload`, {
+    const response = await fetch(`${API_BASE_URL_IMAGE}/upload`, {
       method: 'POST',
       body: formData,
       headers: {
@@ -153,10 +149,8 @@ export const updateImageService = async (
   pictureUrl: string,
   token: string,
 ) => {
-  const apiUrl = 'http://localhost:3000/photos';
-
   try {
-    const response = await fetch(`${apiUrl}/update`, {
+    const response = await fetch(`${API_BASE_URL_IMAGE}/update`, {
       method: 'PUT',
       body: JSON.stringify({ id, pictureUrl }),
       headers: {

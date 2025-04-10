@@ -7,24 +7,17 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  Button,
-  Card,
-  CardContent,
-  CardMedia,
   Grid,
-  Typography,
 } from '@mui/material';
 import Body from './Body.tsx';
 import SearchIcon from '@mui/icons-material/Search';
-import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { useContext, useState } from 'react';
-import { BasketContextType } from '../../types/basketTypes.ts';
 import { UserContextType } from '../../types/types.ts';
 import { UserContext } from '../../contexts/UserContext.tsx';
 import { Batche } from '../../types/batcheTypes.ts';
+import { ProductCardHomepage } from './Products/ProductCardHomePage.tsx';
 
 const HomePage = () => {
-  const { addToBasket } = useContext<BasketContextType>(BasketContext);
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
 
   // État pour la recherche par nom
@@ -135,34 +128,7 @@ const HomePage = () => {
       <Grid container spacing={2} sx={{ marginTop: 2 }}>
         {filteredProducts.map((batch) => (
           <Grid item xs={12} sm={6} md={4} key={batch.id}>
-            <Card sx={{ maxWidth: 300, padding: 2 }}>
-              <CardMedia
-                component="img"
-                height="140"
-                image={batch.photo.url}
-                alt={batch.product.name}
-              />
-              <CardContent>
-                <Typography variant="h6">{batch.product.name}</Typography>
-                <Typography variant="body2">
-                  {batch.product.description}
-                </Typography>
-                <Typography variant="body1">
-                  Prix: {batch.unitPrice}€
-                </Typography>
-                {authenticatedUser?.role === 'customer' && (
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    fullWidth
-                    sx={{ marginTop: 1 }}
-                    onClick={() => addToBasket(batch)}
-                  >
-                    Ajouter au panier
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
+            <ProductCardHomepage batch={batch}/>
           </Grid>
         ))}
       </Grid>

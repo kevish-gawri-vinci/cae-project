@@ -48,7 +48,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [basket, authenticatedUser]);
 
-  const addToBasket = (newBatch: Batche) => {
+  const addToBasket = (newBatch: Batche, quantity: number) => {
     setBasket((prev) => {
       const exists = prev.some(
         (basketBatch) => basketBatch.batche.id === newBatch.id,
@@ -57,7 +57,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
         alert('Ce produit est déjà dans le panier !');
         return prev;
       }
-      return [...prev, { batche: newBatch, quantity: 1 }];
+      return [...prev, { batche: newBatch, quantity: quantity }];
     });
   };
 
