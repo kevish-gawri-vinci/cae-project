@@ -118,9 +118,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins 8 caractères$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });
@@ -144,9 +142,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins une lettre majuscule$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });
@@ -170,9 +166,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins une lettre minuscule$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });
@@ -196,9 +190,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins un chiffre$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });
@@ -222,9 +214,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins un caractère spécial$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });

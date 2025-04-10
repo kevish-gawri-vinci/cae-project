@@ -23,7 +23,7 @@ const NavBar = () => {
     >
       <Toolbar>
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
-          <img src={logo} alt="Logo" style={{ height: 200 }} />
+          <img src={logo} alt="Logo" style={{ height: 125 }} />
         </Button>
         {/* <Button
           size="large"
