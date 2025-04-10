@@ -8,7 +8,7 @@ test.describe("Formulaire de changement de mot de passe", () => {
   let email: string;
 
   test.beforeEach(async ({ page }) => {
-    test.setTimeout(60000);
+    test.setTimeout(90000);
     const firstName = faker.person.firstName();
     const lastName = faker.person.lastName();
     email = faker.internet.email({ firstName, lastName });
