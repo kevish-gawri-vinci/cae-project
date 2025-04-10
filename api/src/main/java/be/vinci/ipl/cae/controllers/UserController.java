@@ -36,7 +36,7 @@ public class UserController {
    * @return response 200 si user bien authentifié, 401 si non.
    */
   @PostMapping("/me")
-  @PreAuthorize("hasRole('ROLE_CUSTOMER')")
+  @PreAuthorize("hasAnyRole('ROLE_CUSTOMER', 'ROLE_PRODUCER', 'ROLE_MANAGER', 'ROLE_VOLUNTEER')")
   public ResponseEntity<AuthenticatedUser> updateToken(
       HttpServletRequest request) {
 

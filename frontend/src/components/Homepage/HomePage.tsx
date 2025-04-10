@@ -16,12 +16,12 @@ import {
 } from '@mui/material';
 import Body from './Body.tsx';
 import SearchIcon from '@mui/icons-material/Search';
-import { Batch } from '../../types/basketTypes.ts';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { useContext, useState } from 'react';
 import { BasketContextType } from '../../types/basketTypes.ts';
 import { UserContextType } from '../../types/types.ts';
 import { UserContext } from '../../contexts/UserContext.tsx';
+import { Batche } from '../../types/batcheTypes.ts';
 
 const HomePage = () => {
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
@@ -34,7 +34,7 @@ const HomePage = () => {
   const [selectedType, setSelectedType] = useState(''); // Valeur initiale vide ou un type par défaut
 
   // Produits fictifs
-  const batch1: Batch = {
+  const batch1: Batche = {
     id: 0,
     product: {
       name: 'Pommes Bio',
@@ -53,7 +53,7 @@ const HomePage = () => {
     status: 'available',
   };
 
-  const batch2: Batch = {
+  const batch2: Batche = {
     id: 52,
     product: {
       name: 'Carottes Fraîches',

@@ -9,9 +9,8 @@ import {
   styled,
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types/types';
-import PasswordForm from './PasswordForm';
-import { changePassword } from '../../models/userServices';
+import { UserContextType, Profile } from '../../types/types';
+import PasswordForm from '../ProfilePage/PasswordForm';
 
 const OutlinedButton = styled(Button)(({ theme }) => ({
   borderRadius: 20,
@@ -22,10 +21,20 @@ const OutlinedButton = styled(Button)(({ theme }) => ({
 }));
 
 const ProfilePage = () => {
-  const { authenticatedUser } = useContext<UserContextType>(UserContext);
+  const { authenticatedUser, changePassword, isReady, getProfile } =
+    useContext<UserContextType>(UserContext);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [user, setUser] = useState<Profile | null>(null);
+
+  useEffect(() => {
+    if (!isReady) {
+      setLoading(true);
+    } else {
+      setLoading(false);
+    }
+  }, [isReady]);
 
   useEffect(() => {
     setLoading(false);
@@ -33,6 +42,24 @@ const ProfilePage = () => {
       setError('Vous n’êtes pas connecté');
     }
   }, [authenticatedUser]);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const user = await getProfile();
+        setUser(user);
+        setLoading(false);
+      } catch (err) {
+        console.error('Erreur lors de la récupération du profil:', err);
+        setError('Erreur lors de la récupération du profil');
+        setLoading(false);
+      }
+    };
+
+    if (authenticatedUser) {
+      fetchProfile();
+    }
+  }, [getProfile]);
 
   if (loading) {
     return (
@@ -67,7 +94,7 @@ const ProfilePage = () => {
     if (!authenticatedUser) return;
 
     try {
-      await changePassword(currentPassword, newPassword, authenticatedUser);
+      await changePassword(currentPassword, newPassword);
       alert('Mot de passe changé avec succès');
       setShowPasswordForm(false);
     } catch (error) {
@@ -93,16 +120,16 @@ const ProfilePage = () => {
           <Box sx={{ mb: { xs: 2, sm: 0 } }}>
             <>
               <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
-                {authenticatedUser?.firstName} {authenticatedUser?.lastName}
+                {user?.firstName} {user?.lastName}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                {authenticatedUser?.address}
+                {user?.address}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                {authenticatedUser?.email}
+                {user?.email}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                {authenticatedUser?.phoneNumber}
+                {user?.phoneNumber}
               </Typography>
             </>
           </Box>

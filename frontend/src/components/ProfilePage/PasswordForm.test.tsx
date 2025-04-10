@@ -6,23 +6,31 @@ import { describe, expect, test, vi, beforeEach } from 'vitest';
 import { UserContextType } from '../../types/types';
 
 // Mock user data
-const mockUser = {
+const mockProfile = {
   firstName: 'John',
   lastName: 'Doe',
   address: '123 Main St',
   email: 'johndoe@example.com',
   phoneNumber: '1234567890',
+};
+
+const MockAuthenticatedUser = {
+  firstName: 'John',
   token: '1234567890',
+  role: 'customer',
 };
 
 const mockChangePassword = vi.fn();
 
 // Mocking UserContext
 const mockUserContext = {
-  authenticatedUser: mockUser,
+  authenticatedUser: MockAuthenticatedUser,
   registerUser: vi.fn(),
   loginUser: vi.fn(),
   clearUser: vi.fn(),
+  changePassword: vi.fn(),
+  getProfile: vi.fn(() => Promise.resolve(mockProfile)),
+  isReady: true,
 };
 
 vi.mock('../../models/userServices', () => ({
@@ -30,7 +38,7 @@ vi.mock('../../models/userServices', () => ({
     (
       currentPassword: string,
       newPassword: string,
-      authenticatedUser: typeof mockUser,
+      authenticatedUser: typeof MockAuthenticatedUser,
     ) => {
       return new Promise((resolve, reject) => {
         if (authenticatedUser && currentPassword && newPassword) {

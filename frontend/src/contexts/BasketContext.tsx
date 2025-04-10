@@ -6,10 +6,16 @@ import {
   useEffect,
 } from 'react';
 
-import { Batch, BasketContextType, BasketBatch } from '../types/basketTypes';
+import {
+  BasketContextType,
+  BasketBatch,
+  Reservation,
+} from '../types/basketTypes';
+import { Batche } from '../types/batcheTypes';
 
 import { UserContext } from './UserContext';
 import { UserContextType } from '../types/types';
+import { postFinalizeService } from '../models/BookingService';
 
 const defaultBasketContext: BasketContextType = {
   basket: [],
@@ -17,6 +23,7 @@ const defaultBasketContext: BasketContextType = {
   removeFromBasket: () => {},
   clearBasket: () => {},
   updateQuantity: () => {},
+  finalizeBasket: async () => {},
 };
 
 const BasketContext = createContext<BasketContextType>(defaultBasketContext);
@@ -24,6 +31,7 @@ const BasketContext = createContext<BasketContextType>(defaultBasketContext);
 const BasketContextProvider = ({ children }: { children: ReactNode }) => {
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const [basket, setBasket] = useState<BasketBatch[]>([]);
+
   useEffect(() => {
     if (!authenticatedUser || authenticatedUser?.role !== 'customer') {
       setBasket([]);
@@ -40,22 +48,22 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [basket, authenticatedUser]);
 
-  const addToBasket = (newBatch: Batch) => {
+  const addToBasket = (newBatch: Batche) => {
     setBasket((prev) => {
       const exists = prev.some(
-        (basketBatch) => basketBatch.batch.id === newBatch.id,
+        (basketBatch) => basketBatch.batche.id === newBatch.id,
       );
       if (exists) {
         alert('Ce produit est déjà dans le panier !');
         return prev;
       }
-      return [...prev, { batch: newBatch, quantity: 1 }];
+      return [...prev, { batche: newBatch, quantity: 1 }];
     });
   };
 
   const removeFromBasket = (id: number) => {
     setBasket((prev) =>
-      prev.filter((basketBatch) => basketBatch.batch.id !== id),
+      prev.filter((basketBatch) => basketBatch.batche.id !== id),
     );
   };
 
@@ -67,11 +75,32 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
   const updateQuantity = (id: number, quantity: number) => {
     setBasket((prev) =>
       prev.map((basketBatch) =>
-        basketBatch.batch.id === id
+        basketBatch.batche.id === id
           ? { ...basketBatch, quantity }
           : basketBatch,
       ),
     );
+  };
+
+  const finalizeBasket = async (reservation: Reservation) => {
+    if (!authenticatedUser) {
+      alert('Vous devez être connecté pour finaliser votre réservation.');
+      return;
+    }
+    try {
+      const token = authenticatedUser.token;
+      const response = await postFinalizeService(reservation, token);
+      if (response.ok) {
+        alert('Réservation finalisée avec succès !');
+        clearBasket();
+      } else {
+        const errorText = await response.text();
+        alert(`Erreur lors de la finalisa réservation: ${errorText}`);
+      }
+    } catch (error) {
+      console.error('Erreur lors de la réservation:', error);
+      alert('Une erreur est survenue lors de la réservation.');
+    }
   };
 
   const myContext: BasketContextType = {
@@ -80,6 +109,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     removeFromBasket,
     clearBasket,
     updateQuantity,
+    finalizeBasket,
   };
 
   return (

@@ -52,8 +52,10 @@ public class PhotoService {
     }
     List<String> imageList = new ArrayList<>();
     for (Product product : products) {
-      Photo p = photoRepository.findByProduct(product);
-      imageList.add(p.getUrl());
+      List<Photo> p = photoRepository.findByProduct(product);
+      for (Photo photo : p) {
+        imageList.add(photo.getUrl());
+      }
     }
     return imageList;
   }

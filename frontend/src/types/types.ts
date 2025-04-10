@@ -3,6 +3,12 @@ interface UserContextType {
   registerUser: (newUser: User) => Promise<void>;
   loginUser: (user: User, rememberMe: boolean) => Promise<AuthenticatedUser>;
   clearUser: () => void;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<void>;
+  getProfile: () => Promise<Profile>;
+  isReady: boolean;
 }
 
 interface User {
@@ -16,45 +22,9 @@ interface User {
 }
 
 interface AuthenticatedUser {
-  email: string;
   firstName: string;
-  lastName?: string;
-  address?: string;
-  phoneNumber?: string;
   token: string;
-  role?: string;
-}
-
-interface Photo {
-  url: string;
-}
-interface Product {
-  name: string;
-  description: string;
-  unit: string;
-  type: string;
-}
-
-interface Batch {
-  id: number;
-  product: Product;
-  unitPrice: number;
-  disponibilityDate: Date;
-  price: number;
-  photo: Photo;
-  stock: number;
-  quantitySold?: number;
-  quantityReserved?: number;
-  status: string;
-}
-
-interface BatchProposal {
-  product: Product;
-  photoUrl?: string | undefined;
-  photoFile?: File | undefined;
-  unitPrice: string;
-  availabilityDate: string;
-  quantity: string;
+  role: string;
 }
 
 interface NewProducer {
@@ -68,6 +38,14 @@ interface NewProducer {
   companyName: string;
 }
 
+interface Profile {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  address: string;
+}
+
 type MaybeAuthenticatedUser = AuthenticatedUser | undefined;
 
 export type {
@@ -75,9 +53,6 @@ export type {
   AuthenticatedUser,
   MaybeAuthenticatedUser,
   UserContextType,
-  Photo,
-  Product,
-  Batch,
-  BatchProposal,
   NewProducer,
+  Profile,
 };

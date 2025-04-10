@@ -1,12 +1,12 @@
 import { Box } from '@mui/material';
-import { Batch } from '../../types/basketTypes';
 import ProductCard from './ProductCard';
+import { Batche } from '../../types/batcheTypes';
 
 interface ProductListProps {
-  batchs: Batch[];
+  batches: Batche[];
 }
 
-const ProductList: React.FC<ProductListProps> = ({ batchs }) => {
+const ProductList: React.FC<ProductListProps> = ({ batches }) => {
   return (
     <Box
       sx={{
@@ -17,8 +17,8 @@ const ProductList: React.FC<ProductListProps> = ({ batchs }) => {
         alignItems: 'center',
       }}
     >
-      {batchs.map((batch) => (
-        <ProductCard key={batch.id} batch={batch} />
+      {batches.map((batche) => (
+        <ProductCard key={batche.id} batch={batche} />
       ))}
     </Box>
   );

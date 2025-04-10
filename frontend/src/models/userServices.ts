@@ -1,49 +1,24 @@
-import {
-  User,
-  AuthenticatedUser,
-  MaybeAuthenticatedUser,
-} from '../types/types';
-import {
-  clearAuthenticatedUser,
-  storeAuthenticatedUser,
-  getAuthenticatedUser,
-} from '../utils/session';
+import { User, AuthenticatedUser, Profile } from '../types/types';
 
 const API_BASE_URL = 'http://localhost:3000/auths';
 const apiBaseUrlUsers = 'http://localhost:3000/users';
 
-export const refreshToken = async (
-  setAuthenticatedUser: (user: AuthenticatedUser | undefined) => void,
-  _clearUser: () => void,
-  navigate: (path: string) => void,
-) => {
-  const storedUser = getAuthenticatedUser();
+export const refreshTokenService = async (token: string) => {
+  const response = await fetch(`${apiBaseUrlUsers}/me`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
-  try {
-    const response = await fetch(`${apiBaseUrlUsers}/me`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${storedUser?.token}`,
-      },
-    });
+  if (!response.ok) throw new Error('Token invalide ou expiré');
 
-    if (!response.ok) throw new Error('Token invalide ou expiré');
-
-    const authenticatedUser = await response.json();
-
-    setAuthenticatedUser(authenticatedUser);
-    storeAuthenticatedUser(authenticatedUser, true);
-  } catch (err) {
-    console.error('refreshToken::error:', err);
-    clearAuthenticatedUser();
-    _clearUser();
-    navigate('/login');
-  }
+  const authenticatedUser = await response.json();
+  return authenticatedUser;
 };
 
-export const registerUser = async (newUser: User) => {
-  console.log('RegisterUser utilisé');
+export const registerUserService = async (newUser: User) => {
   try {
     const response = await fetch(`${API_BASE_URL}/register`, {
       method: 'POST',
@@ -65,64 +40,46 @@ export const registerUser = async (newUser: User) => {
   }
 };
 
-export const loginUser = async (
+export const loginUserService = async (
   user: User,
-  rememberMe: boolean,
-  setAuthenticatedUser: (user: AuthenticatedUser) => void,
 ): Promise<AuthenticatedUser> => {
   console.log('loginUser utilisé');
-  try {
-    const response = await fetch(`${API_BASE_URL}/login`, {
-      method: 'POST',
-      body: JSON.stringify(user),
-      headers: { 'Content-Type': 'application/json' },
-    });
 
-    if (!response.ok) {
-      const errorMessage = await response.text();
-      console.error('loginUser::errorMessage:', errorMessage);
-      throw new Error(
-        response.status === 404
-          ? 'Utilisateur non trouvé'
-          : response.status === 401
-            ? 'Mot de passe incorrect'
-            : 'Erreur inconnue',
-      );
-    }
+  const response = await fetch(`${API_BASE_URL}/login`, {
+    method: 'POST',
+    body: JSON.stringify(user),
+    headers: { 'Content-Type': 'application/json' },
+  });
 
-    const authenticatedUser: AuthenticatedUser = await response.json();
-    setAuthenticatedUser(authenticatedUser);
-    rememberMe
-      ? storeAuthenticatedUser(authenticatedUser, rememberMe)
-      : sessionStorage.setItem(
-          'authenticatedUser',
-          JSON.stringify(authenticatedUser),
-        );
-
-    localStorage.removeItem('basket');
-    return authenticatedUser;
-  } catch (error) {
-    console.error('loginUser::error:', error);
-    throw error;
+  if (!response.ok) {
+    const errorMessage = await response.text();
+    console.error('loginUser::errorMessage:', errorMessage);
+    throw new Error(
+      response.status === 404
+        ? 'Utilisateur non trouvé'
+        : response.status === 401
+          ? 'Mot de passe incorrect'
+          : 'Erreur inconnue',
+    );
   }
+  const authenticatedUser = await response.json();
+  return authenticatedUser;
 };
 
-export const changePassword = async (
+// voir avec kevish email dans le body?
+export const changePasswordService = async (
   currentPassword: string,
   newPassword: string,
-  authenticatedUser: MaybeAuthenticatedUser,
+  token: string,
 ) => {
-  if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
-  const email = authenticatedUser.email;
-
   try {
     const response = await fetch(`${apiBaseUrlUsers}/change-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${authenticatedUser.token}`,
+        Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ email, currentPassword, newPassword }),
+      body: JSON.stringify({ currentPassword, newPassword }),
     });
 
     if (!response.ok) throw new Error(await response.text());
@@ -132,9 +89,18 @@ export const changePassword = async (
   }
 };
 
-export const clearUser = (
-  setAuthenticatedUser: (user: MaybeAuthenticatedUser) => void,
-) => {
-  clearAuthenticatedUser();
-  setAuthenticatedUser(undefined);
+export const getProfileService = async (token: string): Promise<Profile> => {
+  // modifier apiurl
+  const response = await fetch(`${apiBaseUrlUsers}/profile`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) throw new Error(await response.text());
+
+  const profile = await response.json();
+  return profile;
 };

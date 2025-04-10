@@ -16,8 +16,8 @@ const storeAuthenticatedUser = (
 
 const getAuthenticatedUser = (): MaybeAuthenticatedUser => {
   const authenticatedUser =
-    sessionStorage.getItem('authenticatedUser') ||
-    localStorage.getItem('authenticatedUser');
+    localStorage.getItem('authenticatedUser') ||
+    sessionStorage.getItem('authenticatedUser');
 
   if (!authenticatedUser) return undefined;
 

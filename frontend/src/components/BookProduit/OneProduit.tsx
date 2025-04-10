@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Batch } from '../../types/basketTypes';
 import {
   Button,
   ButtonGroup,
@@ -11,34 +10,44 @@ import {
 import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { useContext } from 'react';
 import { BasketContextType } from '../../types/basketTypes.ts';
+import { Batche } from '../../types/batcheTypes.ts';
 
 interface OneProduitProps {
-  batch: Batch;
+  batche: Batche;
 }
 
-const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
-  const { basket, updateQuantity } =
+const OneProduit: React.FC<OneProduitProps> = ({ batche }) => {
+  const { basket, updateQuantity, removeFromBasket } =
     useContext<BasketContextType>(BasketContext);
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
-    const basketItem = basket?.find((item) => item.batch.id === batch.id);
+    const basketItem = basket?.find((item) => item.batche.id === batche.id);
     if (basketItem) {
       setQuantity(basketItem.quantity);
     }
-  }, [basket, batch.id]);
+  }, [basket, batche.id]);
 
-  if (!batch || !batch.product) {
-    console.warn('Données batch invalides :', batch);
+  if (!batche || !batche.product) {
+    console.warn('Données batch invalides :', batche);
     return <Typography variant="body1">Produit non disponible</Typography>;
   }
+  const maxStock = batche.stock - batche.reserverdQuantity;
+
+  const setAndUpdateQuantity = (newQuantity: number) => {
+    if (newQuantity < 1) {
+      removeFromBasket(batche.id);
+    } else if (newQuantity <= maxStock) {
+      setQuantity(newQuantity);
+      updateQuantity(batche.id, newQuantity);
+    }
+  };
+
   const increaseQuantity = () => {
-    setQuantity((q) => q + 1);
-    updateQuantity(batch.id, quantity + 1);
+    setAndUpdateQuantity(quantity + 1);
   };
   const decreaseQuantity = () => {
-    setQuantity((q) => (q > 1 ? q - 1 : 1));
-    updateQuantity(batch.id, quantity - 1);
+    setAndUpdateQuantity(quantity - 1);
   };
 
   return (
@@ -53,14 +62,14 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
     >
       <CardMedia
         component="img"
-        image={batch.photo.url}
-        alt={batch.product.name}
+        image={batche.photo.url}
+        alt={batche.product.name}
         sx={{ width: 100, height: 100, marginRight: 2, borderRadius: 1 }}
       />
       <CardContent sx={{ flex: 1 }}>
-        <Typography variant="h6">{batch.product.name}</Typography>
-        <Typography variant="body2">{batch.product.description}</Typography>
-        <Typography variant="body1">Prix: {batch.unitPrice}€</Typography>
+        <Typography variant="h6">{batche.product.name}</Typography>
+        <Typography variant="body2">{batche.product.description}</Typography>
+        <Typography variant="body1">Prix: {batche.unitPrice}€</Typography>
       </CardContent>
       <ButtonGroup variant="outlined" size="small">
         <Button
@@ -77,6 +86,7 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
         </Typography>
         <Button
           onClick={increaseQuantity}
+          disabled={quantity >= maxStock}
           sx={{ backgroundColor: 'primary.main', color: 'black' }}
         >
           +
