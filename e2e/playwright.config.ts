@@ -12,7 +12,9 @@ import { defineConfig, devices } from '@playwright/test';
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
+  timeout: 30000,
   testDir: './tests',
+  
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -27,8 +29,14 @@ export default defineConfig({
 ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
+    actionTimeout: 30000, // Timeout pour les actions de la page (par défaut 5000ms)
+    navigationTimeout: 30000, // Timeout pour la navigation
+    expect: {
+      timeout: 10000, // Timeout pour expect()
+    },
     /* Base URL to use in actions like `await page.goto('/')`. */
     // baseURL: 'http://127.0.0.1:3000',
+    
     baseURL:
     process.env.NODE_ENV === undefined ||
     process.env.NODE_ENV === "development"
