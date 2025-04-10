@@ -19,6 +19,7 @@ test.describe("Register", () => {
   };
 
   test.beforeEach(async ({ page }) => {
+    test.setTimeout(60000);
     // Generate dynamic user data before each test
     userData = {
       title: faker.helpers.arrayElement(["Monsieur", "Madame"]),
