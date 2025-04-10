@@ -119,7 +119,7 @@ const ProfilePage = () => {
       </Paper>
 
       {successMessage && (
-        <Alert severity="success" sx={{ mt: 2 }}>
+        <Alert severity="success" sx={{ mt: 2 }} data-testid="success-alert">
           {successMessage}
         </Alert>
       )}

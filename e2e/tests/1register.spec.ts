@@ -55,7 +55,7 @@ test.describe("Register", () => {
       email,
       password
     );
-    await expect(page.getByTestId('success-message')).toHaveText('Compte crée !');
+    await expect(page.getByTestId('success-alert')).toBeVisible();
     await expect(page).toHaveURL("/login");
   });
 
@@ -93,7 +93,7 @@ test.describe("Register", () => {
       email,
       password
     );
-    await expect(page.getByTestId('success-message')).toHaveText('Compte crée !');
+    await expect(page.getByTestId('success-alert')).toBeVisible();
     await expect(page).toHaveURL("/login");
   });
 
@@ -129,7 +129,7 @@ test.describe("Register", () => {
     await page.locator('input[name="phoneNumber"]').fill(userData.phoneNumber);
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill("Password1!");
-    await page.locator('input[type="password"]').nth(1).fill("DifferentPassword1!");
+    await page.locator('input[name="passwordConfirmation"]').fill("DifferentPassword1!");
     
     await page.locator('button[type="submit"]').click();
     

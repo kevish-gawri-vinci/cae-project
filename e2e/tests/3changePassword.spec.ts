@@ -28,7 +28,7 @@ test.describe("Formulaire de changement de mot de passe", () => {
       email,
       initialPassword
     );
-    await expect(page.getByTestId('success-message')).toHaveText('Compte crée !');
+    await expect(page.getByTestId('success-alert')).toBeVisible();
     await expect(page).toHaveURL("/login");
     await goFromHomePageToLoginPage(page);
     await loginWith(page, email, initialPassword);
@@ -70,6 +70,6 @@ test.describe("Formulaire de changement de mot de passe", () => {
 
   test("TC1.7 : L'utilisateur peut changer son mot de passe avec succès", async ({ page }) => {
     await changePassword(page, initialPassword, newPassword, newPassword);
-    await expect(page.getByText("Mot de passe changé avec succès")).toBeVisible();
+    await expect(page.getByTestId('success-alert')).toBeVisible();
   });
 });

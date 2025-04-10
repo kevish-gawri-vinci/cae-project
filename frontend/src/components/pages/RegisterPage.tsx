@@ -6,8 +6,6 @@ import {
   Alert,
   TextField,
   Typography,
-  Backdrop,
-  CircularProgress,
   Stack,
 } from '@mui/material';
 import { UserContextType } from '../../types/types';
@@ -19,7 +17,6 @@ const RegisterPage = () => {
   const navigate = useNavigate();
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [isSuccessful, setIsSuccessful] = useState(false);
   const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
     {},
@@ -152,44 +149,23 @@ const RegisterPage = () => {
     };
 
     console.log('Utilisateur enregistré:', userData);
-    setIsLoading(true);
+    setIsSuccessful(false);
     try {
       await registerUser(userData);
       setIsSuccessful(true);
       setTimeout(() => {
-        setIsLoading(false);
         navigate('/login');
       }, 2000);
     } catch (error) {
       console.error("Erreur lors de l'inscription :", error);
       setError(true);
-      setIsLoading(false);
+      setIsSuccessful(false);
       setErrorMessage(String(error));
     }
   };
 
   return (
     <>
-      <Backdrop
-        open={isLoading}
-        sx={(theme) => ({ color: '#fff', zIndex: theme.zIndex.drawer + 1 })}
-      >
-        {isSuccessful ? (
-          <Typography
-            data-testid="success-message"
-            sx={{
-              color: 'white',
-              backgroundColor: 'green',
-              borderRadius: '8px',
-              padding: '5px',
-            }}
-          >
-            Compte crée !
-          </Typography>
-        ) : (
-          <CircularProgress />
-        )}
-      </Backdrop>
       <Box
         sx={{
           margin: 'auto',
@@ -354,6 +330,7 @@ const RegisterPage = () => {
                 value={confirmPassword}
                 error={errorFields.password || passwordError !== ''}
                 onChange={handleConfirmPassword}
+                data-testid="passwordConfirmation"
               />
             </Stack>
 
@@ -365,22 +342,31 @@ const RegisterPage = () => {
 
             {/* Bouton d'inscription */}
             <Box mt={2}>
-              <Button
-                type="submit"
-                variant="contained"
-                color="secondary"
-                fullWidth
-              >
-                Créer le compte
-              </Button>
-              {error ? (
-                <Alert severity="error">
+              {isSuccessful ? (
+                <Alert
+                  severity="success"
+                  sx={{ mt: 2 }}
+                  data-testid="success-alert"
+                >
+                  Compte créé avec succès !
+                </Alert>
+              ) : (
+                <Button
+                  type="submit"
+                  variant="contained"
+                  color="secondary"
+                  fullWidth
+                >
+                  Créer le compte
+                </Button>
+              )}
+
+              {error && (
+                <Alert severity="error" sx={{ mt: 2 }}>
                   <Typography sx={{ whiteSpace: 'pre-line' }}>
                     {errorMessage}
                   </Typography>
                 </Alert>
-              ) : (
-                <></>
               )}
             </Box>
           </Stack>
