@@ -1,4 +1,3 @@
-import { Batche } from '../../types/batcheTypes';
 import {
   Card,
   CardMedia,
@@ -16,10 +15,10 @@ import { useContext, useState } from 'react';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
-import { BatchContextType } from '../../types/batcheTypes';
+import { BatchContextType, ProducerBatch } from '../../types/batchTypes';
 
 interface ProductCardProps {
-  batch: Batche;
+  batch: ProducerBatch;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
@@ -53,8 +52,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
     setOpenPopover(true);
     if (batch && authenticatedUser) {
       getAllImages(batch.product.name)
-        .then((data) => setListImages(data))
-        .catch((err) => console.error(err));
+        .then((data: string[]) => setListImages(data))
+        .catch((err: unknown) => console.error(err));
     }
   };
 
@@ -145,7 +144,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
                 padding: 0.5,
               }}
             >
-              {batch.reserverdQuantity}
+              {batch.reservedQuantity}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', mr: 1 }}>

@@ -16,7 +16,7 @@ const BookProduit: React.FC<ProduitListProps> = ({ basket }) => {
         <Typography variant="body1">Votre panier est vide.</Typography>
       ) : (
         basket.batches.map((basketBatch) => (
-          <OneProduit key={basketBatch.batche.id} batche={basketBatch.batche} />
+          <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
         ))
       )}
     </Container>

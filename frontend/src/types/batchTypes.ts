@@ -9,20 +9,28 @@ interface Product {
   type: string;
 }
 
+// homepage
 interface Batch {
+  id: number;
+  photoUrl: string;
+  unitPrice: number;
+  availableQuantity: number;
+  name: string;
+  description: string;
+  unit: string;
+  type: string;
+}
+// producter page
+interface ProducerBatch {
   id: number;
   product: Product;
   unitPrice: number;
-  availabilityDate: string;
-  photo: Photo;
   stock: number;
   soldQuantity: number;
   reservedQuantity: number;
   status: string;
+  photo: Photo;
 }
-
-interface batch {
-
 
 interface BatchProposal {
   product: Product;
@@ -33,21 +41,23 @@ interface BatchProposal {
   quantity: string;
 }
 
-type BatcheStatus = 'all' | 'active' | 'past';
+type batchestatus = 'all' | 'active' | 'past';
 
 interface BatchContextType {
-  createBatche: (batche: BatchProposal) => void;
+  createbatch: (batch: BatchProposal) => void;
   fetchProductsByName: (name: string) => Promise<Product[] | []>;
-  getMyBatches: (filtre: BatcheStatus) => Promise<Batche[] | []>;
+  getMybatches: (filtre: batchestatus) => Promise<ProducerBatch[] | []>;
   getAllImages: (name: string) => Promise<string[] | []>;
   uploadNewImage: (name: number, file: File) => void;
   updateImage: (name: number, pictureUrl: string) => void;
+  getAllbatches: () => Promise<Batch[] | []>;
 }
 export type {
-  Batche,
+  Batch,
   BatchProposal,
   Product,
   Photo,
   BatchContextType,
-  BatcheStatus,
+  batchestatus,
+  ProducerBatch,
 };

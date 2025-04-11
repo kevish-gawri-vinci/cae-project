@@ -1,9 +1,9 @@
-import { BatchProposal, BatcheStatus } from '../types/batcheTypes';
+import { BatchProposal, batchestatus } from '../types/batchTypes';
 
 const API_BASE_URL = '/api/batches';
 const API_BASE_URL_IMAGE = '/api/photos';
 
-export const createBatchService = async (
+export const createbatcheservice = async (
   data: BatchProposal,
   token: string,
 ) => {
@@ -68,9 +68,9 @@ export const fetchProductsByNameService = async (
   }
 };
 
-export const getMyBatchesService = async (
+export const getMybatchesService = async (
   token: string,
-  filtre: BatcheStatus,
+  filtre: batchestatus,
 ) => {
   const encodedName = encodeURI(filtre);
   try {
@@ -96,7 +96,7 @@ export const getAllImagesService = async (name: string, token: string) => {
   console.log('name:', encodeURIComponent(name));
   try {
     const response = await fetch(
-      `${API_BASE_URL_IMAGE}/get?param=${encodeURIComponent(name)}`,
+      `${API_BASE_URL_IMAGE}?name=${encodeURIComponent(name)}`,
       {
         method: 'GET',
         headers: {
@@ -169,3 +169,22 @@ export const updateImageService = async (
     throw error;
   }
 };
+
+export const getAllbatchesService = async (token: string) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/in-sale`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) throw new Error(await response.text());
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Erreur lors de la récupération des lots:', error);
+    throw error;
+  }
+}

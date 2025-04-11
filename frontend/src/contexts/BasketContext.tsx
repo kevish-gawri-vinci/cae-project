@@ -11,7 +11,7 @@ import {
   BasketBatch,
   Reservation,
 } from '../types/basketTypes';
-import { Batche } from '../types/batcheTypes';
+import { batch } from '../types/batchTypes';
 
 import { UserContext } from './UserContext';
 import { UserContextType } from '../types/types';
@@ -48,22 +48,22 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [basket, authenticatedUser]);
 
-  const addToBasket = (newBatch: Batche, quantity: number) => {
+  const addToBasket = (newBatch: batch, quantity: number) => {
     setBasket((prev) => {
       const exists = prev.some(
-        (basketBatch) => basketBatch.batche.id === newBatch.id,
+        (basketBatch) => basketBatch.batch.id === newBatch.id,
       );
       if (exists) {
         alert('Ce produit est déjà dans le panier !');
         return prev;
       }
-      return [...prev, { batche: newBatch, quantity: quantity }];
+      return [...prev, { batch: newBatch, quantity: quantity }];
     });
   };
 
   const removeFromBasket = (id: number) => {
     setBasket((prev) =>
-      prev.filter((basketBatch) => basketBatch.batche.id !== id),
+      prev.filter((basketBatch) => basketBatch.batch.id !== id),
     );
   };
 
@@ -75,7 +75,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
   const updateQuantity = (id: number, quantity: number) => {
     setBasket((prev) =>
       prev.map((basketBatch) =>
-        basketBatch.batche.id === id
+        basketBatch.batch.id === id
           ? { ...basketBatch, quantity }
           : basketBatch,
       ),

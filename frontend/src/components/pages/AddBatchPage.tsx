@@ -16,9 +16,8 @@ import {
   Container,
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { BatchProposal } from '../../types/batcheTypes';
 import { useNavigate } from 'react-router-dom';
-import { BatchContextType, Product } from '../../types/batcheTypes';
+import { BatchContextType, Product, BatchProposal } from '../../types/batchTypes';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
 
@@ -38,7 +37,7 @@ const units = [
 ];
 
 const AddProductBatch = () => {
-  const { fetchProductsByName, createBatche } =
+  const { fetchProductsByName, createbatch } =
     useContext<BatchContextType>(BatchContext);
   const { isReady, authenticatedUser } =
     useContext<UserContextType>(UserContext);
@@ -138,7 +137,7 @@ const AddProductBatch = () => {
     };
 
     try {
-      await createBatche(reqBody);
+      await createbatch(reqBody);
       setError('');
       navigate('/');
     } catch (e) {

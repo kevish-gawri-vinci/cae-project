@@ -1,20 +1,19 @@
 import ProductList from '../Products/ProductListProducer';
-import { Batche } from '../../types/batcheTypes';
 import { useState, useEffect, useContext } from 'react';
 import { Box, Tabs, Tab, Container, CircularProgress } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
-import { BatchContextType } from '../../types/batcheTypes';
+import { BatchContextType, ProducerBatch } from '../../types/batchTypes';
 
 const ProductPage = () => {
   const { isReady } = useContext<UserContextType>(UserContext);
 
   const [tabIndex, setTabIndex] = useState(0);
-  const [avalableBatchs, setAvalableBatchs] = useState<Batche[]>([]);
-  const [soldOutBatchs, setSoldOutBatchs] = useState<Batche[]>([]);
-  const [batchs, setBatchs] = useState<Batche[]>([]);
-  const { getMyBatches } = useContext<BatchContextType>(BatchContext);
+  const [avalablebatches, setAvalablebatches] = useState<ProducerBatch[]>([]);
+  const [soldOutbatches, setSoldOutbatches] = useState<ProducerBatch[]>([]);
+  const [batches, setbatches] = useState<ProducerBatch[]>([]);
+  const { getMybatches } = useContext<BatchContextType>(BatchContext);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,9 +25,9 @@ const ProductPage = () => {
   }, [isReady]);
 
   useEffect(() => {
-    getMyBatches('past')
+    getMybatches('past')
       .then((data) => {
-        setSoldOutBatchs(data);
+        setSoldOutbatches(data);
       })
       .catch((error) => {
         console.error('Error fetching batches:', error);
@@ -36,9 +35,9 @@ const ProductPage = () => {
   });
 
   useEffect(() => {
-    getMyBatches('active')
+    getMybatches('active')
       .then((data) => {
-        setAvalableBatchs(data);
+        setAvalablebatches(data);
       })
       .catch((error) => {
         console.error('Error fetching batches:', error);
@@ -46,9 +45,9 @@ const ProductPage = () => {
   });
 
   useEffect(() => {
-    getMyBatches('all')
+    getMybatches('all')
       .then((data) => {
-        setBatchs(data);
+        setbatches(data);
       })
       .catch((error) => {
         console.error('Error fetching batches:', error);
@@ -83,9 +82,9 @@ const ProductPage = () => {
         <Tab label="En cours de vente" />
       </Tabs>
       <Box sx={{ padding: 2 }}>
-        {tabIndex === 0 && <ProductList batches={batchs} />}
-        {tabIndex === 1 && <ProductList batches={soldOutBatchs} />}
-        {tabIndex === 2 && <ProductList batches={avalableBatchs} />}
+        {tabIndex === 0 && <ProductList batches={batches} />}
+        {tabIndex === 1 && <ProductList batches={soldOutbatches} />}
+        {tabIndex === 2 && <ProductList batches={avalablebatches} />}
       </Box>
     </Box>
   );

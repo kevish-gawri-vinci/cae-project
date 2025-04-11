@@ -11,23 +11,21 @@ import {
   Button,
   ButtonGroup,
 } from '@mui/material';
-import { Batche } from '../../types/batcheTypes.ts';
+import { Batch } from '../../types/batchTypes';
 
 interface ProductCardProps {
-  batch: Batche;
+  batch: Batch;
 }
 
 const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
-  const [quantity, setQuantity] = useState(1);
-
-  const maxStock = batch.stock - batch.reserverdQuantity;
+  const [quantity, setQuantity] = useState(1);;
 
   const setAndUpdateQuantity = (newQuantity: number) => {
     if (newQuantity < 1) {
       setQuantity(1);
-    } else if (newQuantity <= maxStock) {
+    } else if (newQuantity <= batch.availableQuantity) {
       setQuantity(newQuantity);
     }
   };
@@ -40,7 +38,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
   };
 
   const handleAddToBasket = () => {
-    if (quantity > 0 && quantity <= maxStock) {
+    if (quantity > 0 && quantity <= batch.availableQuantity) {
       addToBasket(batch, quantity);
       setQuantity(1);
     }
@@ -59,12 +57,12 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
       <CardMedia
         component="img"
         height="140"
-        image={batch.photo.url}
-        alt={batch.product.name}
+        image={batch.photoUrl}
+        alt={batch.name}
       />
       <CardContent>
-        <Typography variant="h6">{batch.product.name}</Typography>
-        <Typography variant="body2">{batch.product.description}</Typography>
+        <Typography variant="h6">{batch.name}</Typography>
+        <Typography variant="body2">{batch.description}</Typography>
         <Typography variant="body1">Prix: {batch.unitPrice}€</Typography>
 
         {authenticatedUser?.role === 'customer' && (
@@ -90,7 +88,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
               </Typography>
               <Button
                 onClick={increaseQuantity}
-                disabled={quantity >= maxStock}
+                disabled={quantity >= batch.availableQuantity}
                 sx={{ bgcolor: 'primary.main', color: 'black' }}
                 aria-label="Augmenter la quantité"
               >

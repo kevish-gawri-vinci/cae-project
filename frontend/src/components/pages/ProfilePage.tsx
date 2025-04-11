@@ -7,6 +7,7 @@ import {
   Typography,
   Button,
   styled,
+  Alert,
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType, Profile } from '../../types/types';
@@ -27,6 +28,8 @@ const ProfilePage = () => {
   const [error, setError] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [user, setUser] = useState<Profile | null>(null);
+  const [successMessage, setSuccessMessage] = useState('');
+
 
   useEffect(() => {
     if (!isReady) {
@@ -97,6 +100,8 @@ const ProfilePage = () => {
       await changePassword(currentPassword, newPassword);
       alert('Mot de passe changé avec succès');
       setShowPasswordForm(false);
+      setSuccessMessage('Mot de passe changé avec succès');
+      setTimeout(() => setSuccessMessage(''), 3000);
     } catch (error) {
       console.error('Erreur lors du changement de mot de passe:', error);
       alert(
@@ -143,13 +148,16 @@ const ProfilePage = () => {
           </Box>
         </Box>
       </Paper>
+      {successMessage && (
+        <Alert severity="success" sx={{ mt: 2 }} data-testid="success-alert">
+          {successMessage}
+        </Alert>
+      )}
 
       {showPasswordForm && (
         <Paper elevation={0} sx={{ p: 3, mt: 4 }}>
           {authenticatedUser && (
-            <>
-              <PasswordForm onSubmit={handleChangePassword} />
-            </>
+            <PasswordForm onSubmit={handleChangePassword} />
           )}
         </Paper>
       )}

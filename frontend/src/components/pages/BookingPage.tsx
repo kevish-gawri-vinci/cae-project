@@ -61,7 +61,7 @@ const BookingPage: React.FC = () => {
     }
     const reservation: Reservation = {
       products: basket.map((basketBatch) => ({
-        id: basketBatch.batche.id.toString(),
+        id: basketBatch.batch.id.toString(),
         quantity: basketBatch.quantity.toString(),
       })),
       retrievalDate: pickupDate,
@@ -102,7 +102,7 @@ const BookingPage: React.FC = () => {
         <Typography variant="body1">Votre panier est vide.</Typography>
       ) : (
         basket?.map((basketBatch) => (
-          <OneProduit key={basketBatch.batche.id} batche={basketBatch.batche} />
+          <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
         ))
       )}
 

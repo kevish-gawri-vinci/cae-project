@@ -1,4 +1,4 @@
-import { Batche } from './batcheTypes';
+import { batch } from './batchTypes';
 
 interface Basket {
   batches: BasketBatch[];
@@ -6,7 +6,7 @@ interface Basket {
 }
 
 interface BasketBatch {
-  batche: Batche;
+  batch: batch;
   quantity: number;
 }
 
@@ -22,7 +22,7 @@ interface Reservation {
 
 interface BasketContextType {
   basket: BasketBatch[];
-  addToBasket: (newBatch: Batche, quantity: number) => void;
+  addToBasket: (newBatch: batch, quantity: number) => void;
   removeFromBasket: (id: number) => void;
   clearBasket: () => void;
   updateQuantity: (id: number, quantity: number) => void;

@@ -9,6 +9,7 @@ import {
   CircularProgress,
   Container,
 } from '@mui/material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { BasketBatch } from '../../types/basketTypes';
 import { useNavigate } from 'react-router-dom';
@@ -84,13 +85,13 @@ const BasketPopover = () => {
             <Typography variant="body1">Votre panier est vide.</Typography>
           ) : (
             basket?.map((basketBatch: BasketBatch) => {
-              if (!basketBatch?.batche || !basketBatch.batche.product) {
+              if (!basketBatch?.batch || !basketBatch.batch.product) {
                 return null; // Ignore this batch if it doesn't have the required properties
               }
 
               return (
                 <Box
-                  key={basketBatch.batche.id}
+                  key={basketBatch.batch.id}
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
@@ -98,27 +99,27 @@ const BasketPopover = () => {
                   }}
                 >
                   <img
-                    src={basketBatch.batche.photo.url}
-                    alt={basketBatch.batche.product.name}
+                    src={basketBatch.batch.photoUrl}
+                    alt={basketBatch.batch.name}
                     style={{ width: 80, height: 80, marginRight: 10 }}
                   />
                   <Box>
                     <Typography variant="body2">
-                      {basketBatch.batche.product.name}
+                      {basketBatch.batch.name}
                     </Typography>
                     <Typography variant="body2">
-                      {basketBatch.batche.product.description}
+                      {basketBatch.batch.description}
                     </Typography>
                     <Typography variant="body2">
-                      {basketBatch.batche.unitPrice} €
+                      {basketBatch.batch.unitPrice} €
                     </Typography>
                   </Box>
                   <Button
                     size="small"
                     color="error"
-                    onClick={() => removeFromBasket(basketBatch.batche.id)}
+                    onClick={() => removeFromBasket(basketBatch.batch.id)}
                   >
-                    X
+                    <DeleteIcon />
                   </Button>
                 </Box>
               );

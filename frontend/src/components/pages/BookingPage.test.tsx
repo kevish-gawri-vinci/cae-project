@@ -19,7 +19,7 @@ const mockedAuthenticatedUser = {
 
 const mockBasket = [
   {
-    batche: {
+    batch: {
       id: 2,
       product: {
         name: 'Carottes',
