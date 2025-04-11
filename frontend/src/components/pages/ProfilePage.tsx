@@ -28,8 +28,7 @@ const ProfilePage = () => {
   const [error, setError] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [user, setUser] = useState<Profile | null>(null);
-  const [successMessage, setSuccessMessage] = useState('');
-
+  const [successMessage, setSuccessMessage] = useState(''); // ✅ Ajout du message de succès
 
   useEffect(() => {
     if (!isReady) {
@@ -148,6 +147,12 @@ const ProfilePage = () => {
           </Box>
         </Box>
       </Paper>
+      {successMessage && (
+        <Alert severity="success" sx={{ mt: 2 }} data-testid="success-alert">
+          {successMessage}
+        </Alert>
+      )}
+
       {successMessage && (
         <Alert severity="success" sx={{ mt: 2 }} data-testid="success-alert">
           {successMessage}

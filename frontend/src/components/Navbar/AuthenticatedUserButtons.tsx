@@ -21,11 +21,13 @@ const AuthenticatedUserButtons = ({ clearUser }: { clearUser: () => void }) => {
         color="inherit"
         onClick={handleClick}
         sx={{ fontSize: '1.25rem' }}
+        data-testid="profile-menu-button"
       >
         <Person2 sx={{ color: 'green' }} fontSize="large" />
       </Button>
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
         <MenuItem
+          data-testid="go-to-profile"
           onClick={() => {
             handleClose();
             navigate('/profile');

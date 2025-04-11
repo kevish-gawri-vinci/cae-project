@@ -1,4 +1,4 @@
-import { Page, errors, expect } from "@playwright/test";
+import { Page, errors, expect, test } from "@playwright/test";
 
 const goFromHomePageToRegisterPage = async (page: Page) => {
   await page.goto("/");
@@ -12,7 +12,7 @@ const goFromHomePageToLoginPage = async (page: Page) => {
   await expect(page).toHaveURL("/login");
 }
 
-const registerWith = async (page: Page, title: string,lastName: string, firstName: string, street: string, number: string, zipcode: string, city: string, country: string,phoneNumber: string, email: string, password: string) => {
+const registerWith = async (page: Page, title: string,lastName: string, firstName: string, street: string, number: string, zipcode: string,letterbox: string, city: string, country: string,phoneNumber: string, email: string, password: string) => {
   if(title !== "") {
     errors.TimeoutError;
   }
@@ -44,6 +44,10 @@ const registerWith = async (page: Page, title: string,lastName: string, firstNam
   if(country !== "") {
     errors.TimeoutError;
   }
+  await page.locator('input[name="letterbox"]').fill(letterbox);
+  if(letterbox !== "") {
+    errors.TimeoutError;
+  }
   await page.locator('input[name="country"]').fill(country);
   if(phoneNumber !== "") {
     errors.TimeoutError;
@@ -57,13 +61,35 @@ const registerWith = async (page: Page, title: string,lastName: string, firstNam
     errors.TimeoutError;
   }
   await page.locator('input[name="password"]').fill(password);
+
+  await page.locator('input[name="passwordConfirmation"]').fill(password);
   await page.getByRole("button", { name: "Créer le compte" }).click();
 };
 
 const loginWith = async (page: Page, email: string, password: string) => {
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
-  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.getByRole("button", { name: "S'authentifier" }).click();
 }
 
-export { registerWith, goFromHomePageToRegisterPage, goFromHomePageToLoginPage, loginWith };
+const openPasswordForm = async (page: Page) => {
+  await page.getByRole("button", { name: "Modifier le mot de passe" }).click();
+  await expect(page.getByTestId("current-password")).toBeVisible();
+};
+
+const changePassword = async (page: Page, currentPassword: string, newPassword: string, confirmPassword: string) => {
+  await page.fill('[data-testid="current-password"] input', currentPassword);
+  await page.fill('[data-testid="new-password"] input', newPassword);
+  await page.fill('[data-testid="confirm-password"] input', confirmPassword);
+  await page.getByRole("button", { name: "Confirmer le changement" }).click();
+};
+
+
+const goToProfilePage = async (page: Page) => {
+  await page.getByTestId('profile-menu-button').click();
+  await page.getByTestId('go-to-profile').click();
+  await expect(page).toHaveURL("/profile"); 
+};
+
+
+export { registerWith, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };
