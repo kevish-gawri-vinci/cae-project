@@ -11,7 +11,6 @@ import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { useContext } from 'react';
 import { BasketContextType } from '../../types/basketTypes.ts';
 import { Batch } from '../../types/batchTypes.ts';
-import { b } from 'vitest/dist/chunks/suite.qtkXWc6R.js';
 
 interface OneProduitProps {
   batch: Batch;

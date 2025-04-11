@@ -11,7 +11,7 @@ import {
   BasketBatch,
   Reservation,
 } from '../types/basketTypes';
-import { batch } from '../types/batchTypes';
+import { Batch } from '../types/batchTypes';
 
 import { UserContext } from './UserContext';
 import { UserContextType } from '../types/types';
@@ -48,7 +48,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [basket, authenticatedUser]);
 
-  const addToBasket = (newBatch: batch, quantity: number) => {
+  const addToBasket = (newBatch: Batch, quantity: number) => {
     setBasket((prev) => {
       const exists = prev.some(
         (basketBatch) => basketBatch.batch.id === newBatch.id,

@@ -10,7 +10,7 @@ import {
   uploadNewImageService,
   updateImageService,
   getAllbatchesService,
-} from '../models/batcheservice';
+} from '../models/batchService';
 
 import {
   BatchProposal,

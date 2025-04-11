@@ -11,14 +11,14 @@ import {
 } from '@mui/material';
 import Body from './Body.tsx';
 import SearchIcon from '@mui/icons-material/Search';
-import { useContext, useState } from 'react';
-import { UserContextType } from '../../types/types.ts';
-import { UserContext } from '../../contexts/UserContext.tsx';
+import { useState } from 'react';
+// import { UserContextType } from '../../types/types.ts';
+// import { UserContext } from '../../contexts/UserContext.tsx';
 import { Batch } from '../../types/batchTypes.ts';
 import ProductCardHomepage from '../Products/ProductCardHomepage.tsx';
 
 const HomePage = () => {
-  const { authenticatedUser } = useContext<UserContextType>(UserContext);
+  // const { authenticatedUser } = useContext<UserContextType>(UserContext);
 
   // État pour la recherche par nom
   const [searchTerm, setSearchTerm] = useState('');

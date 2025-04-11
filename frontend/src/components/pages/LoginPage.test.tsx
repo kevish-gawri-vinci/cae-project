@@ -46,6 +46,9 @@ describe('LoginPage', () => {
       changePassword: vi.fn(),
       getProfile: vi.fn(),
       isReady: true,
+      registerNewManager: vi.fn(),
+      registerNewProducer: vi.fn(),
+
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
@@ -96,6 +99,8 @@ describe('LoginPage', () => {
       changePassword: vi.fn(),
       getProfile: vi.fn(),
       isReady: true,
+      registerNewManager: vi.fn(),
+      registerNewProducer: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
@@ -150,6 +155,8 @@ describe('LoginPage', () => {
       changePassword: vi.fn(),
       getProfile: vi.fn(),
       isReady: true,
+      registerNewManager: vi.fn(),
+      registerNewProducer: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
     render(

@@ -6,6 +6,7 @@ import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { MemoryRouter } from 'react-router-dom';
 import { UserContext } from '../../contexts/UserContext';
 
+
 const mockFinalizeBasket = vi.fn().mockImplementation(async () => {
   return { success: true };
 });
@@ -21,22 +22,14 @@ const mockBasket = [
   {
     batch: {
       id: 2,
-      product: {
-        name: 'Carottes',
-        description: 'Carotte croquantes parfaites pour vos repas.',
-        unit: 'kg',
-        type: 'Légume',
-      },
+      name: 'Carottes',
+      description: 'Carotte croquantes parfaites pour vos repas.',
+      unit: 'kg',
+      type: 'Légume',
       unitPrice: 2.0,
-      availabilityDate: '2025-04-12',
-      photo: {
-        id: '1',
-        url: 'https://plus.unsplash.com/premium_photo-1669652909008-d504f70b8129?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-      },
-      stock: 30,
-      soldQuantity: 10,
-      reserverdQuantity: 3,
-      status: 'available',
+      photoUrl:
+        'https://plus.unsplash.com/premium_photo-1669652909008-d504f70b8129?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+      availableQuantity: 30,
     },
     quantity: 2,
   },
@@ -68,6 +61,8 @@ describe('BookingPage', () => {
             registerUser: vi.fn(),
             loginUser: vi.fn(),
             changePassword: vi.fn(),
+            registerNewManager: vi.fn(),
+            registerNewProducer: vi.fn(),
           }}
         >
           <BasketContext.Provider

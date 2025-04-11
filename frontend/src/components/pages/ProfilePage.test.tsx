@@ -27,6 +27,8 @@ const mockUserContext: UserContextType = {
   changePassword: vi.fn(),
   getProfile: vi.fn(() => Promise.resolve(mockProfile)),
   isReady: true,
+  registerNewManager: vi.fn(),
+  registerNewProducer: vi.fn(),
 };
 
 const renderWithContext = () => {
