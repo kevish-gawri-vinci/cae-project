@@ -1,12 +1,15 @@
 import { Reservation } from '../types/basketTypes';
 
-const apiBookingUrl = 'api/reservations/finalize';
+const apiBookingUrl = '/api/reservations';
 
-export const postFinalize = async (reservation: Reservation, token: string) => {
+export const postFinalizeService = async (
+  reservation: Reservation,
+  token: string,
+) => {
   const payload = { reservation };
   console.log('booking::payload:', payload);
   try {
-    const response = await fetch(`${apiBookingUrl}`, {
+    const response = await fetch(`${apiBookingUrl}/finalize`, {
       method: 'POST',
       body: JSON.stringify(reservation),
 
@@ -17,6 +20,7 @@ export const postFinalize = async (reservation: Reservation, token: string) => {
     });
 
     if (!response.ok) throw new Error(await response.text());
+    return response;
   } catch (error) {
     console.error('Erreur lors de la réservation:', error);
     throw error;

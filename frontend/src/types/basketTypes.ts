@@ -1,33 +1,12 @@
-interface Photo {
-  url?: string | undefined;
-  imageFile?: File | undefined;
-}
-interface Product {
-  name: string;
-  description: string;
-  unit: string;
-  type: string;
-}
-
-interface Batch {
-  id: number;
-  product: Product;
-  unitPrice: number;
-  availabilityDate: string;
-  photo: Photo;
-  stock: number;
-  soldQuantity: number;
-  reserverdQuantity: number;
-  status: string;
-}
+import { batch } from './batchTypes';
 
 interface Basket {
-  batchs: BasketBatch[];
+  batches: BasketBatch[];
   date: string;
 }
 
 interface BasketBatch {
-  batch: Batch;
+  batch: batch;
   quantity: number;
 }
 
@@ -43,19 +22,11 @@ interface Reservation {
 
 interface BasketContextType {
   basket: BasketBatch[];
-  addToBasket: (newBatch: Batch) => void;
+  addToBasket: (newBatch: batch, quantity: number) => void;
   removeFromBasket: (id: number) => void;
   clearBasket: () => void;
   updateQuantity: (id: number, quantity: number) => void;
+  finalizeBasket: (reservation: Reservation) => Promise<void>;
 }
 
-export type {
-  Photo,
-  Product,
-  Basket,
-  Products,
-  Reservation,
-  Batch,
-  BasketBatch,
-  BasketContextType,
-};
+export type { Basket, Products, Reservation, BasketBatch, BasketContextType };

@@ -5,27 +5,29 @@ import { Container } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 import { UserContextProvider } from '../../contexts/UserContext';
 import { BasketContextProvider } from '../../contexts/BasketContext';
+import { BatchContextProvider } from '../../contexts/BatchContext';
 
 const App = () => {
   return (
     <UserContextProvider>
-      <BasketContextProvider>
-        <Box>
-          <Container
-            component="main"
-            sx={{
-              flex: '1',
-              minHeight: '80vh',
-            }}
-            disableGutters
-            maxWidth={false}
-          >
-            <NavBar />
-            <Outlet /> {}
-          </Container>
-          <Footer />
-        </Box>
-      </BasketContextProvider>
+      <BatchContextProvider>
+        <BasketContextProvider>
+          <Box>
+            <Container
+              component="main"
+              sx={{
+                flex: '1',
+              }}
+              disableGutters
+              maxWidth={false}
+            >
+              <NavBar />
+              <Outlet /> {}
+            </Container>
+            <Footer />
+          </Box>
+        </BasketContextProvider>
+      </BatchContextProvider>
     </UserContextProvider>
   );
 };

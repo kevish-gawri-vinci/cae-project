@@ -7,10 +7,11 @@ import {
   Typography,
   Button,
   styled,
+  Alert,
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types/types';
-import PasswordForm from './PasswordForm';
+import { UserContextType, Profile } from '../../types/types';
+import PasswordForm from '../ProfilePage/PasswordForm';
 
 const OutlinedButton = styled(Button)(({ theme }) => ({
   borderRadius: 20,
@@ -21,20 +22,47 @@ const OutlinedButton = styled(Button)(({ theme }) => ({
 }));
 
 const ProfilePage = () => {
-  const { authenticatedUser, changePassword } =
+  const { authenticatedUser, changePassword, isReady, getProfile } =
     useContext<UserContextType>(UserContext);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [user, setUser] = useState<Profile | null>(null);
+  const [successMessage, setSuccessMessage] = useState('');
+
 
   useEffect(() => {
-    if (!authenticatedUser) {
-      setError('Utilisateur non authentifié.');
-      setLoading(false);
+    if (!isReady) {
+      setLoading(true);
     } else {
       setLoading(false);
     }
+  }, [isReady]);
+
+  useEffect(() => {
+    setLoading(false);
+    if (!authenticatedUser) {
+      setError('Vous n’êtes pas connecté');
+    }
   }, [authenticatedUser]);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const user = await getProfile();
+        setUser(user);
+        setLoading(false);
+      } catch (err) {
+        console.error('Erreur lors de la récupération du profil:', err);
+        setError('Erreur lors de la récupération du profil');
+        setLoading(false);
+      }
+    };
+
+    if (authenticatedUser) {
+      fetchProfile();
+    }
+  }, [getProfile, authenticatedUser]);
 
   if (loading) {
     return (
@@ -62,14 +90,23 @@ const ProfilePage = () => {
     );
   }
 
-  const handleChangePassword = (
-    email: string,
+  const handleChangePassword = async (
     currentPassword: string,
     newPassword: string,
   ) => {
-    if (authenticatedUser) {
-      changePassword(email, currentPassword, newPassword);
+    if (!authenticatedUser) return;
+
+    try {
+      await changePassword(currentPassword, newPassword);
+      alert('Mot de passe changé avec succès');
       setShowPasswordForm(false);
+      setSuccessMessage('Mot de passe changé avec succès');
+      setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (error) {
+      console.error('Erreur lors du changement de mot de passe:', error);
+      alert(
+        'echec lors du changement de mot de passe: ' + (error as Error).message,
+      );
     }
   };
 
@@ -86,22 +123,20 @@ const ProfilePage = () => {
           }}
         >
           <Box sx={{ mb: { xs: 2, sm: 0 } }}>
-            {authenticatedUser && (
-              <>
-                <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
-                  {authenticatedUser.firstName} {authenticatedUser.lastName}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {authenticatedUser.address}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {authenticatedUser.email}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {authenticatedUser.phoneNumber}
-                </Typography>
-              </>
-            )}
+            <>
+              <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+                {user?.firstName} {user?.lastName}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {user?.address}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {user?.email}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {user?.phoneNumber}
+              </Typography>
+            </>
           </Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             <OutlinedButton
@@ -113,13 +148,16 @@ const ProfilePage = () => {
           </Box>
         </Box>
       </Paper>
+      {successMessage && (
+        <Alert severity="success" sx={{ mt: 2 }} data-testid="success-alert">
+          {successMessage}
+        </Alert>
+      )}
 
       {showPasswordForm && (
         <Paper elevation={0} sx={{ p: 3, mt: 4 }}>
           {authenticatedUser && (
-            <>
-              <PasswordForm onSubmit={handleChangePassword} />
-            </>
+            <PasswordForm onSubmit={handleChangePassword} />
           )}
         </Paper>
       )}

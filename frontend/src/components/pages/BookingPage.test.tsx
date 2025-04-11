@@ -1,25 +1,21 @@
 import { describe, beforeEach, test, vi, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import BookingPage from './BookingPage';
+import '@testing-library/jest-dom';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
-import { getAuthenticatedUser } from '../../utils/session';
 import { MemoryRouter } from 'react-router-dom';
+import { UserContext } from '../../contexts/UserContext';
 
-vi.mock('../../utils/session', () => ({
-  getAuthenticatedUser: vi.fn(),
-}));
-
-vi.mock('../../models/BookingModel', () => ({
-  postFinalize: vi.fn().mockResolvedValue({ success: true }),
-}));
-
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom');
-  return {
-    ...actual,
-    useNavigate: vi.fn(() => vi.fn()),
-  };
+const mockFinalizeBasket = vi.fn().mockImplementation(async () => {
+  return { success: true };
 });
+const mockClearBasket = vi.fn();
+
+const mockedAuthenticatedUser = {
+  firstName: 'John',
+  token: 'dummyToken',
+  role: 'customer',
+};
 
 const mockBasket = [
   {
@@ -45,11 +41,6 @@ const mockBasket = [
     quantity: 2,
   },
 ];
-const authenticatedUser = {
-  email: 'testuser',
-  firstName: 'Test',
-  token: 'testtoken',
-};
 
 describe('BookingPage', () => {
   beforeEach(() => {
@@ -57,77 +48,66 @@ describe('BookingPage', () => {
     vi.spyOn(window, 'alert').mockImplementation(() => {});
   });
 
-  // test('renders a message if the user is not authenticated', () => {
-  //   vi.mocked(getAuthenticatedUser).mockReturnValue(undefined);
-  //   vi.mocked(useBasketStore).mockReturnValue({
-  //     basket: [],
-  //     clearBasket: vi.fn(),
-  //   });
-  //   render(
-  //     <MemoryRouter>
-  //       <BookingPage />
-  //     </MemoryRouter>,
-  //   );
-  //   expect(screen.getByText(/Vous devez être connecté./i)).toBeTruthy();
-  // });
-
-  test('renders batchs in the basket', () => {
-    vi.mocked(getAuthenticatedUser).mockReturnValue(authenticatedUser);
+  const renderPage = ({
+    basket = mockBasket,
+    authenticatedUser = mockedAuthenticatedUser,
+    isReady = true,
+  }: {
+    basket?: typeof mockBasket;
+    authenticatedUser?: typeof mockedAuthenticatedUser | undefined;
+    isReady?: boolean;
+  } = {}) => {
     render(
-      <BasketContext.Provider
-        value={{
-          basket: mockBasket,
-          clearBasket: vi.fn(),
-          addToBasket: vi.fn(),
-          removeFromBasket: vi.fn(),
-          updateQuantity: vi.fn(),
-        }}
-      >
-        <MemoryRouter>
-          <BookingPage />
-        </MemoryRouter>
-      </BasketContext.Provider>,
+      <MemoryRouter>
+        <UserContext.Provider
+          value={{
+            authenticatedUser,
+            isReady,
+            clearUser: vi.fn(),
+            getProfile: vi.fn(),
+            registerUser: vi.fn(),
+            loginUser: vi.fn(),
+            changePassword: vi.fn(),
+          }}
+        >
+          <BasketContext.Provider
+            value={{
+              basket,
+              clearBasket: mockClearBasket,
+              finalizeBasket: mockFinalizeBasket,
+              addToBasket: vi.fn(),
+              removeFromBasket: vi.fn(),
+              updateQuantity: vi.fn(),
+            }}
+          >
+            <BookingPage />
+          </BasketContext.Provider>
+        </UserContext.Provider>
+      </MemoryRouter>,
     );
-    expect(screen.getByText(/Carottes/i)).toBeTruthy();
+  };
+
+  test('affiche message si panier vide', () => {
+    renderPage({ authenticatedUser: mockedAuthenticatedUser, basket: [] });
+
+    expect(screen.getByText(/Votre panier est vide/i)).toBeInTheDocument();
   });
 
-  test('renders a message if the basket is empty', () => {
-    vi.mocked(getAuthenticatedUser).mockReturnValue(authenticatedUser);
-    render(
-      <BasketContext.Provider
-        value={{
-          basket: [],
-          clearBasket: vi.fn(),
-          addToBasket: vi.fn(),
-          removeFromBasket: vi.fn(),
-          updateQuantity: vi.fn(),
-        }}
-      >
-        <MemoryRouter>
-          <BookingPage />
-        </MemoryRouter>
-      </BasketContext.Provider>,
-    );
-    expect(screen.getByText(/Votre panier est vide/i)).toBeTruthy();
+  test('affiche les produits du panier', () => {
+    renderPage({
+      authenticatedUser: mockedAuthenticatedUser,
+      basket: mockBasket,
+    });
+
+    expect(screen.getByText(/Carottes/i)).toBeInTheDocument();
   });
 
   test('prevents confirmation when no pickup date is selected', async () => {
-    vi.mocked(getAuthenticatedUser).mockReturnValue(authenticatedUser);
-    render(
-      <BasketContext.Provider
-        value={{
-          basket: mockBasket,
-          clearBasket: vi.fn(),
-          addToBasket: vi.fn(),
-          removeFromBasket: vi.fn(),
-          updateQuantity: vi.fn(),
-        }}
-      >
-        <MemoryRouter>
-          <BookingPage />
-        </MemoryRouter>
-      </BasketContext.Provider>,
-    );
+    renderPage({
+      authenticatedUser: mockedAuthenticatedUser,
+      basket: mockBasket,
+    });
+
     fireEvent.click(screen.getByText(/Confirmer la réservation/i));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(window.alert).toHaveBeenCalledWith(
@@ -135,157 +115,39 @@ describe('BookingPage', () => {
     );
   });
 
-  test('prevents confirmation when pickup date is not a weekday', () => {
-    vi.mocked(getAuthenticatedUser).mockReturnValue(authenticatedUser);
-    render(
-      <BasketContext.Provider
-        value={{
-          basket: mockBasket,
-          clearBasket: vi.fn(),
-          addToBasket: vi.fn(),
-          removeFromBasket: vi.fn(),
-          updateQuantity: vi.fn(),
-        }}
-      >
-        <MemoryRouter>
-          <BookingPage />
-        </MemoryRouter>
-      </BasketContext.Provider>,
-    );
+  test('prevents confirmation when its not tuesday or thursday ', () => {
+    const mockAlert = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+    renderPage({
+      authenticatedUser: mockedAuthenticatedUser,
+      basket: mockBasket,
+    });
+
     fireEvent.change(screen.getByLabelText(/Date de récupération/i), {
-      target: { value: '2025-04-13' }, // Samedi
+      target: { value: '2025-04-13' }, // Dimanche
     });
     fireEvent.click(screen.getByText(/Confirmer la réservation/i));
-    expect(window.alert).toHaveBeenCalledWith(
-      'La date de réservation doit être un jour de semaine (lundi au vendredi).',
+
+    expect(mockAlert).toHaveBeenCalledWith(
+      'La date de réservation doit être un mardi ou jeudi.',
     );
   });
 
-  test('prevents confirmation when pickup date is in the past', () => {
-    vi.mocked(getAuthenticatedUser).mockReturnValue(authenticatedUser);
-    render(
-      <BasketContext.Provider
-        value={{
-          basket: mockBasket,
-          clearBasket: vi.fn(),
-          addToBasket: vi.fn(),
-          removeFromBasket: vi.fn(),
-          updateQuantity: vi.fn(),
-        }}
-      >
-        <MemoryRouter>
-          <BookingPage />
-        </MemoryRouter>
-      </BasketContext.Provider>,
-    );
+  test('prevents confirmations if its in the past', () => {
+    const mockAlert = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+    renderPage({
+      authenticatedUser: mockedAuthenticatedUser,
+      basket: mockBasket,
+    });
+
     fireEvent.change(screen.getByLabelText(/Date de récupération/i), {
-      target: { value: '2023-01-02' }, // Date dans le passé
+      target: { value: '2025-02-04' }, // date passée
     });
     fireEvent.click(screen.getByText(/Confirmer la réservation/i));
-    expect(window.alert).toHaveBeenCalledWith(
+
+    expect(mockAlert).toHaveBeenCalledWith(
       'La date de réservation doit être dans le futur.',
     );
   });
-
-  // test('calls postFinalize with the correct reservation data', () => {
-  //   vi.mocked(getAuthenticatedUser).mockReturnValue(authenticatedUser);
-  //   render(
-  //     <BasketContext.Provider
-  //       value={{
-  //         basket: mockBasket,
-  //         clearBasket: vi.fn(),
-  //         addToBasket: vi.fn(),
-  //         removeFromBasket: vi.fn(),
-  //         updateQuantity: vi.fn(),
-  //       }}
-  //     >
-  //       <MemoryRouter>
-  //         <BookingPage />
-  //       </MemoryRouter>
-  //     </BasketContext.Provider>,
-  //   );
-  //   fireEvent.change(screen.getByLabelText(/Date de récupération/i), {
-  //     target: { value: '2025-04-14' },
-  //   });
-  //   fireEvent.click(screen.getByText(/Confirmer la réservation/i));
-  //   expect(postFinalize).toHaveBeenCalledWith({
-  //     products: [{ id: '2', quantity: 2 }],
-  //     retrievalDate: '2025-04-14',
-  //   });
-  // });
-
-  // test('clears the basket after confirmation', async () => {
-  //   vi.mocked(getAuthenticatedUser).mockReturnValue(authenticatedUser);
-  //   const clearBasketMock = vi.fn();
-  //   render(
-  //     <BasketContext.Provider
-  //       value={{
-  //         basket: mockBasket,
-  //         clearBasket: clearBasketMock,
-  //         addToBasket: vi.fn(),
-  //         removeFromBasket: vi.fn(),
-  //         updateQuantity: vi.fn(),
-  //       }}
-  //     >
-  //       <MemoryRouter>
-  //         <BookingPage />
-  //       </MemoryRouter>
-  //     </BasketContext.Provider>,
-  //   );
-  //   const navigateMock = vi.fn();
-  //   vi.mocked(useNavigate).mockReturnValue(navigateMock);
-  //   fireEvent.change(screen.getByLabelText(/Date de récupération/i), {
-  //     target: { value: '2025-04-14' },
-  //   });
-  //   fireEvent.click(screen.getByText(/Confirmer la réservation/i));
-  //   await new Promise((r) => setTimeout(r, 0));
-  //   expect(postFinalize).toHaveBeenCalledWith({
-  //     products: [{ id: '2', quantity: '2' }],
-  //     retrievalDate: '2025-04-14',
-  //     },
-  //     authenticatedUser.token,
-  //   );
-  //   expect(clearBasketMock).toHaveBeenCalled();
-  //   expect(navigateMock).toHaveBeenCalledWith('/');
-  // });
-
-  // test('navigates to the home page after confirmation', async () => {
-  //   vi.mocked(getAuthenticatedUser).mockReturnValue(authenticatedUser);
-  //   render(
-  //     <BasketContext.Provider
-  //       value={{
-  //         basket: mockBasket,
-  //         clearBasket: vi.fn(),
-  //         addToBasket: vi.fn(),
-  //         removeFromBasket: vi.fn(),
-  //         updateQuantity: vi.fn(),
-  //       }}
-  //     >
-  //       <MemoryRouter>
-  //         <BookingPage />
-  //       </MemoryRouter>
-  //     </BasketContext.Provider>,
-  //   );
-  //   const navigateMock = vi.fn();
-  //   vi.mocked(useNavigate).mockReturnValue(navigateMock);
-  //   fireEvent.change(screen.getByLabelText(/Date de récupération/i), {
-  //     target: { value: '2025-04-14' }, // Date valide
-  //   });
-  //   fireEvent.click(screen.getByText(/Confirmer la réservation/i));
-
-  //   await new Promise((r) => setTimeout(r, 0));
-  //   expect(postFinalize).toHaveBeenCalledWith({
-  //     products: [{ id: '2', quantity: '2' }],
-  //     retrievalDate: '2025-04-14',
-  //     },
-  //     'dummyToken',
-  //   );
-
-  //   await waitFor(
-  //     () => {
-  //       expect(navigateMock).toHaveBeenCalledWith('/');
-  //     },
-  //     { timeout: 3000 },
-  //   );
-  // });
 });

@@ -1,0 +1,63 @@
+interface Photo {
+  url?: string | undefined;
+  imageFile?: File | undefined;
+}
+interface Product {
+  name: string;
+  description: string;
+  unit: string;
+  type: string;
+}
+
+// homepage
+interface Batch {
+  id: number;
+  photoUrl: string;
+  unitPrice: number;
+  availableQuantity: number;
+  name: string;
+  description: string;
+  unit: string;
+  type: string;
+}
+// producter page
+interface ProducerBatch {
+  id: number;
+  product: Product;
+  unitPrice: number;
+  stock: number;
+  soldQuantity: number;
+  reservedQuantity: number;
+  status: string;
+  photo: Photo;
+}
+
+interface BatchProposal {
+  product: Product;
+  photoUrl?: string | undefined;
+  photoFile?: File | undefined;
+  unitPrice: string;
+  availabilityDate: string;
+  quantity: string;
+}
+
+type batchestatus = 'all' | 'active' | 'past';
+
+interface BatchContextType {
+  createbatch: (batch: BatchProposal) => void;
+  fetchProductsByName: (name: string) => Promise<Product[] | []>;
+  getMybatches: (filtre: batchestatus) => Promise<ProducerBatch[] | []>;
+  getAllImages: (name: string) => Promise<string[] | []>;
+  uploadNewImage: (name: number, file: File) => void;
+  updateImage: (name: number, pictureUrl: string) => void;
+  getAllbatches: () => Promise<Batch[] | []>;
+}
+export type {
+  Batch,
+  BatchProposal,
+  Product,
+  Photo,
+  BatchContextType,
+  batchestatus,
+  ProducerBatch,
+};

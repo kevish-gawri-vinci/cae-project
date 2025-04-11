@@ -23,22 +23,8 @@ const NavBar = () => {
     >
       <Toolbar>
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
-          <img src={logo} alt="Logo" style={{ height: 125 }} />
+          <img src={logo} alt="Logo" style={{ height: 120 }} />
         </Button>
-        {/* <Button
-          size="large"
-          color="inherit"
-          onClick={() => navigate('/')}
-          sx={{ fontSize: '1.25rem' }}
-        >
-          Accueil
-        </Button> */}
-        {/* <Button color="inherit" onClick={() => navigate('/productPage')}>
-          Produits
-        </Button>
-        <Button color="inherit" onClick={() => navigate('/productPageById')}>
-          puoductById
-        </Button> */}
         {authenticatedUser ? (
           role === 'manager' ? (
             <>

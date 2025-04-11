@@ -255,6 +255,8 @@ describe('RegisterPage', () => {
       loginUser: vi.fn(),
       clearUser: vi.fn(),
       changePassword: vi.fn(),
+      getProfile: vi.fn(),
+      isReady: true,
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 

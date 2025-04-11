@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Batch } from '../../types/basketTypes';
 import {
   Button,
   ButtonGroup,
@@ -11,13 +10,15 @@ import {
 import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { useContext } from 'react';
 import { BasketContextType } from '../../types/basketTypes.ts';
+import { Batch } from '../../types/batchTypes.ts';
+import { b } from 'vitest/dist/chunks/suite.qtkXWc6R.js';
 
 interface OneProduitProps {
   batch: Batch;
 }
 
 const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
-  const { basket, updateQuantity } =
+  const { basket, updateQuantity, removeFromBasket } =
     useContext<BasketContextType>(BasketContext);
   const [quantity, setQuantity] = useState(1);
 
@@ -28,17 +29,25 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
     }
   }, [basket, batch.id]);
 
-  if (!batch || !batch.product) {
+  if (!batch) {
     console.warn('Données batch invalides :', batch);
     return <Typography variant="body1">Produit non disponible</Typography>;
   }
+
+  const setAndUpdateQuantity = (newQuantity: number) => {
+    if (newQuantity < 1) {
+      removeFromBasket(batch.id);
+    } else if (newQuantity <= batch.availableQuantity) {
+      setQuantity(newQuantity);
+      updateQuantity(batch.id, newQuantity);
+    }
+  };
+
   const increaseQuantity = () => {
-    setQuantity((q) => q + 1);
-    updateQuantity(batch.id, quantity + 1);
+    setAndUpdateQuantity(quantity + 1);
   };
   const decreaseQuantity = () => {
-    setQuantity((q) => (q > 1 ? q - 1 : 1));
-    updateQuantity(batch.id, quantity - 1);
+    setAndUpdateQuantity(quantity - 1);
   };
 
   return (
@@ -53,13 +62,13 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
     >
       <CardMedia
         component="img"
-        image={batch.photo.url}
-        alt={batch.product.name}
+        image={batch.photoUrl}
+        alt={batch.name}
         sx={{ width: 100, height: 100, marginRight: 2, borderRadius: 1 }}
       />
       <CardContent sx={{ flex: 1 }}>
-        <Typography variant="h6">{batch.product.name}</Typography>
-        <Typography variant="body2">{batch.product.description}</Typography>
+        <Typography variant="h6">{batch.name}</Typography>
+        <Typography variant="body2">{batch.description}</Typography>
         <Typography variant="body1">Prix: {batch.unitPrice}€</Typography>
       </CardContent>
       <ButtonGroup variant="outlined" size="small">
@@ -77,6 +86,7 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
         </Typography>
         <Button
           onClick={increaseQuantity}
+          disabled={quantity >= batch.availableQuantity}
           sx={{ backgroundColor: 'primary.main', color: 'black' }}
         >
           +

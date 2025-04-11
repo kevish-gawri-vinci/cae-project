@@ -6,6 +6,7 @@ import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.services.ProductService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,8 +1,12 @@
-import { BatchProposal } from '../types/types';
+import { BatchProposal, batchestatus } from '../types/batchTypes';
 
-const API_BASE_URL = 'api/batches';
+const API_BASE_URL = '/api/batches';
+const API_BASE_URL_IMAGE = '/api/photos';
 
-export const createBatch = async (data: BatchProposal, token: string) => {
+export const createbatcheservice = async (
+  data: BatchProposal,
+  token: string,
+) => {
   console.log('Creating a batch ', data);
   const formData = new FormData();
   if (data.photoFile) {
@@ -41,11 +45,36 @@ export const createBatch = async (data: BatchProposal, token: string) => {
   }
 };
 
-export const fetchProductsByName = async (name: string, token: string) => {
-  const apiUrl = 'api/products/search';
+export const fetchProductsByNameService = async (
+  name: string,
+  token: string,
+) => {
   const encodedName = encodeURI(name);
   try {
-    const response = await fetch(`${apiUrl}?name=${encodedName}`, {
+    const response = await fetch(`${API_BASE_URL}?name=${encodedName}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) throw new Error(await response.text());
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Erreur lors de la récupération des lots:', error);
+    throw error;
+  }
+};
+
+export const getMybatchesService = async (
+  token: string,
+  filtre: batchestatus,
+) => {
+  const encodedName = encodeURI(filtre);
+  try {
+    const response = await fetch(`${API_BASE_URL}?type=${encodedName}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -62,3 +91,100 @@ export const fetchProductsByName = async (name: string, token: string) => {
     throw error;
   }
 };
+
+export const getAllImagesService = async (name: string, token: string) => {
+  console.log('name:', encodeURIComponent(name));
+  try {
+    const response = await fetch(
+      `${API_BASE_URL_IMAGE}?name=${encodeURIComponent(name)}`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+    if (!response.ok) throw new Error(await response.text());
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Erreur lors de la récupération des images:', error);
+    throw error;
+  }
+};
+
+export const uploadNewImageService = async (
+  id: number,
+  image: File,
+  token: string,
+) => {
+  const formData = new FormData();
+  formData.append('file', image);
+  formData.append('id', id.toString());
+
+  try {
+    const response = await fetch(`${API_BASE_URL_IMAGE}/upload`, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) throw new Error(await response.text());
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Erreur lors de l'ajout de l'image:", error);
+    throw error;
+  }
+};
+
+export const updateImageService = async (
+  id: number,
+  pictureUrl: string,
+  token: string,
+) => {
+  try {
+    const response = await fetch(`${API_BASE_URL_IMAGE}/update`, {
+      method: 'PUT',
+      body: JSON.stringify({ id, pictureUrl }),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    console.log(JSON.stringify({ id, pictureUrl }));
+
+    if (!response.ok) throw new Error(await response.text());
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Erreur lors de la mise à jour de l'image:", error);
+    throw error;
+  }
+};
+
+export const getAllbatchesService = async (token: string) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/in-sale`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) throw new Error(await response.text());
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Erreur lors de la récupération des lots:', error);
+    throw error;
+  }
+}

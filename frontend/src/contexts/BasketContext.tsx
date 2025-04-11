@@ -2,13 +2,20 @@ import {
   createContext,
   useState,
   ReactNode,
-  useEffect,
   useContext,
+  useEffect,
 } from 'react';
 
-import { Batch, BasketContextType, BasketBatch } from '../types/basketTypes';
+import {
+  BasketContextType,
+  BasketBatch,
+  Reservation,
+} from '../types/basketTypes';
+import { batch } from '../types/batchTypes';
 
 import { UserContext } from './UserContext';
+import { UserContextType } from '../types/types';
+import { postFinalizeService } from '../models/BookingService';
 
 const defaultBasketContext: BasketContextType = {
   basket: [],
@@ -16,28 +23,32 @@ const defaultBasketContext: BasketContextType = {
   removeFromBasket: () => {},
   clearBasket: () => {},
   updateQuantity: () => {},
+  finalizeBasket: async () => {},
 };
 
 const BasketContext = createContext<BasketContextType>(defaultBasketContext);
 
 const BasketContextProvider = ({ children }: { children: ReactNode }) => {
-  const { authenticatedUser } = useContext(UserContext);
-  const [basket, setBasket] = useState<BasketBatch[]>(() => {
-    const storedBasket = localStorage.getItem('basket');
-    return authenticatedUser?.role === 'customer' && storedBasket
-      ? JSON.parse(storedBasket)
-      : [];
-  });
+  const { authenticatedUser } = useContext<UserContextType>(UserContext);
+  const [basket, setBasket] = useState<BasketBatch[]>([]);
 
   useEffect(() => {
-    if (authenticatedUser && authenticatedUser.role === 'customer') {
-      localStorage.setItem('basket', JSON.stringify(basket)); // Sauvegarde le panier uniquement si un utilisateur est connecté
-    } else {
-      localStorage.removeItem('basket'); // Supprime le panier si l'utilisateur se déconnecte
+    if (!authenticatedUser || authenticatedUser?.role !== 'customer') {
+      setBasket([]);
+      return;
+    }
+
+    const storedBasket = localStorage.getItem('basket');
+    setBasket(storedBasket ? JSON.parse(storedBasket) : []);
+  }, [authenticatedUser]);
+
+  useEffect(() => {
+    if (authenticatedUser?.role === 'customer') {
+      localStorage.setItem('basket', JSON.stringify(basket));
     }
   }, [basket, authenticatedUser]);
 
-  const addToBasket = (newBatch: Batch) => {
+  const addToBasket = (newBatch: batch, quantity: number) => {
     setBasket((prev) => {
       const exists = prev.some(
         (basketBatch) => basketBatch.batch.id === newBatch.id,
@@ -46,7 +57,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
         alert('Ce produit est déjà dans le panier !');
         return prev;
       }
-      return [...prev, { batch: newBatch, quantity: 1 }];
+      return [...prev, { batch: newBatch, quantity: quantity }];
     });
   };
 
@@ -71,12 +82,34 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
+  const finalizeBasket = async (reservation: Reservation) => {
+    if (!authenticatedUser) {
+      alert('Vous devez être connecté pour finaliser votre réservation.');
+      return;
+    }
+    try {
+      const token = authenticatedUser.token;
+      const response = await postFinalizeService(reservation, token);
+      if (response.ok) {
+        alert('Réservation finalisée avec succès !');
+        clearBasket();
+      } else {
+        const errorText = await response.text();
+        alert(`Erreur lors de la finalisa réservation: ${errorText}`);
+      }
+    } catch (error) {
+      console.error('Erreur lors de la réservation:', error);
+      alert('Une erreur est survenue lors de la réservation.');
+    }
+  };
+
   const myContext: BasketContextType = {
     basket,
     addToBasket,
     removeFromBasket,
     clearBasket,
     updateQuantity,
+    finalizeBasket,
   };
 
   return (

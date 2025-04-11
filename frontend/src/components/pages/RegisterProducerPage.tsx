@@ -10,13 +10,12 @@ import {
   CircularProgress,
   Stack,
 } from '@mui/material';
-import { registerNewProducer } from '../../models/managerActionsModel';
 import './index.css';
 import { UserContext } from '../../contexts/UserContext';
 
 const RegisterProducerPage = () => {
   const navigate = useNavigate();
-  const { authenticatedUser } = useContext(UserContext);
+  const { authenticatedUser, registerNewProducer } = useContext(UserContext);
   if (authenticatedUser?.role != 'manager') {
     navigate('/login');
   }
@@ -168,7 +167,7 @@ const RegisterProducerPage = () => {
     console.log('Utilisateur enregistré:', userData);
     setIsLoading(true);
     try {
-      await registerNewProducer(userData, authenticatedUser?.token || '');
+      await registerNewProducer(userData);
       setIsSuccessful(true);
       setTimeout(() => {
         setIsLoading(false);

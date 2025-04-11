@@ -1,16 +1,16 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzQxNzA5MCwiZXhwIjoxNzQzNTAzNDkwfQ.RdzfpTBkflEAjAM_TLG7jcKIxegQUT9QlbC6DZy0iAY
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVzdC5jb20iLCJpYXQiOjE3NDM2Nzk2NjAsImV4cCI6MTc0Mzc2NjA2MH0.hTmttM0Q0nGdpW7iNG_b1pTHSmULe9er8Ym2eEryzEI
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
 
 {
-  "email": "producer@poirre.com",
-  "password": "aapalsas"
+  "email": "producer@test.com",
+  "password": "Password123!"
 }
 
 ### Get pictures by name
-GET {{BASE_URL}}/photos/get?param=banane
+GET {{BASE_URL}}/photos/get?param=carote
 Authorization: Bearer {{ProducerToken}}
 
 ### Update the link of an image
@@ -19,6 +19,6 @@ Authorization: Bearer {{ProducerToken}}
 Content-Type: application/json
 
 {
-  "id": "0",
-  "pictureUrl": "http://google.com"
+  "id": 4,
+  "pictureUrl": "https://media.istockphoto.com/id/1362967556/fr/vectoriel/ligne-dor%C3%A9e-ic%C3%B4ne-carotte-isol%C3%A9e-sur-fond-noir-vecteur.jpg?s=612x612&w=0&k=20&c=7HkA2l9wkOrVRrg0EMlO9cZwGo8Ri2NQSGwig7UYJRE="
 }
