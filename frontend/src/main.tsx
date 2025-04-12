@@ -17,7 +17,7 @@ import ProductPage from './components/pages/ProductPage.tsx';
 import AddBatchPage from './components/pages/AddBatchPage.tsx';
 import RegisterManagerPage from './components/pages/RegisterManagerPage.tsx';
 import RegisterProducerPage from './components/pages/RegisterProducerPage.tsx';
-import DashBoardPage from './components/pages/DashBoardPage.tsx';
+import DashBoardPage from './components/pages/DashboardPage.tsx';
 import { VolunteerPage } from './components/pages/VolunteerPage.tsx';
 
 const router = createBrowserRouter([
