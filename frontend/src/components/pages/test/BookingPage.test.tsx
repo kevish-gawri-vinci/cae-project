@@ -1,10 +1,10 @@
 import { describe, beforeEach, test, vi, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import BookingPage from './BookingPage';
+import BookingPage from '../BookingPage';
 import '@testing-library/jest-dom';
-import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { BasketContext } from '../../../contexts/BasketContext.tsx';
 import { MemoryRouter } from 'react-router-dom';
-import { UserContext } from '../../contexts/UserContext';
+import { UserContext } from '../../../contexts/UserContext';
 
 const mockFinalizeBasket = vi.fn().mockImplementation(async () => {
   return { success: true };
