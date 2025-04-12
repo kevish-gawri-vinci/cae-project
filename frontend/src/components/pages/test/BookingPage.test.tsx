@@ -6,7 +6,6 @@ import { BasketContext } from '../../../contexts/BasketContext.tsx';
 import { MemoryRouter } from 'react-router-dom';
 import { UserContext } from '../../../contexts/UserContext';
 
-
 const mockFinalizeBasket = vi.fn().mockImplementation(async () => {
   return { success: true };
 });

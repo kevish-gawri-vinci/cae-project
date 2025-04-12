@@ -254,7 +254,7 @@ describe('RegisterPage', () => {
       registerUser: registerUserMock,
       loginUser: vi.fn(),
       clearUser: vi.fn(),
-      changePassword: vi.fn(), 
+      changePassword: vi.fn(),
       getProfile: vi.fn(),
       isReady: true,
       registerNewManager: vi.fn(),

@@ -20,7 +20,7 @@ interface ProductCardProps {
 const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
-  const [quantity, setQuantity] = useState(1);;
+  const [quantity, setQuantity] = useState(1);
 
   const setAndUpdateQuantity = (newQuantity: number) => {
     if (newQuantity < 1) {

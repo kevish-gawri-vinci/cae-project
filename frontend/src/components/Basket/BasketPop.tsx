@@ -85,7 +85,7 @@ const BasketPopover = () => {
             <Typography variant="body1">Votre panier est vide.</Typography>
           ) : (
             basket?.map((basketBatch: BasketBatch) => {
-              if (!basketBatch?.batch ) {
+              if (!basketBatch?.batch) {
                 return null; // Ignore this batch if it doesn't have the required properties
               }
 

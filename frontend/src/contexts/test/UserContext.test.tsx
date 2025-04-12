@@ -19,6 +19,7 @@ import {
   registerNewManagerService,
   registerNewProducerService,
 } from '../../models/managerActionsService';
+import { Token } from '@mui/icons-material';
 
 vi.mock('../../models/userServices', () => ({
   loginUserService: vi.fn(),
@@ -93,7 +94,7 @@ const TestComponent = () => {
     setError('');
     try {
       await changePassword('oldPassword', 'newPassword');
-    } catch (err: any) {
+    } catch (err: Error) {
       setError(err.message);
     }
   };
@@ -101,7 +102,7 @@ const TestComponent = () => {
     setError('');
     try {
       await getProfile();
-    } catch (err: any) {
+    } catch (err: Error) {
       setError(err.message);
     }
   };
@@ -112,7 +113,7 @@ const TestComponent = () => {
     setError('');
     try {
       await registerNewManager(dummyUser);
-    } catch (err: any) {
+    } catch (err: Error) {
       setError(err.message);
     }
   };
@@ -120,7 +121,7 @@ const TestComponent = () => {
     setError('');
     try {
       await registerNewProducer(newProducer);
-    } catch (err: any) {
+    } catch (err: Error) {
       setError(err.message);
     }
   };
@@ -198,49 +199,47 @@ describe('UserContext', () => {
 
   test('changePassword should call changePasswordService', async () => {
     (changePasswordService as Mock).mockResolvedValue(undefined);
-
     const authenticatedUser = {
       role: 'customer',
       firstName: 'John',
       token: 'abc123',
     };
 
-    const mockChangePassword = vi
-      .fn()
-      .mockImplementation(async (oldPassword, newPassword) => {
-        await changePasswordService(
-          oldPassword,
-          newPassword,
-          authenticatedUser.token,
-        );
-      });
-      const TestComponent2 = () => {
-        const [oldPassword, setOldPassword] = useState('');
-        const [newPassword, setNewPassword] = useState('');
-    
-        const handleSubmit = async (e: React.FormEvent) => {
-          e.preventDefault();
-          await mockChangePassword(oldPassword, newPassword);
-        };
-    
-        return (
-          <form onSubmit={handleSubmit}>
-            <input
-              type="password"
-              placeholder="Old Password"
-              value={oldPassword}
-              onChange={(e) => setOldPassword(e.target.value)}
-            />
-            <input
-              type="password"
-              placeholder="New Password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-            <button type="submit">Change Password</button>
-          </form>
-        );
+    const changePassword = async (oldPassword: string, newPassword: string) => {
+      await changePasswordService(
+        oldPassword,
+        newPassword,
+        authenticatedUser.token,
+      );
+    };
+    const TestComponent2 = () => {
+      const { changePassword } = useContext<UserContextType>(UserContext);
+      const [oldPassword, setOldPassword] = useState('');
+      const [newPassword, setNewPassword] = useState('');
+
+      const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await changePassword(oldPassword, newPassword);
       };
+
+      return (
+        <form onSubmit={handleSubmit}>
+          <input
+            type="password"
+            placeholder="Old Password"
+            value={oldPassword}
+            onChange={(e) => setOldPassword(e.target.value)}
+          />
+          <input
+            type="password"
+            placeholder="New Password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+          />
+          <button type="submit">Change Password</button>
+        </form>
+      );
+    };
 
     render(
       <UserContext.Provider
@@ -249,7 +248,7 @@ describe('UserContext', () => {
           isReady: true,
           registerUser: vi.fn(),
           loginUser: vi.fn(),
-          changePassword: mockChangePassword,
+          changePassword,
           getProfile: vi.fn(),
           clearUser: vi.fn(),
           registerNewManager: vi.fn(),
@@ -260,15 +259,15 @@ describe('UserContext', () => {
       </UserContext.Provider>,
     );
 
-    fireEvent.change(screen.getByPlaceholderText('Old Password'), { target: { value: 'oldPassword' } });
-    fireEvent.change(screen.getByPlaceholderText('New Password'), { target: { value: 'newPassword' } });
+    fireEvent.change(screen.getByPlaceholderText('Old Password'), {
+      target: { value: 'oldPassword' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('New Password'), {
+      target: { value: 'newPassword' },
+    });
     fireEvent.click(screen.getByText('Change Password'));
 
     await waitFor(() => {
-      expect(mockChangePassword).toHaveBeenCalledWith(
-        'oldPassword',
-        'newPassword',
-      );
       expect(changePasswordService).toHaveBeenCalledWith(
         'oldPassword',
         'newPassword',
@@ -278,33 +277,30 @@ describe('UserContext', () => {
   });
 
   test('getProfile should call getProfileService', async () => {
-    const mockProfile = {
+    const mockProfile: Profile = {
       firstName: 'John',
       lastName: 'Doe',
       email: 'jhon@test.com',
       phoneNumber: '0123456789',
       address: '123 rue Exemple',
     };
-    (getProfileService as Mock).mockResolvedValue(mockProfile);
-
-    const authenticatedUser = {
-      role: 'customer',
-      firstName: 'John',
-      token: 'abc123',
-    };
-
-    const mockGetProfile = vi.fn().mockImplementation(async () => {
-      return await getProfileService(authenticatedUser.token);
+    (getProfileService as Mock).mockImplementation(async (token: string) => {
+      if (token === '123abc') {
+        return mockProfile;
+      }
+      throw new Error('Invalid token');
     });
 
     const TestComponent2 = () => {
+      const { getProfile } = useContext<UserContextType>(UserContext);
+
       const [profile, setProfile] = useState<Profile | null>(null);
-  
+
       const handleGetProfile = async () => {
-        const data = await mockGetProfile();
+        const data = await getProfile();
         setProfile(data);
       };
-  
+
       return (
         <div>
           <button onClick={handleGetProfile}>Get Profile</button>
@@ -319,28 +315,15 @@ describe('UserContext', () => {
     };
 
     render(
-      <UserContext.Provider
-        value={{
-          authenticatedUser,
-          isReady: true,
-          registerUser: vi.fn(),
-          loginUser: vi.fn(),
-          changePassword: vi.fn(),
-          getProfile: mockGetProfile,
-          clearUser: vi.fn(),
-          registerNewManager: vi.fn(),
-          registerNewProducer: vi.fn(),
-        }}
-      >
+      <UserContextProvider>
         <TestComponent2 />
-      </UserContext.Provider>,
+      </UserContextProvider>,
     );
 
     fireEvent.click(screen.getByText('Get Profile'));
 
     await waitFor(() => {
-      expect(mockGetProfile).toHaveBeenCalled();
-      expect(getProfileService).toHaveBeenCalledWith('abc123');
+      expect(getProfileService).toHaveBeenCalledWith('123abc');
       expect(screen.getByText('John')).toBeInTheDocument();
       expect(screen.getByText('jhon@test.com')).toBeInTheDocument();
     });
@@ -647,5 +630,4 @@ describe('UserContext', () => {
     expect(clearAuthenticatedUser).not.toHaveBeenCalled();
     expect(screen.getByText('READY')).toBeInTheDocument();
   });
-
 });

@@ -48,7 +48,6 @@ describe('LoginPage', () => {
       isReady: true,
       registerNewManager: vi.fn(),
       registerNewProducer: vi.fn(),
-
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
