@@ -8,8 +8,13 @@ import {
   TextField,
   InputAdornment,
   Grid,
+  Card,
+  CardHeader,
+  CardContent,
+  Typography,
+  Box,
 } from '@mui/material';
-import Body from './Body.tsx';
+import Carrousel from './Carrousel.tsx';
 import SearchIcon from '@mui/icons-material/Search';
 import { useState } from 'react';
 // import { UserContextType } from '../../types/types.ts';
@@ -20,13 +25,9 @@ import ProductCardHomepage from '../Products/ProductCardHomepage.tsx';
 const HomePage = () => {
   // const { authenticatedUser } = useContext<UserContextType>(UserContext);
 
-  // État pour la recherche par nom
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedType, setSelectedType] = useState('');
 
-  // État pour le type sélectionné
-  const [selectedType, setSelectedType] = useState(''); // Valeur initiale vide ou un type par défaut
-
-  // Produits fictifs
   const batch1: Batch = {
     id: 0,
     name: 'Pommes Bio',
@@ -53,21 +54,19 @@ const HomePage = () => {
 
   const allProducts = [batch1, batch2];
 
-  // Filtrage des produits en fonction du searchTerm et du selectedType
   const filteredProducts = allProducts.filter((batch) => {
     const matchesSearch = batch.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
     const matchesType = selectedType
       ? batch.type.toLowerCase() === selectedType.toLowerCase()
-      : true; // Si aucun type sélectionné, ne filtre pas par type
+      : true;
     return matchesSearch && matchesType;
   });
 
   return (
     <Container sx={{ marginTop: '20px' }}>
       <Stack direction="row" spacing={2} alignItems="center">
-        {/* Sélecteur de type de produit */}
         <FormControl fullWidth>
           <InputLabel id="select-product-type" color="secondary">
             Type de produit
@@ -76,12 +75,11 @@ const HomePage = () => {
             labelId="select-product-type"
             id="select-type"
             label="ProductType"
-            value={selectedType} // L'état qui gère le type sélectionné
-            onChange={(e) => setSelectedType(e.target.value)} // Met à jour l'état lors du changement
+            value={selectedType}
+            onChange={(e) => setSelectedType(e.target.value)}
             color="secondary"
           >
-            <MenuItem value="">Tous</MenuItem>{' '}
-            {/* Option pour tous les types */}
+            <MenuItem value="">Tous</MenuItem>
             <MenuItem value="Légume">Légumes</MenuItem>
             <MenuItem value="Fruit">Fruits</MenuItem>
             <MenuItem value="Boulangerie">Boulangerie</MenuItem>
@@ -92,7 +90,6 @@ const HomePage = () => {
           </Select>
         </FormControl>
 
-        {/* Barre de recherche */}
         <TextField
           variant="outlined"
           placeholder="Rechercher un produit..."
@@ -110,7 +107,8 @@ const HomePage = () => {
         />
       </Stack>
 
-      {/* Affichage des produits filtrés */}
+      <Carrousel />
+
       <Grid container spacing={2} sx={{ marginTop: 2 }}>
         {filteredProducts.map((batch) => (
           <Grid item xs={12} sm={6} md={4} key={batch.id}>
@@ -119,7 +117,30 @@ const HomePage = () => {
         ))}
       </Grid>
 
-      <Body />
+      {/* Carte centrée avec les horaires */}
+      <Box display="flex" justifyContent="center" mt={4}>
+        <Card
+          sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}
+        >
+          <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire" />
+          <CardContent>
+            <Typography variant="body2" sx={{ color: 'secondary.main' }}>
+              Rue du Bon Terroir, 7, 6980 Valfontain, Belgique
+            </Typography>
+            <Typography variant="body2" sx={{ color: 'secondary.main' }}>
+              Heures d'ouverture du magasin :
+            </Typography>
+            <Typography
+              variant="body2"
+              sx={{ color: 'secondary.main' }}
+              marginTop={2}
+            >
+              - Mardi de 16h à 20h
+              <br />- Jeudi de 18h à 21h
+            </Typography>
+          </CardContent>
+        </Card>
+      </Box>
     </Container>
   );
 };

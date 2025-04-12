@@ -121,25 +121,6 @@ const Body = () => {
       </div>
       <br></br>
       <br></br>
-      <Card sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}>
-        <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire" />
-        <CardContent>
-          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-            Rue du Bon Terroir, 7, 6980 Valfontain, Belgique
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-            Heures d'ouverture du magasin :
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{ color: 'secondary.main' }}
-            marginTop={2}
-          >
-            - Mardi de 16h à 20h
-            <br />- Jeudi de 18h à 21h
-          </Typography>
-        </CardContent>
-      </Card>
       <br />
 
       <Snackbar
