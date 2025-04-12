@@ -187,4 +187,4 @@ export const getAllbatchesService = async (token: string) => {
     console.error('Erreur lors de la récupération des lots:', error);
     throw error;
   }
-}
+};

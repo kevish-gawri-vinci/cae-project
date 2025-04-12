@@ -17,7 +17,11 @@ import {
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
 import { useNavigate } from 'react-router-dom';
-import { BatchContextType, Product, BatchProposal } from '../../types/batchTypes';
+import {
+  BatchContextType,
+  Product,
+  BatchProposal,
+} from '../../types/batchTypes';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
 
