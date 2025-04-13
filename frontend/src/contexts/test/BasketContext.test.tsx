@@ -108,29 +108,29 @@ describe('BasketContext', () => {
 
   test('should add a batch to the basket', () => {
     render(
-        <UserContext.Provider
-          value={{
-            authenticatedUser: {
-              token: 'fake-token',
-              role: 'customer',
-              firstName: 'Test',
-            },
-            registerUser: vi.fn(),
-            loginUser: vi.fn(),
-            clearUser: vi.fn(),
-            changePassword: vi.fn(),
-            getProfile: vi.fn(),
-            registerNewManager: vi.fn(),
-            registerNewProducer: vi.fn(),
-            isReady: true,
-          }}
-        >
-          <BasketContextProvider>
-            <TestComponent />
-          </BasketContextProvider>
-          ,
-        </UserContext.Provider>,
-      );
+      <UserContext.Provider
+        value={{
+          authenticatedUser: {
+            token: 'fake-token',
+            role: 'customer',
+            firstName: 'Test',
+          },
+          registerUser: vi.fn(),
+          loginUser: vi.fn(),
+          clearUser: vi.fn(),
+          changePassword: vi.fn(),
+          getProfile: vi.fn(),
+          registerNewManager: vi.fn(),
+          registerNewProducer: vi.fn(),
+          isReady: true,
+        }}
+      >
+        <BasketContextProvider>
+          <TestComponent />
+        </BasketContextProvider>
+        ,
+      </UserContext.Provider>,
+    );
 
     const quantityInput = screen.getByPlaceholderText('Quantité');
     fireEvent.change(quantityInput, { target: { value: '2' } });
@@ -149,29 +149,29 @@ describe('BasketContext', () => {
 
   test('should remove a batch from the basket', () => {
     render(
-        <UserContext.Provider
-          value={{
-            authenticatedUser: {
-              token: 'fake-token',
-              role: 'customer',
-              firstName: 'Test',
-            },
-            registerUser: vi.fn(),
-            loginUser: vi.fn(),
-            clearUser: vi.fn(),
-            changePassword: vi.fn(),
-            getProfile: vi.fn(),
-            registerNewManager: vi.fn(),
-            registerNewProducer: vi.fn(),
-            isReady: true,
-          }}
-        >
-          <BasketContextProvider>
-            <TestComponent />
-          </BasketContextProvider>
-          ,
-        </UserContext.Provider>,
-      );
+      <UserContext.Provider
+        value={{
+          authenticatedUser: {
+            token: 'fake-token',
+            role: 'customer',
+            firstName: 'Test',
+          },
+          registerUser: vi.fn(),
+          loginUser: vi.fn(),
+          clearUser: vi.fn(),
+          changePassword: vi.fn(),
+          getProfile: vi.fn(),
+          registerNewManager: vi.fn(),
+          registerNewProducer: vi.fn(),
+          isReady: true,
+        }}
+      >
+        <BasketContextProvider>
+          <TestComponent />
+        </BasketContextProvider>
+        ,
+      </UserContext.Provider>,
+    );
 
     const quantityInput = screen.getByPlaceholderText('Quantité');
     fireEvent.change(quantityInput, { target: { value: '2' } });
@@ -191,29 +191,29 @@ describe('BasketContext', () => {
 
   test('should clear the basket', () => {
     render(
-        <UserContext.Provider
-          value={{
-            authenticatedUser: {
-              token: 'fake-token',
-              role: 'customer',
-              firstName: 'Test',
-            },
-            registerUser: vi.fn(),
-            loginUser: vi.fn(),
-            clearUser: vi.fn(),
-            changePassword: vi.fn(),
-            getProfile: vi.fn(),
-            registerNewManager: vi.fn(),
-            registerNewProducer: vi.fn(),
-            isReady: true,
-          }}
-        >
-          <BasketContextProvider>
-            <TestComponent />
-          </BasketContextProvider>
-          ,
-        </UserContext.Provider>,
-      );
+      <UserContext.Provider
+        value={{
+          authenticatedUser: {
+            token: 'fake-token',
+            role: 'customer',
+            firstName: 'Test',
+          },
+          registerUser: vi.fn(),
+          loginUser: vi.fn(),
+          clearUser: vi.fn(),
+          changePassword: vi.fn(),
+          getProfile: vi.fn(),
+          registerNewManager: vi.fn(),
+          registerNewProducer: vi.fn(),
+          isReady: true,
+        }}
+      >
+        <BasketContextProvider>
+          <TestComponent />
+        </BasketContextProvider>
+        ,
+      </UserContext.Provider>,
+    );
 
     const quantityInput = screen.getByPlaceholderText('Quantité');
     fireEvent.change(quantityInput, { target: { value: '2' } });
@@ -233,29 +233,29 @@ describe('BasketContext', () => {
 
   test('should update the quantity of a batch in the basket', () => {
     render(
-        <UserContext.Provider
-          value={{
-            authenticatedUser: {
-              token: 'fake-token',
-              role: 'customer',
-              firstName: 'Test',
-            },
-            registerUser: vi.fn(),
-            loginUser: vi.fn(),
-            clearUser: vi.fn(),
-            changePassword: vi.fn(),
-            getProfile: vi.fn(),
-            registerNewManager: vi.fn(),
-            registerNewProducer: vi.fn(),
-            isReady: true,
-          }}
-        >
-          <BasketContextProvider>
-            <TestComponent />
-          </BasketContextProvider>
-          ,
-        </UserContext.Provider>,
-      );
+      <UserContext.Provider
+        value={{
+          authenticatedUser: {
+            token: 'fake-token',
+            role: 'customer',
+            firstName: 'Test',
+          },
+          registerUser: vi.fn(),
+          loginUser: vi.fn(),
+          clearUser: vi.fn(),
+          changePassword: vi.fn(),
+          getProfile: vi.fn(),
+          registerNewManager: vi.fn(),
+          registerNewProducer: vi.fn(),
+          isReady: true,
+        }}
+      >
+        <BasketContextProvider>
+          <TestComponent />
+        </BasketContextProvider>
+        ,
+      </UserContext.Provider>,
+    );
 
     const quantityInput = screen.getByPlaceholderText('Quantité');
     fireEvent.change(quantityInput, { target: { value: '2' } });
@@ -321,16 +321,16 @@ describe('BasketContext', () => {
     fireEvent.click(finalizeButton);
 
     expect(postFinalizeService).toHaveBeenCalledWith(
-        {
-            retrievalDate: '2025-06-01',
-            products: [
-              {
-                id: '1',
-                quantity: '2',
-              },
-            ],
+      {
+        retrievalDate: '2025-06-01',
+        products: [
+          {
+            id: '1',
+            quantity: '2',
           },
-          'fake-token',
+        ],
+      },
+      'fake-token',
     );
 
     const message = await screen.findByText('Panier finalisé avec succès !');

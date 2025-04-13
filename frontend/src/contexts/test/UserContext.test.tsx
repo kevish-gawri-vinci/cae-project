@@ -518,9 +518,7 @@ describe('UserContext', () => {
     fireEvent.change(screen.getByPlaceholderText('New Password'), {
       target: { value: 'newPassword' },
     });
-    fireEvent.click(
-      screen.getByRole('button', { name: /Change Password/i }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: /Change Password/i }));
 
     await waitFor(() => {
       expect(changePasswordService).toHaveBeenCalledWith(
