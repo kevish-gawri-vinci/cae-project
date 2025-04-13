@@ -109,8 +109,12 @@ const TestComponent = () => {
     setError('');
     try {
       await loginUser(loginInput, true);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Une erreur inconnue est survenue.');
+      }
     }
   };
   const handleRegister = async (e: React.FormEvent) => {
@@ -118,8 +122,12 @@ const TestComponent = () => {
     setError('');
     try {
       await registerUser(registerInput);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Une erreur inconnue est survenue.');
+      }
     }
   };
   const handleChangePassword = async (e: React.FormEvent) => {
@@ -130,8 +138,12 @@ const TestComponent = () => {
         passwordChange.oldPassword,
         passwordChange.newPassword,
       );
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Une erreur inconnue est survenue.');
+      }
     }
   };
   const handleGetProfile = async () => {
@@ -139,8 +151,12 @@ const TestComponent = () => {
     try {
       const profileData = await getProfile();
       setProfile(profileData);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Une erreur inconnue est survenue.');
+      }
     }
   };
   const handleClearUser = () => {
@@ -151,8 +167,12 @@ const TestComponent = () => {
     setError('');
     try {
       await registerNewManager(managerInput);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Une erreur inconnue est survenue.');
+      }
     }
   };
   const handleRegisterNewProducer = async (e: React.FormEvent) => {
@@ -160,8 +180,12 @@ const TestComponent = () => {
     setError('');
     try {
       await registerNewProducer(producerInput);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Une erreur inconnue est survenue.');
+      }
     }
   };
 

@@ -7,6 +7,7 @@ import { Batch } from '../../types/batchTypes';
 import { postFinalizeService } from '../../models/BookingService';
 import { UserContext } from '../UserContext';
 import '@testing-library/jest-dom';
+import { E } from 'vitest/dist/chunks/environment.d8YfPkTm.js';
 
 vi.mock('../../models/BookingService', () => ({
   postFinalizeService: vi.fn(),
@@ -60,8 +61,12 @@ const TestComponent = () => {
     try {
       await finalizeBasket(bookingData);
       setFinalizeMessage('Panier finalisé avec succès !');
-    } catch (error: any) {
-      setFinalizeMessage('Erreur lors de la finalisation : ' + error.message);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setFinalizeMessage('Erreur lors de la finalisation : ' + error.message);
+      } else {
+        setFinalizeMessage('Erreur inconnue lors de la finalisation.');
+      }
     }
   };
   return (
