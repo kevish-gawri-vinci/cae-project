@@ -19,6 +19,7 @@ interface Batch {
   description: string;
   unit: string;
   type: string;
+  company?: string;
 }
 // producter page
 interface ProducerBatch {

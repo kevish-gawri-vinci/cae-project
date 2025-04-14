@@ -19,6 +19,7 @@ import RegisterManagerPage from './components/pages/RegisterManagerPage.tsx';
 import RegisterProducerPage from './components/pages/RegisterProducerPage.tsx';
 import DashBoardPage from './components/pages/DashboardPage.tsx';
 import { VolunteerPage } from './components/pages/VolunteerPage.tsx';
+import ManagerBatchPage from './components/pages/ManagerBatchPage.tsx';
 
 const router = createBrowserRouter([
   {
@@ -69,6 +70,10 @@ const router = createBrowserRouter([
         path: 'dashboard',
         element: <DashBoardPage />,
       },
+      {
+        path: 'managerBatch',
+        element: <ManagerBatchPage />,
+      }
     ],
   },
 ]);

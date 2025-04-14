@@ -25,6 +25,9 @@ const NavBar = () => {
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
           <img src={logo} alt="Logo" style={{ height: 120 }} />
         </Button>
+        <Button onClick={() => navigate('/managerBatch')} sx={{ padding: 0 }}>
+          <h1 style={{ color: 'white', fontSize: 40 }}>Manager Batch</h1>
+        </Button>
         {authenticatedUser ? (
           role === 'manager' ? (
             <>
