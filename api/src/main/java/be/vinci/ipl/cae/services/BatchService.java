@@ -222,6 +222,7 @@ public class BatchService {
     proposedBatch.setProducer(producer);
     proposedBatch.setProduct(product);
     proposedBatch.setPhoto(photo);
+    batchRepository.save(proposedBatch);
   }
 
   /**

@@ -32,7 +32,7 @@ const productTypes = [
   ['Viande', 'meat'],
   ['Boisson', 'drink'],
   ['Boulangerie', 'bakery'],
-  ['Autres', 'others'],
+  ['Autres', 'other'],
 ];
 const units = [
   ['Kilo', 'kg'],
