@@ -1,8 +1,13 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { Container, Typography, Button, TextField } from '@mui/material';
+import {
+  Container,
+  Typography,
+  Button,
+  TextField,
+  CircularProgress,
+} from '@mui/material';
 import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
-import { postFinalize } from '../../models/BookingModel';
 import { Reservation } from '../../types/basketTypes';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
@@ -10,17 +15,21 @@ import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { BasketContextType } from '../../types/basketTypes.ts';
 
 const BookingPage: React.FC = () => {
-  const { basket, clearBasket } = useContext<BasketContextType>(BasketContext);
+  const { basket, clearBasket, finalizeBasket } =
+    useContext<BasketContextType>(BasketContext);
   const navigate = useNavigate();
   const [pickupDate, setPickupDate] = useState<string>('');
-  const { authenticatedUser } = useContext<UserContextType>(UserContext);
+  const { authenticatedUser, isReady } =
+    useContext<UserContextType>(UserContext);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!authenticatedUser) {
-      alert('Vous devez être connecté pour accéder à cette page.');
-      navigate('/login');
+    if (!isReady) {
+      setLoading(true);
+    } else {
+      setLoading(false);
     }
-  }, [authenticatedUser, navigate]);
+  }, [isReady]);
 
   const verifieReservationDate = () => {
     if (!pickupDate) {
@@ -30,10 +39,8 @@ const BookingPage: React.FC = () => {
     const date = new Date(pickupDate);
     const dayOfWeek = date.getDay();
 
-    if (dayOfWeek < 1 || dayOfWeek > 5) {
-      alert(
-        'La date de réservation doit être un jour de semaine (lundi au vendredi).',
-      );
+    if (dayOfWeek != 2 && dayOfWeek != 4) {
+      alert('La date de réservation doit être un mardi ou jeudi.');
       setPickupDate('');
       return false;
     } else if (date.getTime() < Date.now()) {
@@ -65,10 +72,25 @@ const BookingPage: React.FC = () => {
       navigate('/login');
       return;
     }
-    await postFinalize(reservation, authenticatedUser.token);
+    await finalizeBasket(reservation);
     clearBasket();
     navigate('/');
   };
+  if (loading) {
+    return (
+      <Container
+        maxWidth="sm"
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '300px',
+        }}
+      >
+        <CircularProgress />
+      </Container>
+    );
+  }
 
   return (
     <Container sx={{ marginTop: 4 }}>

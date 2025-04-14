@@ -7,17 +7,17 @@ import App from './components/App/index.tsx';
 import HomePage from './components/Homepage/HomePage.tsx';
 import RegisterPage from './components/pages/RegisterPage.tsx';
 import LoginPage from './components/pages/LoginPage.tsx';
-import ProfilePage from './components/ProfilePage/ProfilePage.tsx';
+import ProfilePage from './components/pages/ProfilePage.tsx';
 import '@fontsource/roboto/700.css';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import theme from './themes.ts';
 import BookingPage from './components/pages/BookingPage.tsx';
-import ProductPage from './components/ProductorPage/ProductPage.tsx';
-import AddBatchPage from './components/AddBatchPage/AddBatchPage.tsx';
-import ProductById from './components/ProductById/ProductById.tsx';
+import ProductPage from './components/pages/ProductPage.tsx';
+import AddBatchPage from './components/pages/AddBatchPage.tsx';
 import RegisterManagerPage from './components/pages/RegisterManagerPage.tsx';
 import RegisterProducerPage from './components/pages/RegisterProducerPage.tsx';
+import DashBoardPage from './components/pages/DashboardPage.tsx';
 import { VolunteerPage } from './components/pages/VolunteerPage.tsx';
 
 const router = createBrowserRouter([
@@ -54,10 +54,6 @@ const router = createBrowserRouter([
         element: <AddBatchPage />,
       },
       {
-        path: 'productPageById',
-        element: <ProductById />,
-      },
-      {
         path: 'register/manager',
         element: <RegisterManagerPage />,
       },
@@ -68,6 +64,10 @@ const router = createBrowserRouter([
       {
         path: 'volunteer',
         element: <VolunteerPage />,
+      },
+      {
+        path: 'dashboard',
+        element: <DashBoardPage />,
       },
     ],
   },

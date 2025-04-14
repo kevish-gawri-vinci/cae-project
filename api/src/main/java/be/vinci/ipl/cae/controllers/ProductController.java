@@ -3,6 +3,7 @@ package be.vinci.ipl.cae.controllers;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.services.ProductService;
 import jakarta.validation.constraints.NotBlank;
+
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;

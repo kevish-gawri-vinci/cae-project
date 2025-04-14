@@ -1,8 +1,11 @@
 import { User, NewProducer } from '../types/types';
 
-const API_BASE_URL = 'api/';
+const API_BASE_URL = '/api';
 
-export const registerNewManager = async (newUser: User, token: string) => {
+export const registerNewManagerService = async (
+  newUser: User,
+  token: string,
+) => {
   console.log('RegisterUser utilisé');
   try {
     const response = await fetch(`${API_BASE_URL}auths/register/manager`, {
@@ -28,7 +31,7 @@ export const registerNewManager = async (newUser: User, token: string) => {
   }
 };
 
-export const registerNewProducer = async (
+export const registerNewProducerService = async (
   newUser: NewProducer,
   token: string,
 ) => {

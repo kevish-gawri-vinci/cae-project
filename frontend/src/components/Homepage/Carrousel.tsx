@@ -22,28 +22,25 @@ import lait from '../../assets/images/lait.png';
 
 const products = [
   {
-    title: 'La tomate Fandango',
-    subheader: 'Mise en vente le 18 mars 2025',
-    image: tomate,
+    name: 'La tomate Fandango',
+    photo: tomate,
     description:
       'La tomate Fandango est une variété de tomate qui produit des fruits de taille moyenne à grande, de couleur rouge vif. Elle est très appréciée pour sa saveur sucrée et sa chair juteuse.',
-    price: '1,50 €',
+    unitPrice: '1,50 €',
   },
   {
-    title: 'Steak de Wagyu de la ferme Shepard',
-    subheader: 'Mise en vente le 20 mars 2025',
-    image: wagyu,
+    name: 'Steak de Wagyu de la ferme Shepard',
+    photo: wagyu,
     description:
       'Le Wagyu est de la viande de boeuf japonaise réputée pour sa tendreté et son goût exceptionnel. Elle est riche en acides gras insaturés, ce qui lui confère une saveur unique et une texture fondante.',
-    price: '10€ / kg',
+    unitPrice: '10€ / kg',
   },
   {
-    title: 'Le lait de la ferme de la Shepard',
-    subheader: 'Mise en vente le 22 mars 2025',
-    image: lait,
+    name: 'Le lait de la ferme de la Shepard',
+    photo: lait,
     description:
       'Le lait de la ferme de la Shepard est un lait entier, riche en protéines et en calcium. Il est produit à partir de vaches élevées en plein air et nourries avec des aliments naturels.',
-    price: '1,20 € / pièce',
+    unitPrice: '1,20 € / pièce',
   },
 ];
 
@@ -94,12 +91,12 @@ const Body = () => {
                 color: 'secondary',
               }}
             >
-              <CardHeader title={product.title} subheader={product.subheader} />
+              <CardHeader title={product.name} />
               <CardMedia
                 component="img"
                 height="250"
-                image={product.image}
-                alt={product.title}
+                image={product.photo}
+                alt={product.name}
               />
               <CardContent>
                 <Typography variant="body2" sx={{ color: 'secondary.main' }}>
@@ -107,7 +104,7 @@ const Body = () => {
                 </Typography>
                 <br />
                 <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-                  Prix : {product.price}
+                  Prix : {product.unitPrice}
                 </Typography>
               </CardContent>
               <CardActions disableSpacing>
@@ -124,25 +121,6 @@ const Body = () => {
       </div>
       <br></br>
       <br></br>
-      <Card sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}>
-        <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire" />
-        <CardContent>
-          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-            Rue du Bon Terroir, 7, 6980 Valfontain, Belgique
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-            Heures d'ouverture du magasin :
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{ color: 'secondary.main' }}
-            marginTop={2}
-          >
-            - Mardi de 16h à 20h
-            <br />- Jeudi de 18h à 21h
-          </Typography>
-        </CardContent>
-      </Card>
       <br />
 
       <Snackbar

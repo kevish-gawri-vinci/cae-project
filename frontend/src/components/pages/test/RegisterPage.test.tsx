@@ -1,8 +1,8 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
-import RegisterPage from './RegisterPage';
-import { UserContext } from '../../contexts/UserContext';
+import RegisterPage from '../RegisterPage';
+import { UserContext } from '../../../contexts/UserContext';
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -118,9 +118,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins 8 caractères$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });
@@ -144,9 +142,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins une lettre majuscule$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });
@@ -170,9 +166,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins une lettre minuscule$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });
@@ -196,9 +190,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins un chiffre$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });
@@ -222,9 +214,7 @@ describe('RegisterPage', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /^Le mot de passe doit contenir au moins un caractère spécial$/i,
-        ),
+        screen.getByText(/^Le mot de passe ne correspond pas aux critères$/i),
       ).toBeTruthy();
     });
   });
@@ -265,6 +255,10 @@ describe('RegisterPage', () => {
       loginUser: vi.fn(),
       clearUser: vi.fn(),
       changePassword: vi.fn(),
+      getProfile: vi.fn(),
+      isReady: true,
+      registerNewManager: vi.fn(),
+      registerNewProducer: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 

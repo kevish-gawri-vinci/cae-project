@@ -1,4 +1,4 @@
-import React, { FormEvent, useContext, useState } from 'react';
+import React, { FormEvent, useContext, useEffect, useState } from 'react';
 import {
   Box,
   Button,
@@ -12,11 +12,18 @@ import {
   SelectChangeEvent,
   Divider,
   Autocomplete,
+  CircularProgress,
+  Container,
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
-import { createBatch, fetchProductsByName } from '../../models/batchService';
-import { BatchProposal } from '../../types/types';
 import { useNavigate } from 'react-router-dom';
+import {
+  BatchContextType,
+  Product,
+  BatchProposal,
+} from '../../types/batchTypes';
+import { UserContextType } from '../../types/types';
+import { BatchContext } from '../../contexts/BatchContext';
 
 const productTypes = [
   ['Fruit', 'fruit'],
@@ -34,7 +41,12 @@ const units = [
 ];
 
 const AddProductBatch = () => {
-  const [products, setProducts] = useState([]);
+  const { fetchProductsByName, createbatch } =
+    useContext<BatchContextType>(BatchContext);
+  const { isReady, authenticatedUser } =
+    useContext<UserContextType>(UserContext);
+  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>([]);
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     productType: '',
@@ -49,8 +61,15 @@ const AddProductBatch = () => {
   const [error, setError] = useState('');
   const [image, setImage] = useState<File | undefined>(undefined);
 
-  const { authenticatedUser } = useContext(UserContext);
   console.log(authenticatedUser);
+
+  useEffect(() => {
+    if (!isReady) {
+      setLoading(true);
+    } else {
+      setLoading(false);
+    }
+  }, [isReady]);
 
   const FieldStyle = {
     '& .MuiInputBase-input': { color: 'black' },
@@ -122,7 +141,7 @@ const AddProductBatch = () => {
     };
 
     try {
-      await createBatch(reqBody, authenticatedUser?.token ?? '');
+      await createbatch(reqBody);
       setError('');
       navigate('/');
     } catch (e) {
@@ -143,6 +162,22 @@ const AddProductBatch = () => {
     //   },
     // };
   };
+
+  if (loading) {
+    return (
+      <Container
+        maxWidth="sm"
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '300px',
+        }}
+      >
+        <CircularProgress />
+      </Container>
+    );
+  }
 
   if (authenticatedUser?.role != 'producer') {
     return (
@@ -170,21 +205,6 @@ const AddProductBatch = () => {
           <Stack spacing={2}>
             {/* Type de produit */}
             <Stack direction="row" spacing={2}>
-              <FormControl fullWidth sx={{ ...FieldStyle, width: '40%' }}>
-                <InputLabel>Type de produit</InputLabel>
-                <Select
-                  name="productType"
-                  defaultValue="Type du produit"
-                  value={formData.productType}
-                  onChange={handleSelectChange}
-                >
-                  {productTypes.map((type) => (
-                    <MenuItem key={type[1]} value={type[1]}>
-                      {type[0]}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
               <Autocomplete
                 options={products}
                 sx={{
@@ -206,7 +226,6 @@ const AddProductBatch = () => {
                   setTimeout(async () => {
                     const response = await fetchProductsByName(
                       formData.productName,
-                      authenticatedUser.token,
                     );
                     console.log(products);
                     setProducts(response);
@@ -241,6 +260,21 @@ const AddProductBatch = () => {
                   }
                 }}
               />
+              <FormControl fullWidth sx={{ ...FieldStyle, width: '40%' }}>
+                <InputLabel>Type de produit</InputLabel>
+                <Select
+                  name="productType"
+                  defaultValue="Type du produit"
+                  value={formData.productType}
+                  onChange={handleSelectChange}
+                >
+                  {productTypes.map((type) => (
+                    <MenuItem key={type[1]} value={type[1]}>
+                      {type[0]}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
             </Stack>
 
             {/* Description */}

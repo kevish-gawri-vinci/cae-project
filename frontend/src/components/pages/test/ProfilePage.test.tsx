@@ -1,26 +1,34 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import ProfilePage from './ProfilePage';
-import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types/types';
+import ProfilePage from '../../pages/ProfilePage';
+import { UserContext } from '../../../contexts/UserContext';
+import { UserContextType } from '../../../types/types';
 import { describe, expect, test, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 
-const mockUser = {
+const mockProfile = {
   firstName: 'John',
   lastName: 'Doe',
   address: '123 Main St',
   email: 'johndoe@example.com',
   phoneNumber: '1234567890',
-  token: '1234567890',
 };
 
-const mockChangePassword = vi.fn();
+const MockAuthenticatedUser = {
+  firstName: 'John',
+  token: '1234567890',
+  role: 'customer',
+};
+
 const mockUserContext: UserContextType = {
-  authenticatedUser: mockUser,
+  authenticatedUser: MockAuthenticatedUser,
   registerUser: vi.fn(),
   loginUser: vi.fn(),
   clearUser: vi.fn(),
-  changePassword: mockChangePassword,
+  changePassword: vi.fn(),
+  getProfile: vi.fn(() => Promise.resolve(mockProfile)),
+  isReady: true,
+  registerNewManager: vi.fn(),
+  registerNewProducer: vi.fn(),
 };
 
 const renderWithContext = () => {
@@ -36,10 +44,15 @@ const renderWithContext = () => {
 describe('ProfilePage', () => {
   test("Affiche les informations de l'utilisateur s'il est connecté", async () => {
     renderWithContext();
-    expect(screen.getByText('John Doe')).toBeTruthy();
-    expect(screen.getByText('123 Main St')).toBeTruthy();
-    expect(screen.getByText('johndoe@example.com')).toBeTruthy();
-    expect(screen.getByText('1234567890')).toBeTruthy();
+
+    expect(mockUserContext.getProfile).toHaveBeenCalledTimes(1);
+
+    await waitFor(() => {
+      expect(screen.getByText('John Doe')).toBeTruthy();
+      expect(screen.getByText('123 Main St')).toBeTruthy();
+      expect(screen.getByText('johndoe@example.com')).toBeTruthy();
+      expect(screen.getByText('1234567890')).toBeTruthy();
+    });
   });
 
   test('Affiche le formulaire de changement de mot de passe lorsque le bouton est cliqué', async () => {

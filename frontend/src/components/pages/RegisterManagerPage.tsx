@@ -10,13 +10,12 @@ import {
   CircularProgress,
   Stack,
 } from '@mui/material';
-import { registerNewManager } from '../../models/managerActionsModel';
 import './index.css';
 import { UserContext } from '../../contexts/UserContext';
 
 const RegisterManagerPage = () => {
   const navigate = useNavigate();
-  const { authenticatedUser } = useContext(UserContext);
+  const { authenticatedUser, registerNewManager } = useContext(UserContext);
   if (authenticatedUser?.role != 'manager') {
     navigate('/login');
   }
@@ -160,7 +159,7 @@ const RegisterManagerPage = () => {
       if (!authenticatedUser?.token) {
         throw new Error('User token is missing.');
       }
-      await registerNewManager(userData, authenticatedUser.token);
+      await registerNewManager(userData);
       setIsSuccessful(true);
       setTimeout(() => {
         setIsLoading(false);

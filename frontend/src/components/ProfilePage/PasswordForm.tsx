@@ -4,11 +4,7 @@ import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 
 interface PasswordFormProps {
-  onSubmit: (
-    email: string,
-    currentPassword: string,
-    newPassword: string,
-  ) => void;
+  onSubmit: (currentPassword: string, newPassword: string) => void;
 }
 
 const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
@@ -78,7 +74,7 @@ const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
     }
 
     // If all validations pass, call onSubmit
-    onSubmit(authenticatedUser.email, currentPassword, newPassword);
+    onSubmit(currentPassword, newPassword);
   };
 
   return (
@@ -119,7 +115,7 @@ const PasswordForm = ({ onSubmit }: PasswordFormProps) => {
       />
 
       <Button type="submit" variant="contained" fullWidth>
-        Modifier le mot de passe
+        Confirmer le changement
       </Button>
     </Box>
   );

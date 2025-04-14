@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Popover,
   Box,
@@ -6,17 +6,32 @@ import {
   Button,
   IconButton,
   Badge,
+  CircularProgress,
+  Container,
 } from '@mui/material';
+import DeleteIcon from '@mui/icons-material/Delete';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { BasketBatch } from '../../types/basketTypes';
 import { useNavigate } from 'react-router-dom';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
+import { UserContext } from '../../contexts/UserContext.tsx';
+import { UserContextType } from '../../types/types.ts';
 import { useContext } from 'react';
 import { BasketContextType } from '../../types/basketTypes.ts';
 
 const BasketPopover = () => {
   const { basket, removeFromBasket } =
     useContext<BasketContextType>(BasketContext);
+  const { isReady } = useContext<UserContextType>(UserContext);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!isReady) {
+      setLoading(true);
+    } else {
+      setLoading(false);
+    }
+  }, [isReady]);
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const navigate = useNavigate();
@@ -52,12 +67,25 @@ const BasketPopover = () => {
       >
         <Box sx={{ width: 300, padding: 2 }}>
           <Typography variant="h6">Votre Panier</Typography>
+          {loading && (
+            <Container
+              maxWidth="sm"
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '300px',
+              }}
+            >
+              <CircularProgress />
+            </Container>
+          )}
 
           {basket && basket.length === 0 ? (
             <Typography variant="body1">Votre panier est vide.</Typography>
           ) : (
             basket?.map((basketBatch: BasketBatch) => {
-              if (!basketBatch?.batch || !basketBatch.batch.product) {
+              if (!basketBatch?.batch) {
                 return null; // Ignore this batch if it doesn't have the required properties
               }
 
@@ -71,16 +99,16 @@ const BasketPopover = () => {
                   }}
                 >
                   <img
-                    src={basketBatch.batch.photo.url}
-                    alt={basketBatch.batch.product.name}
+                    src={basketBatch.batch.photoUrl}
+                    alt={basketBatch.batch.name}
                     style={{ width: 80, height: 80, marginRight: 10 }}
                   />
                   <Box>
                     <Typography variant="body2">
-                      {basketBatch.batch.product.name}
+                      {basketBatch.batch.name}
                     </Typography>
                     <Typography variant="body2">
-                      {basketBatch.batch.product.description}
+                      {basketBatch.batch.description}
                     </Typography>
                     <Typography variant="body2">
                       {basketBatch.batch.unitPrice} €
@@ -91,7 +119,7 @@ const BasketPopover = () => {
                     color="error"
                     onClick={() => removeFromBasket(basketBatch.batch.id)}
                   >
-                    X
+                    <DeleteIcon />
                   </Button>
                 </Box>
               );

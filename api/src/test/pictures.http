@@ -20,6 +20,6 @@ Authorization: Bearer {{ProducerToken}}
 Content-Type: application/json
 
 {
-  "id": "0",
-  "pictureUrl": "http://google.com"
+  "id": 4,
+  "pictureUrl": "https://media.istockphoto.com/id/1362967556/fr/vectoriel/ligne-dor%C3%A9e-ic%C3%B4ne-carotte-isol%C3%A9e-sur-fond-noir-vecteur.jpg?s=612x612&w=0&k=20&c=7HkA2l9wkOrVRrg0EMlO9cZwGo8Ri2NQSGwig7UYJRE="
 }

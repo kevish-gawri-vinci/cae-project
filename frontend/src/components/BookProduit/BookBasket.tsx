@@ -12,10 +12,10 @@ const BookProduit: React.FC<ProduitListProps> = ({ basket }) => {
         Résumé de votre réservation
       </Typography>
 
-      {basket.batchs.length === 0 ? (
+      {basket.batches.length === 0 ? (
         <Typography variant="body1">Votre panier est vide.</Typography>
       ) : (
-        basket.batchs.map((basketBatch) => (
+        basket.batches.map((basketBatch) => (
           <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
         ))
       )}

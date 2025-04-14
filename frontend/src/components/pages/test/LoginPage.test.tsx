@@ -1,8 +1,8 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
-import LoginPage from './LoginPage';
-import { UserContext } from '../../contexts/UserContext';
+import LoginPage from '../LoginPage';
+import { UserContext } from '../../../contexts/UserContext';
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -32,9 +32,9 @@ describe('LoginPage', () => {
         localStorage.setItem('authenticatedUser', JSON.stringify(user));
       }
       return Promise.resolve({
-        email: user.email,
         firstName: 'Test',
         token: 'testtoken',
+        role: 'customer', // Add the required 'role' property
       });
     });
     const navigateMock = vi.fn();
@@ -44,6 +44,10 @@ describe('LoginPage', () => {
       loginUser: loginUserMock,
       clearUser: vi.fn(),
       changePassword: vi.fn(),
+      getProfile: vi.fn(),
+      isReady: true,
+      registerNewManager: vi.fn(),
+      registerNewProducer: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
@@ -80,9 +84,9 @@ describe('LoginPage', () => {
         localStorage.setItem('authenticatedUser', JSON.stringify(user));
       }
       return Promise.resolve({
-        email: user.email,
         firstName: 'Test',
         token: 'testtoken',
+        role: 'customer',
       });
     });
     const navigateMock = vi.fn();
@@ -92,6 +96,10 @@ describe('LoginPage', () => {
       loginUser: loginUserMock,
       clearUser: vi.fn(),
       changePassword: vi.fn(),
+      getProfile: vi.fn(),
+      isReady: true,
+      registerNewManager: vi.fn(),
+      registerNewProducer: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
@@ -136,14 +144,18 @@ describe('LoginPage', () => {
     const navigateMock = vi.fn();
     const mockContextValue = {
       authenticatedUser: {
-        email: 'testuser',
         firstName: 'Test',
         token: 'testtoken',
+        role: 'customer', // Add the required 'role' property
       },
       registerUser: vi.fn(),
       loginUser: vi.fn(),
       clearUser: vi.fn(),
       changePassword: vi.fn(),
+      getProfile: vi.fn(),
+      isReady: true,
+      registerNewManager: vi.fn(),
+      registerNewProducer: vi.fn(),
     };
     vi.mocked(useNavigate).mockReturnValue(navigateMock);
     render(

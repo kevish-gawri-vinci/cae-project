@@ -6,8 +6,6 @@ import {
   Alert,
   TextField,
   Typography,
-  Backdrop,
-  CircularProgress,
   Stack,
 } from '@mui/material';
 import { UserContextType } from '../../types/types';
@@ -19,7 +17,6 @@ const RegisterPage = () => {
   const navigate = useNavigate();
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [isSuccessful, setIsSuccessful] = useState(false);
   const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
     {},
@@ -46,31 +43,23 @@ const RegisterPage = () => {
   const validatePassword = (password: string): boolean => {
     const minLength = 8;
     if (password.length < minLength) {
-      setPasswordError(
-        `Le mot de passe doit contenir au moins ${minLength} caractères`,
-      );
+      setPasswordError(`Le mot de passe ne correspond pas aux critères`);
       return false;
     }
     if (!/[A-Z]/.test(password)) {
-      setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre majuscule',
-      );
+      setPasswordError('Le mot de passe ne correspond pas aux critères');
       return false;
     }
     if (!/[a-z]/.test(password)) {
-      setPasswordError(
-        'Le mot de passe doit contenir au moins une lettre minuscule',
-      );
+      setPasswordError('Le mot de passe ne correspond pas aux critères');
       return false;
     }
     if (!/[0-9]/.test(password)) {
-      setPasswordError('Le mot de passe doit contenir au moins un chiffre');
+      setPasswordError('Le mot de passe ne correspond pas aux critères');
       return false;
     }
     if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
-      setPasswordError(
-        'Le mot de passe doit contenir au moins un caractère spécial',
-      );
+      setPasswordError('Le mot de passe ne correspond pas aux critères');
       return false;
     }
     setPasswordError('');
@@ -152,43 +141,23 @@ const RegisterPage = () => {
     };
 
     console.log('Utilisateur enregistré:', userData);
-    setIsLoading(true);
+    setIsSuccessful(false);
     try {
       await registerUser(userData);
       setIsSuccessful(true);
       setTimeout(() => {
-        setIsLoading(false);
         navigate('/login');
       }, 2000);
     } catch (error) {
       console.error("Erreur lors de l'inscription :", error);
       setError(true);
-      setIsLoading(false);
+      setIsSuccessful(false);
       setErrorMessage(String(error));
     }
   };
 
   return (
     <>
-      <Backdrop
-        open={isLoading}
-        sx={(theme) => ({ color: '#fff', zIndex: theme.zIndex.drawer + 1 })}
-      >
-        {isSuccessful ? (
-          <Typography
-            sx={{
-              color: 'white',
-              backgroundColor: 'green',
-              borderRadius: '8px',
-              padding: '5px',
-            }}
-          >
-            Compte crée !
-          </Typography>
-        ) : (
-          <CircularProgress />
-        )}
-      </Backdrop>
       <Box
         sx={{
           margin: 'auto',
@@ -349,9 +318,11 @@ const RegisterPage = () => {
                 label="Confirmez le mot de passe"
                 color="secondary"
                 type="password"
+                name="passwordConfirmation"
                 value={confirmPassword}
                 error={errorFields.password || passwordError !== ''}
                 onChange={handleConfirmPassword}
+                data-testid="passwordConfirmation"
               />
             </Stack>
 
@@ -363,22 +334,31 @@ const RegisterPage = () => {
 
             {/* Bouton d'inscription */}
             <Box mt={2}>
-              <Button
-                type="submit"
-                variant="contained"
-                color="secondary"
-                fullWidth
-              >
-                Créer le compte
-              </Button>
-              {error ? (
-                <Alert severity="error">
+              {isSuccessful ? (
+                <Alert
+                  severity="success"
+                  sx={{ mt: 2 }}
+                  data-testid="success-alert"
+                >
+                  Compte créé avec succès !
+                </Alert>
+              ) : (
+                <Button
+                  type="submit"
+                  variant="contained"
+                  color="secondary"
+                  fullWidth
+                >
+                  Créer le compte
+                </Button>
+              )}
+
+              {error && (
+                <Alert severity="error" sx={{ mt: 2 }}>
                   <Typography sx={{ whiteSpace: 'pre-line' }}>
                     {errorMessage}
                   </Typography>
                 </Alert>
-              ) : (
-                <></>
               )}
             </Box>
           </Stack>
