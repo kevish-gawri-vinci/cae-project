@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:3000
-@ManagerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoibWFuYWdlckB0ZXJyb2lyLmNvbSIsImlhdCI6MTc0MzI1MjA0NywiZXhwIjoxNzQzMzM4NDQ3fQ.iebhaBtP7tRMPn76B-R-0U44dCIx7cgZlGS-dOGmqKk
+@ManagerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoibWFuYWdlckB0ZXJyb2lyLmNvbSIsImlhdCI6MTc0Mzg1Njc0MywiZXhwIjoxNzQzOTQzMTQzfQ.KhUczkSgOJAZMkOfuwERhgGh4Dixj4lRWyM5NinpAgY
 
-### Registering of a new user with empty credentials
+### Registering of a new user with empty credentials [Expected 400]
 POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
@@ -15,7 +15,7 @@ Content-Type: application/json
   "email": "john.doe@l.com"
 }
 
-### Registering of a new user with good credentials
+### Registering of a new user with bad password [Expected 400]
 POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
@@ -29,7 +29,7 @@ Content-Type: application/json
   "email": "john.doe@example.com"
 }
 
-### Registering of a user with a email that has been already used
+### Registering of a user with a email that has been already used [Expected 409]
 POST {{baseUrl}}/auths/register
 Content-Type: application/json
 
@@ -37,10 +37,24 @@ Content-Type: application/json
   "title": "other",
   "firstName": "Manager",
   "lastName": "User",
-  "password": "manager",
+  "password": "Mdp.1234",
   "address": "Manager Street",
   "phoneNumber": "111111111",
-  "email": "john.d@example.com"
+  "email": "customer@terroir.com"
+}
+
+### Registering of a new user with good credentials [Expected 200]
+POST {{baseUrl}}/auths/register
+Content-Type: application/json
+
+{
+  "title": "other",
+  "firstName": "Customer",
+  "lastName": "User",
+  "password": "Mdp.1234",
+  "address": "Manager Street",
+  "phoneNumber": "111111111",
+  "email": "i.test@terroir.com"
 }
 
 ### PRODUCERS
@@ -69,8 +83,8 @@ Authorization: Bearer {{ManagerToken}}
   "title": "other",
   "firstName": "John",
   "lastName": "Doe",
-  "password": "aapalsas",
+  "password": "Mdp.1234",
   "address": "123 Street",
   "phoneNumber": "123456789",
-  "email": "john.doea@a1al.com"
+  "email": "john.doe@a1al.com"
 }

@@ -1,4 +1,5 @@
-package be.vinci.ipl.cae.services;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 import be.vinci.ipl.cae.models.dtos.NewProductDetails;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
@@ -8,6 +9,7 @@ import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.UnitRepository;
+import be.vinci.ipl.cae.services.ProductService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +18,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,95 +29,54 @@ import static org.mockito.Mockito.*;
 class ProductServiceTest {
 
     @Mock
-    private ProductRepository repositoryProduit;
+    private ProductRepository productRepository;
 
     @Mock
-    private ProductTypeRepository repositoryTypeProduit;
+    private ProductTypeRepository productTypeRepository;
 
     @Mock
-    private UnitRepository repositoryUnite;
+    private UnitRepository unitRepository;
 
     @InjectMocks
-    private ProductService serviceProduit;
+    private ProductService productService;
 
-    private NewProductDetails detailsProduit;
-    private Product produit;
-    private ProductType typeProduit;
-    private Unit unite;
+    private NewProductDetails productDetails;
+    private ProductType productType;
+    private Unit unit;
 
-    @BeforeEach
-    void setUp() {
-        detailsProduit = new NewProductDetails();
-        detailsProduit.setName("Pomme");
-        detailsProduit.setDescription("Une pomme rouge");
-        detailsProduit.setType("Fruit");
-        detailsProduit.setUnit("Kg");
-
-        typeProduit = new ProductType();
-        typeProduit.setType("Fruit");
-
-        unite = new Unit();
-        unite.setUnit("Kg");
-
-        produit = new Product();
-        produit.setName("Pomme");
-        produit.setDescription("Une pomme rouge");
-        produit.setType(typeProduit);
-        produit.setUnit(unite);
-    }
-
-    @Test
-    void addProduct_shouldReturnProductIfAllValid() {
-        when(repositoryProduit.existsByName(detailsProduit.getName())).thenReturn(false);
-        when(repositoryTypeProduit.findByType(detailsProduit.getType())).thenReturn(typeProduit);
-        when(repositoryUnite.findByUnit(detailsProduit.getUnit())).thenReturn(unite);
-        when(repositoryProduit.save(any(Product.class))).thenReturn(produit);
-
-        Product resultat = serviceProduit.addProduct(detailsProduit);
-
-        assertNotNull(resultat);
-        assertEquals("Pomme", resultat.getName());
-        verify(repositoryProduit).save(any(Product.class));
-    }
-
-    @Test
-    void addProduct_ShouldThrowExceptionIfProductAlreadyExists() {
-        when(repositoryProduit.existsByName(detailsProduit.getName())).thenReturn(true);
-
-        assertThrows(ResponseStatusException.class, () -> serviceProduit.addProduct(detailsProduit));
-    }
-
-    @Test
-    void addProduct_ShouldThrowExceptionIfUnitInvalid() {
-        when(repositoryProduit.existsByName(detailsProduit.getName())).thenReturn(false);
-        when(repositoryUnite.findByUnit(detailsProduit.getUnit())).thenReturn(null);
-
-        assertThrows(ResponseStatusException.class, () -> serviceProduit.addProduct(detailsProduit));
-    }
-
-    @Test
-    void addProduct_ShouldThrowExceptionIfProductTypeInvalid() {
-        when(repositoryProduit.existsByName(detailsProduit.getName())).thenReturn(false);
-        when(repositoryTypeProduit.findByType(detailsProduit.getType())).thenReturn(null);
-        when(repositoryUnite.findByUnit(detailsProduit.getUnit())).thenReturn(unite);
-
-        assertThrows(ResponseStatusException.class, () -> serviceProduit.addProduct(detailsProduit));
-    }
 
     @Test
     void searchProductByName_ShouldReturnProductIfExists() {
-        when(repositoryProduit.findByNameIgnoreCase("Pomme")).thenReturn(Optional.of(produit));
+        Product product = new Product();
+        product.setName("Tomates");
+        product.setDescription("Tomates rouges venant d'Espagne");
+        productType = new ProductType();
+        productType.setType("fruit");
+        unit = new Unit();
+        unit.setUnit("kg");
+        product.setUnit(unit);
+        product.setType(productType);
+        List<Product> products = new ArrayList<>();
+        System.out.println(product);
+        products.add(product);
 
-        ProductDto resultat = serviceProduit.searchProductByName("Pomme");
+        String searchParam = "tom";
 
-        assertNotNull(resultat);
-        assertEquals("Pomme", resultat.getName());
+        when(productRepository.findByNameContainingIgnoreCase(searchParam)).thenReturn(Optional.of(products));
+
+        List<ProductDto> result = productService.searchProductsByName(searchParam);
+
+        assertEquals(result.size(), products.size());
+        assertEquals(result.getFirst().getName(), products.getFirst().getName());
+        assertEquals(result.getFirst().getDescription(), products.getFirst().getDescription());
+        assertEquals(result.getFirst().getUnit(), products.getFirst().getUnit().getUnit());
+        assertEquals(result.getFirst().getType(), products.getFirst().getType().getType());
     }
 
     @Test
     void searchProductByName_ShouldThrowExceptionIfProductNotFound() {
-        when(repositoryProduit.findByNameIgnoreCase("Pomme")).thenReturn(Optional.empty());
-
-        assertThrows(ResponseStatusException.class, () -> serviceProduit.searchProductByName("Pomme"));
+        String searchParam = "tom";
+        when(productRepository.findByNameContainingIgnoreCase(searchParam)).thenReturn(Optional.empty());
+        assertThrows(ResponseStatusException.class, () -> productService.searchProductsByName(searchParam), "Aucun produit trouvé");
     }
 }

@@ -1,10 +1,7 @@
 package be.vinci.ipl.cae.services;
 
-import be.vinci.ipl.cae.models.dtos.NewProductDetails;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.entities.Product;
-import be.vinci.ipl.cae.models.entities.ProductType;
-import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.UnitRepository;
@@ -41,47 +38,19 @@ public class ProductService {
   }
 
   /**
-   * Create a new product.
-   *
-   * @param details are the details of the new product.
-   * @return the newly created product.
-   */
-  public Product addProduct(NewProductDetails details) {
-    // Check if product of the name already exists
-    boolean existingProduct = productRepository.existsByName(details.getName());
-    if (existingProduct) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "Un produit existe déjà avec ce nom");
-    }
-
-    Product newProduct = new Product();
-    newProduct.setName(details.getName());
-    newProduct.setDescription(details.getDescription());
-
-    Unit unit = unitRepository.findByUnit(details.getUnit());
-    if (unit == null) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unité invalide");
-    }
-    newProduct.setUnit(unit);
-
-    ProductType type = productTypeRepository.findByType(details.getType());
-    if (type == null) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type de produit invalide");
-    }
-    newProduct.setType(type);
-    productRepository.save(newProduct);
-    return newProduct;
-  }
-
-  /**
-   * Get the product by name.
+   * Get the products by name.
    *
    * @param name name of the product.
-   * @return the product if found.
+   * @return the products if found.
    * @throws ResponseStatusException if no product found.
    */
   public List<ProductDto> searchProductsByName(String name) {
 
-    List<Product> products = productRepository.findByNameContainingIgnoreCase(name);
+    List<Product> products = searchByName(name);
+    return buildProductsDto(products);
+  }
+
+  private List<ProductDto> buildProductsDto(List<Product> products) {
     List<ProductDto> list = new ArrayList<>();
     for (Product value : products) {
       ProductDto res = new ProductDto();
@@ -91,8 +60,16 @@ public class ProductService {
       res.setDescription(value.getDescription());
       list.add(res);
     }
-    System.out.println(name);
-    System.out.println(list);
     return list;
+  }
+
+
+  private List<Product> searchByName(String name) {
+    // TODO CHANGE FOR ITERATION 3
+    return productRepository.findByNameContainingIgnoreCase(name)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "Aucun produit trouvé"
+        ));
   }
 }

@@ -29,6 +29,7 @@ public class ReservationService {
   private final ReservationRepository reservationRepository;
   private final ProductReservationRepository productReservationRepository;
   private final BatchRepository batchRepository;
+  private final BatchService batchService;
   private final UserRepository userRepository;
   private final ReservationStatusRepository reservationStatusRepository;
   private final BatchStatusRepository batchStatusRepository;
@@ -43,14 +44,15 @@ public class ReservationService {
    * @param reservationStatusRepository  is the injected repository.
    */
   public ReservationService(ReservationRepository reservationRepository,
-      ProductReservationRepository productReservationRepository,
-      BatchRepository batchRepository,
-      UserRepository userRepository,
-      ReservationStatusRepository reservationStatusRepository,
-      BatchStatusRepository batchStatusRepository) {
+                            ProductReservationRepository productReservationRepository,
+                            BatchRepository batchRepository, BatchService batchService,
+                            UserRepository userRepository,
+                            ReservationStatusRepository reservationStatusRepository,
+                            BatchStatusRepository batchStatusRepository) {
     this.reservationRepository = reservationRepository;
     this.productReservationRepository = productReservationRepository;
     this.batchRepository = batchRepository;
+    this.batchService = batchService;
     this.userRepository = userRepository;
     this.reservationStatusRepository = reservationStatusRepository;
     this.batchStatusRepository = batchStatusRepository;
@@ -60,89 +62,152 @@ public class ReservationService {
    * Finalize a reservation.
    *
    * @param details    details of the reservation.
-   * @param customerId is the customer id making the reservation.
+   * @param customer is the user making the reservation.
    */
-  public void finalizeReservation(ReservationDetails details, Long customerId) {
-    // Create the reservation row
-    Reservation reservation = new Reservation();
-    User customer = userRepository.findById(customerId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès interdit"));
-
-    ReservationStatus status = reservationStatusRepository.findByStatus("created")
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.BAD_REQUEST,
-            "Erreur dans l'enregistrement de la réservation"));
-
-    reservation.setStatus(status);
-    reservation.setCustomer(customer);
-    reservation.setReservationDate(LocalDate.now());
-    reservation.setRetrievalDate(LocalDate.parse(details.getRetrievalDate()));
-    reservation.setTotalPrice(0);
-
-    reservationRepository.save(reservation);
-
+  public void finalizeReservation(ReservationDetails details, User customer) {
+    Reservation reservation = createReservation(customer, details.getRetrievalDate());
     double totalPrice = 0;
-
     // Total price calculation
     List<ReservationProductLine> products = details.getProducts();
     for (ReservationProductLine product : products) {
-      // Validate quantity
-      int lineQuantity = product.getQuantity();
-      if (lineQuantity <= 0) {
-        throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST,
-            "La quantité ne peut pas être moins de 1");
-      }
 
-      Batch batch = batchRepository.findById(product.getId())
-          .orElseThrow(() -> {
-            reservationRepository.delete(reservation);
-            return new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Le produit ou lot n'existe pas.");
-          });
-
+      Batch batch = getBatchById(product.getId(), reservation);
       // Check if batch is in sale
-      if (!"available".equals(batch.getStatus().getStatus())) {
+      if (!checkIfBatchInSale(batch)) {
+        //TODO THROW EXCEPTION ITERATION 3
         reservationRepository.delete(reservation);
         throw new ResponseStatusException(HttpStatus.CONFLICT, "Le produit n'est pas en vente");
       }
 
-      // Check if enough in stock
-      if (lineQuantity > batch.getAvailableQuantity()) {
+      //Validate Quantity
+      int lineQuantity = getAndCheckQuantity(product.getQuantity(), batch);
+      if (lineQuantity == -1) {
+        //todo ITERATION 3 EXCEPTION
         reservationRepository.delete(reservation);
-        throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant.");
+        throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST,
+        "Quantité invalide");
       }
       // Insert ProductReservation
-      ProductReservation productReservation = new ProductReservation();
-      productReservation.setBatch(batch);
-      productReservation.setReservation(reservation);
-      double linePrice = lineQuantity * batch.getUnitPrice();
-      productReservation.setPrice(linePrice);
-      productReservation.setQuantity(lineQuantity);
-      totalPrice += linePrice;
-
-      // Set the id
-      ProductReservationId id = new ProductReservationId();
-      id.setBatchId(batch.getId());
-      id.setReservationId(reservation.getId());
-      productReservation.setId(id);
+      ProductReservation productReservation = createProductReservation(
+          batch, reservation,
+          lineQuantity
+      );
+      totalPrice += productReservation.getPrice();
       productReservationRepository.save(productReservation);
-
       // Update quantities in batch
-      int updatedReservedQ = batch.getReservedQuantity() + lineQuantity;
-      batch.setReservedQuantity(updatedReservedQ);
-      int updatedAvailableQ = batch.getAvailableQuantity() - lineQuantity;
-      batch.setAvailableQuantity(updatedAvailableQ);
+      batch = updateQuantities(lineQuantity, batch);
 
-      // If stock == 0 set status to sold_out
-      if (updatedAvailableQ == 0) {
-        BatchStatus newStatus = batchStatusRepository.findByStatus("sold_out");
-        batch.setStatus(newStatus);
-      }
       batchRepository.save(batch);
     }
     reservation.setTotalPrice(totalPrice);
     reservationRepository.save(reservation);
+  }
+
+  private Batch checkAvailableQuantity(Batch batch) {
+    if (batch.getAvailableQuantity() == 0) {
+      BatchStatus newStatus = batchService.getStatus("sold_out");
+      batch.setStatus(newStatus);
+    }
+    return batch;
+  }
+
+  private Batch updateQuantities(int quantity, Batch batch) {
+    int updatedReservedQ = batch.getReservedQuantity() + quantity;
+    batch.setReservedQuantity(updatedReservedQ);
+    int updatedAvailableQ = batch.getAvailableQuantity() - quantity;
+    batch.setAvailableQuantity(updatedAvailableQ);
+    //Check if sold out
+    batch = checkAvailableQuantity(batch);
+    return batch;
+  }
+
+  private ReservationStatus getReservationStatus(String status) {
+    ReservationStatus reservationStatus = new ReservationStatus();
+    reservationStatus.setStatus(status);
+    return reservationStatus;
+  }
+
+  private Reservation createReservation(
+      User customer,
+      String retrievalDate
+  ) {
+    Reservation reservation = new Reservation();
+    ReservationStatus status = getReservationStatus("created");
+
+    reservation.setStatus(status);
+    reservation.setCustomer(customer);
+    reservation.setReservationDate(LocalDate.now());
+    reservation.setRetrievalDate(LocalDate.parse(retrievalDate));
+    reservation.setTotalPrice(0);
+
+    return reservationRepository.save(reservation);
+  }
+
+  /**
+   * Gets the batch by its id, if it doesn't find, it will delete the reservation.
+   *
+   * @param id id of the batch to be found
+   * @param reservation reservation to be deleted if not found
+   * @return the batch if found
+   */
+  private Batch getBatchById(Long id, Reservation reservation) {
+    return batchRepository.findById(id)
+        .orElseThrow(() -> {
+          reservationRepository.delete(reservation);
+          //TODO CHANGE FOR ITERATION 3
+          return new ResponseStatusException(
+              HttpStatus.NOT_FOUND,
+              "Le produit ou lot n'existe pas.");
+        });
+  }
+
+  private int getAndCheckQuantity(int quantity, Batch batch) {
+    if (quantity <= 0) {
+      return -1;
+      //TODO CHANGE FOR ITERATION 3
+
+    }
+
+    if (quantity > batch.getAvailableQuantity()) {
+      return -1;
+      //throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant.");
+    }
+
+    return quantity;
+  }
+
+  private boolean checkIfBatchInSale(Batch batch) {
+    // reservationRepository.delete(reservation);
+    return "available".equals(batch.getStatus().getStatus());
+  }
+
+  private ProductReservation createProductReservation(
+      Batch batch,
+      Reservation reservation,
+      int quantity) {
+    ProductReservation productReservation = new ProductReservation();
+    productReservation.setBatch(batch);
+    productReservation.setReservation(reservation);
+    double linePrice = quantity * batch.getUnitPrice();
+    productReservation.setPrice(linePrice);
+    productReservation.setQuantity(quantity);
+    ProductReservationId id = buildId(batch.getId(), reservation.getId());
+    productReservation.setId(id);
+    return productReservation;
+  }
+
+  /**
+   * Build the composite id of a product reservation.
+   *
+   * @param batchId id of batch
+   * @param reservationId if of reservation
+   * @return an id object
+   */
+  private ProductReservationId buildId(Long batchId, Long reservationId) {
+    ProductReservationId id = new ProductReservationId();
+    id.setBatchId(batchId);
+    id.setReservationId(reservationId);
+    return id;
   }
 }

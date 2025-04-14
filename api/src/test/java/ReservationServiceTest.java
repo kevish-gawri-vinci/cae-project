@@ -11,10 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import be.vinci.ipl.cae.services.BatchService;
 import be.vinci.ipl.cae.services.ReservationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -26,8 +28,7 @@ class ReservationServiceTest {
     @Mock private ReservationRepository reservationRepository;
     @Mock private ProductReservationRepository productReservationRepository;
     @Mock private BatchRepository batchRepository;
-    @Mock private UserRepository utilisateurRepository;
-    @Mock private ReservationStatusRepository statusReservationRepository;
+    @Mock private BatchService batchService;
 
     @InjectMocks private ReservationService reservationService;
 
@@ -38,7 +39,7 @@ class ReservationServiceTest {
     private Batch batch;
     private Product product;
     private Unit unit;
-    private ProductType typeproduct;
+    private ProductType productType;
 
     private ReservationProductLine productLine;
 
@@ -48,20 +49,17 @@ class ReservationServiceTest {
         client.setId(1L);
 
         unit = new Unit();
-        unit.setUnit("Kg");
+        unit.setUnit("kg");
 
-        typeproduct = new ProductType();
-        typeproduct.setType("Fruit");
+        productType = new ProductType();
+        productType.setType("fruit");
 
         product= new Product();
         product.setId(2L);
         product.setName("Pomme");
         product.setDescription("Une pomme toute verte bien croquante");
-        product.setType(typeproduct);
+        product.setType(productType);
         product.setUnit(unit);
-
-        productReservation = new ProductReservation();
-        productReservation.setQuantity(10);
 
         productLine = new ReservationProductLine();
         productLine.setQuantity(10);
@@ -71,7 +69,7 @@ class ReservationServiceTest {
         status.setStatus("created");
 
         batch = new Batch();
-        batch.setId(1L);
+        batch.setId(3L); // BatchId == productLineId (
         batch.setAvailableQuantity(100);
         batch.setUnitPrice(5.0);
         BatchStatus batchStatus = new BatchStatus();
@@ -82,6 +80,121 @@ class ReservationServiceTest {
         details.setRetrievalDate(LocalDate.now().toString());
         details.setProducts(List.of(productLine));
 
+    }
+
+    @Test
+    void finalizeReservation_ShouldThrowException_WhenBatchIsNotInSale() {
+        Reservation reservation = new Reservation();
+        reservation.setCustomer(client);
+        BatchStatus refusedStatus = new BatchStatus();
+        refusedStatus.setStatus("refused");
+        batch.setStatus(refusedStatus);
+
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
+        when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> reservationService.finalizeReservation(details, client)
+        );
+
+        assertEquals("Le produit n'est pas en vente", exception.getReason());
+
+        verify(reservationRepository, times(1)).save(any(Reservation.class));
+        verify(reservationRepository, times(1)).delete(any(Reservation.class));
+    }
+
+    @Test
+    void finalizeReservation_ShouldThrowException_WhenQuantityLessThanZero() {
+        Reservation reservation = new Reservation();
+        reservation.setCustomer(client);
+        details.getProducts().getFirst().setQuantity(-1);
+
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
+        when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
+
+        assertThrows(ResponseStatusException.class, () -> reservationService.finalizeReservation(details, client), "Quantité invalide");
+
+        verify(reservationRepository, times(1)).save(any(Reservation.class));
+        verify(reservationRepository, times(1)).delete(any(Reservation.class));
+    }
+
+    @Test
+    void finalizeReservation_ShouldThrowException_WhenQuantityMoreThanAvailableQuantity() {
+        Reservation reservation = new Reservation();
+        reservation.setCustomer(client);
+        details.getProducts().getFirst().setQuantity(101); // batch.getAvailableQuantity = 100
+
+        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
+        when(batchRepository.findById(3L)).thenReturn(Optional.of(batch));
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> reservationService.finalizeReservation(details, client)
+        );
+
+        assertEquals("Quantité invalide", exception.getReason());
+
+        verify(reservationRepository, times(1)).save(any(Reservation.class));
+        verify(reservationRepository, times(1)).delete(any(Reservation.class));
+    }
+
+    @Test
+    void finalizeReservation_ShouldFinalize() {
+        Reservation reservation = new Reservation();
+        reservation.setCustomer(client);
+
+        double totalPrice = batch.getUnitPrice() * productLine.getQuantity();
+
+        when(reservationRepository.save(any(Reservation.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0)); // Returns the first argument in the save
+        when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
+
+        reservationService.finalizeReservation(details, client);
+
+        // Capture the reservation as it changes many times
+        ArgumentCaptor<Reservation> reservationCaptor = ArgumentCaptor.forClass(Reservation.class);
+        verify(reservationRepository, times(2)).save(reservationCaptor.capture());
+
+        Reservation saved = reservationCaptor.getValue();
+        assertEquals(totalPrice, saved.getTotalPrice());
+
+        System.out.println(reservationCaptor.getValue());
+
+        verify(productReservationRepository, times(1)).save(any(ProductReservation.class));
+        verify(batchRepository, times(1)).save(any(Batch.class));
+        verify(reservationRepository, times(2)).save(any(Reservation.class));
+    }
+
+    @Test
+    void finalizeReservation_ShouldFinalize_WhenAvailableQuantityBecomesZero() {
+        Reservation reservation = new Reservation();
+        reservation.setCustomer(client);
+        details.getProducts().getFirst().setQuantity(100);
+        BatchStatus soldOuStatus = new BatchStatus();
+        soldOuStatus.setStatus("sold_out");
+
+        double totalPrice = batch.getUnitPrice() * productLine.getQuantity();
+
+        when(reservationRepository.save(any(Reservation.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0)); // Returns the first argument in the save
+        when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
+        when(batchService.getStatus("sold_out")).thenReturn(soldOuStatus);
+
+        reservationService.finalizeReservation(details, client);
+
+        // Capture the reservation as it changes many times
+        ArgumentCaptor<Reservation> reservationCaptor = ArgumentCaptor.forClass(Reservation.class);
+        verify(reservationRepository, times(2)).save(reservationCaptor.capture());
+
+        Reservation saved = reservationCaptor.getValue();
+        assertEquals(totalPrice, saved.getTotalPrice());
+
+        System.out.println(batch);
+
+        verify(productReservationRepository, times(1)).save(any(ProductReservation.class));
+        verify(batchRepository, times(1)).save(any(Batch.class));
+        verify(reservationRepository, times(2)).save(any(Reservation.class));
     }
 
     /*@Test
@@ -97,82 +210,6 @@ class ReservationServiceTest {
         verify(batchRepository, times(1)).save(any(Batch.class));
     }*/
 
-    @Test
-    void finalizeReservation_ShouldThrowException_WhenClientNotFound() {
-        when(utilisateurRepository.findById(1L)).thenReturn(Optional.empty());
-
-        assertThrows(ResponseStatusException.class, () -> reservationService.finalizeReservation(details, 1L));
-    }
-
-    @Test
-    void finalizeReservation_ShouldThrowException_WhenBatchNotAvailable() {
-        BatchStatus soldOutStatus = new BatchStatus();
-        soldOutStatus.setStatus("sold_out");
-
-        when(utilisateurRepository.findById(1L)).thenReturn(Optional.of(client));
-        ReservationStatus createdStatus = new ReservationStatus();
-        when(statusReservationRepository.findByStatus("created")).thenReturn(Optional.of(createdStatus));
-        Batch batch = new Batch();
-        batch.setId(details.getProducts().getFirst().getId());
-        BatchStatus availableStatus = new BatchStatus();
-        availableStatus.setStatus("sold_out");
-        batch.setStatus(availableStatus);
-        when(batchRepository.findById(details.getProducts().getFirst().getId())).thenReturn(Optional.of(batch));
-
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> reservationService.finalizeReservation(details, 1L));
-        assertEquals("Le produit n'est pas en vente", e.getReason());
-    }
-
-    @Test
-    void finalizeReservation_ShouldThrowException_WhenInvalidQuantity() {
-        details.getProducts().getFirst().setQuantity(0);
-
-        when(utilisateurRepository.findById(1L)).thenReturn(Optional.of(client));
-
-        assertThrows(ResponseStatusException.class, () -> reservationService.finalizeReservation(details, 1L));
-    }
-
-    @Test
-    void finalizeReservation_shouldThrowException_WhenBatchNotInSale() {
-        // batchAvailableQuantity is 100
-        details.getProducts().getFirst().setQuantity(101);
-
-        when(utilisateurRepository.findById(1L)).thenReturn(Optional.of(client));
-        ReservationStatus createdStatus = new ReservationStatus();
-        when(statusReservationRepository.findByStatus("created")).thenReturn(Optional.of(createdStatus));
-        Batch batch = new Batch();
-        batch.setId(details.getProducts().getFirst().getId());
-        BatchStatus availableStatus = new BatchStatus();
-        availableStatus.setStatus("available");
-        batch.setStatus(availableStatus);
-        when(batchRepository.findById(details.getProducts().getFirst().getId())).thenReturn(Optional.of(batch));
-
-        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
-            reservationService.finalizeReservation(details, client.getId());
-        });
-
-        assertEquals("Stock insuffisant.", e.getReason());
-    }
-
-    @Test
-    void shouldFinalizeReservation() {
-        when(utilisateurRepository.findById(1L)).thenReturn(Optional.of(client));
-        ReservationStatus createdStatus = new ReservationStatus();
-        when(statusReservationRepository.findByStatus("created")).thenReturn(Optional.of(createdStatus));
-        Batch batch = new Batch();
-        batch.setId(details.getProducts().getFirst().getId());
-        BatchStatus availableStatus = new BatchStatus();
-        availableStatus.setStatus("available");
-        batch.setStatus(availableStatus);
-        batch.setAvailableQuantity(12);
-        when(batchRepository.findById(details.getProducts().getFirst().getId())).thenReturn(Optional.of(batch));
-
-        reservationService.finalizeReservation(details, client.getId());
-
-        verify(batchRepository, times(details.getProducts().size())).save(any(Batch.class));
-        verify(productReservationRepository, times(details.getProducts().size())).save(any(ProductReservation.class));
-        verify(reservationRepository, times(2)).save(any(Reservation.class));
-    }
 
     /*@Test
     void finalizeReservation_ShouldCalculateTotalPriceCorrectly() {

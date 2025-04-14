@@ -1,13 +1,15 @@
 package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.UpdateImageRequest;
+import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.PhotoService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,11 +37,11 @@ public class PhotoController {
   /**
    * Gets all the picture URL matching the param.
    *
-   * @role Producer
    * @return a list of past batches
    */
-  @GetMapping("/get")
+  @GetMapping("/")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
+  // REFACTORED
   public List<String> getPicturesByName(@RequestParam String param) {
     return photoService.getPhotoByProductName(param);
   }
@@ -50,12 +52,13 @@ public class PhotoController {
    * @param details mapped request body.
    * @param request request set in the filter.
    */
-  @PostMapping("/update")
+  @PutMapping("/")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
+  // REFACTORED
   public void updatePictureUrl(
       @Valid @RequestBody UpdateImageRequest details,
       HttpServletRequest request) {
-    Long requesterId = (Long) request.getAttribute("requesterId");
-    photoService.updatePhoto(details, requesterId);
+    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    photoService.updatePhoto(details, requester);
   }
 }

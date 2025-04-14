@@ -34,6 +34,6 @@ public interface ProductRepository extends CrudRepository<Product, Long> {
    * @param name parameter to be searched.
    * @return a list of the products.
    */
-  List<Product> findByNameContainingIgnoreCase(String name);
+  Optional<List<Product>> findByNameContainingIgnoreCase(String name);
 
 }

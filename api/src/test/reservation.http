@@ -1,14 +1,16 @@
 @BASE_URL = http://localhost:3000
-@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiam9obi5kb2VAZXhhbXBsZS5jb20iLCJpYXQiOjE3NDMzNzY2NjEsImV4cCI6MTc0MzQ2MzA2MX0.BhrQE2PufAePOftgKbTo4xD2AshvBHJqGFqaJ-YaRAY
+@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDQ0NTAxMDMsImV4cCI6MTc0NDUzNjUwM30.boXKWrK9hym2QSvmUgFsr-RDVggOOd5U0pXyJx4F6Kk
 
 ### Login of a customer to get a valid token
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
 
 {
-  "email": "john.doe@example.com",
-  "password": "admin"
+  "email": "customer@terroir.com",
+  "password": "Mdp.1234"
 }
+
+
 
 ### Finalise a reservation
 POST {{BASE_URL}}/reservations/finalize
@@ -19,7 +21,7 @@ Authorization: Bearer {{CustomerToken}}
   "retrievalDate": "2025-06-03",
   "products": [
     {
-      "id": "0",
+      "id": "3",
       "quantity": "6"
     }
   ]
