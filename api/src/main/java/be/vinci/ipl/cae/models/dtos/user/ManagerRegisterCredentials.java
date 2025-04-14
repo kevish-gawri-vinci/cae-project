@@ -1,4 +1,4 @@
-package be.vinci.ipl.cae.models.dtos;
+package be.vinci.ipl.cae.models.dtos.user;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;

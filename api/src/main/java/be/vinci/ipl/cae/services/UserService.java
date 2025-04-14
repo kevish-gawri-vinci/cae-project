@@ -1,9 +1,11 @@
 package be.vinci.ipl.cae.services;
 
-import be.vinci.ipl.cae.models.dtos.AuthenticatedUser;
-import be.vinci.ipl.cae.models.dtos.ManagerRegisterCredentials;
-import be.vinci.ipl.cae.models.dtos.ProducerRegisterCredentials;
-import be.vinci.ipl.cae.models.dtos.RegisterCredentials;
+import be.vinci.ipl.cae.models.dtos.user.AuthenticatedUser;
+import be.vinci.ipl.cae.models.dtos.user.LoginCredentials;
+import be.vinci.ipl.cae.models.dtos.user.PasswordChangeDto;
+import be.vinci.ipl.cae.models.dtos.user.ProducerRegisterCredentials;
+import be.vinci.ipl.cae.models.dtos.user.ProfileDto;
+import be.vinci.ipl.cae.models.dtos.user.RegisterCredentials;
 import be.vinci.ipl.cae.models.entities.Manager;
 import be.vinci.ipl.cae.models.entities.Producer;
 import be.vinci.ipl.cae.models.entities.Role;
@@ -57,14 +59,106 @@ public class UserService {
   }
 
   /**
+   * Service method to login a user.
+   *
+   * @param credentials login credentials
+   * @return an authenticated user object
+   */
+  public AuthenticatedUser login(LoginCredentials credentials) {
+    User user = readOneFromEmail(credentials.getEmail());
+    if (user == null) {
+      throw new ResponseStatusException(
+          HttpStatus.NOT_FOUND,
+          "Aucun utilisateur trouvé avec cette adresse e-mail."
+      );
+    }
+
+    boolean isCorrectPassword = checkPassword(
+        credentials.getPassword(),
+        user.getPassword()
+    );
+
+    if (!isCorrectPassword) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Mot de passe incorect.");
+    }
+    String token = createJwtToken(user.getEmail());
+
+    return buildAuthenticatedUser(user, token);
+  }
+
+  /**
+   * Register a new manager, creates a new user and manager.
+   *
+   * @param credentials credentials of the manager
+   * @param requester user author of the request
+   */
+  public void registerManager(RegisterCredentials credentials, User requester) {
+    checkIfUserExists(credentials.getEmail());
+    Manager creator = managerRepository.findManagerById(requester.getId());
+    if (creator == null) {
+      throw new ResponseStatusException(
+          //TODO CHANGE FOR ITERATION 3
+          HttpStatus.NOT_FOUND,
+          "Le gestionnaire créateur n'existe pas"
+      );
+    }
+    User newUser = registerNewUser(credentials, "manager");
+    createOneManager(newUser, creator);
+  }
+
+  /**
+   * Register a new producer.
+   *
+   * @param credentials credentials
+   */
+  public void registerProducer(ProducerRegisterCredentials credentials) {
+    checkIfUserExists(credentials.getEmail());
+    User newUser = registerNewUser(credentials, "producer");
+    if (newUser == null) {
+      throw new ResponseStatusException(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          "Le nouvel utilisateur n'a pas pu être crée"
+      );
+    }
+    createOneProducer(newUser, credentials.getCompanyName());
+    //TODO CHECK IF EXCEPTION NEEDED
+  }
+
+  /**
+   * Register a new customer.
+   *
+   * @param credentials registration details
+   */
+  public void registerCustomer(RegisterCredentials credentials) {
+    checkIfUserExists(credentials.getEmail());
+    User newUser = registerNewUser(credentials, "customer");
+    if (newUser == null) {
+      throw new ResponseStatusException(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          "Le nouvel utilisateur n'a pas pu être crée"
+      );
+    }
+  }
+
+  private void checkIfUserExists(String email) {
+    User user = readOneFromEmail(email);
+    if (user != null) {
+      throw new ResponseStatusException(
+          //TODO CHANGE FOR ITERATION 3
+          HttpStatus.CONFLICT,
+          "Cette adresse email est déjà utilisée"
+      );
+    }
+  }
+
+  /**
    * Create a JWT token.
    *
    * @param email the username to be included in the claim
-   * @param role is the role of the user to be included in the claim
    *
    * @return the JWT token
    */
-  public String createJwtToken(String email, Role role) {
+  private String createJwtToken(String email) {
     return JWT.create()
             .withIssuer("auth0")
             .withClaim("email", email)
@@ -88,148 +182,59 @@ public class UserService {
   }
 
   /**
-   * Login a user.
+   * Checks if the password match.
    *
-   * @param email the username
-   * @param password the password
-   * @return the authenticated user if the login is successful, null otherwise
+   * @param rawPassword the raw password
+   * @param hashedPassword the hashed password
+   * @return true if the passwords match, false otherwise
    */
-  public AuthenticatedUser login(String email, String password) {
-    User user = userRepository.findByEmail(email);
-    if (user == null || !passwordEncoder.matches(password, user.getPassword())) {
-      return null;
-    }
-    String firstname = user.getFirstName();
-    String lastname = user.getLastName();
-    String token = createJwtToken(email, user.getRole());
-    String address = user.getAddress();
-    String phoneNumber = user.getPhoneNumber();
+  private boolean checkPassword(String rawPassword, String hashedPassword) {
+    return passwordEncoder.matches(rawPassword, hashedPassword);
+  }
+
+  /**
+   * Create the authenticated user DTO.
+   *
+   * @param user the user to be included in the DTO
+   * @param token the token to be added in the DTO
+   * @return the authenticated user object
+   */
+  private AuthenticatedUser buildAuthenticatedUser(User user, String token) {
     AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-    authenticatedUser.setFirstName(firstname);
-    authenticatedUser.setLastName(lastname);
-    authenticatedUser.setAddress(address);
-    authenticatedUser.setPhoneNumber(phoneNumber);
-    authenticatedUser.setEmail(email);
     authenticatedUser.setToken(token);
     authenticatedUser.setRole(user.getRole().getRole());
-
-    return authenticatedUser;
-  }
-
-  /**
-   * Register a new customer.
-   *
-   * @param credentials register credentials.
-   * @return true if registration is successful, false otherwise
-   */
-  public boolean registerCustomer(RegisterCredentials credentials) {
-    try {
-      User user = userRepository.findByEmail(credentials.getEmail());
-      if (user != null) {
-        return false;
-      }
-      regiserNewUser(credentials, "customer");
-
-      return true;
-    } catch (Exception e) {
-      throw new RuntimeException("Erreur lors de l'inscription", e);
-    }
-  }
-
-  /**
-   * Register a new producer.
-   *
-   * @param credentials are the register credentials of the user.
-   * @return true if registration is successful, false otherwise
-   */
-  public boolean registerProducer(ProducerRegisterCredentials credentials) {
-    try {
-      User user = userRepository.findByEmail(credentials.getEmail());
-      if (user != null) {
-        return false;
-      }
-      User newUser = regiserNewUser(credentials, "producer");
-      Producer producer = new Producer();
-      producer.setUser(newUser);
-      producer.setCompany(credentials.getCompanyName());
-      producerRepository.save(producer);
-      return true;
-    } catch (Exception e) {
-      throw new RuntimeException("Erreur lors de l'inscription", e);
-    }
-  }
-
-
-  /**
-   * Register a new manager.
-   *
-   * @param credentials are the register credentials of the user.
-   */
-  public void registerManager(ManagerRegisterCredentials credentials) {
-    try {
-      User user = userRepository.findByEmail(credentials.getEmail());
-      if (user != null) {
-        throw new ResponseStatusException(
-            HttpStatus.CONFLICT,
-            "Compte avec cet addresse mail existe déjà"
-        );
-      }
-      User newUser = regiserNewUser(credentials, "manager");
-      Manager manager = new Manager();
-      manager.setUser(newUser);
-      // Get the manager creator
-      Manager creator = managerRepository.findManagerById(credentials.getRequesterId());
-      if (creator == null) {
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Accès refusé.");
-      }
-      manager.setCreatedBy(creator);
-      managerRepository.save(manager);
-    } catch (Exception e) {
-      throw new RuntimeException("Erreur lors de l'inscription", e);
-    }
-  }
-
-  /**
-   * Get profile details of user.
-   *
-   * @param userId id of user
-   * @return AuthenticatedUser object
-   */
-  public AuthenticatedUser getProfile(Long userId) {
-    AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-
-    User user = userRepository.findById(userId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
     authenticatedUser.setFirstName(user.getFirstName());
-    authenticatedUser.setLastName(user.getLastName());
-    authenticatedUser.setAddress(user.getAddress());
-    authenticatedUser.setPhoneNumber(user.getPhoneNumber());
-    String newToken = createJwtToken(user.getEmail(), user.getRole());
-    authenticatedUser.setToken(newToken);
-    authenticatedUser.setEmail(user.getEmail());
-    authenticatedUser.setRole(user.getRole().getRole());
-
     return authenticatedUser;
   }
 
-  public AuthenticatedUser updateToken(Long userId) {
-    AuthenticatedUser authenticatedUser = new AuthenticatedUser();
-
-    User user = userRepository.findById(userId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-    authenticatedUser.setFirstName(user.getFirstName());
-    authenticatedUser.setLastName(user.getLastName());
-    authenticatedUser.setAddress(user.getAddress());
-    authenticatedUser.setPhoneNumber(user.getPhoneNumber());
-    String newToken = createJwtToken(user.getEmail(), user.getRole());
-    authenticatedUser.setToken(newToken);
-    authenticatedUser.setEmail(user.getEmail());
-    authenticatedUser.setRole(user.getRole().getRole());
-
-    return authenticatedUser;
+  /**
+   * Create a new manager.
+   *
+   * @param user the user
+   * @param createdBy is the manager who created this manager
+   * @return the newly created manager
+   */
+  private Manager createOneManager(User user, Manager createdBy) {
+    Manager manager = new Manager();
+    manager.setUser(user);
+    manager.setCreatedBy(createdBy);
+    return managerRepository.save(manager);
   }
+
+  /**
+   * Create a new producer.
+   *
+   * @param user the user
+   * @param companyName the company name field
+   * @return the newly created producer
+   */
+  private Producer createOneProducer(User user, String companyName) {
+    Producer producer = new Producer();
+    producer.setUser(user);
+    producer.setCompany(companyName);
+    return producerRepository.save(producer);
+  }
+
 
   /**
    * Read a user from its username.
@@ -239,6 +244,22 @@ public class UserService {
    */
   public User readOneFromEmail(String email) {
     return userRepository.findByEmail(email);
+  }
+
+  /**
+   * Builds and returns the profile data of the given user.
+   *
+   * @param user The user whose profile information is to be retrieved
+   * @return A ProfileDto containing the user's public profile data
+   */
+  public ProfileDto getProfileData(User user) {
+    ProfileDto profile = new ProfileDto();
+    profile.setFirstName(user.getFirstName());
+    profile.setLastName(user.getLastName());
+    profile.setPhoneNumber(user.getPhoneNumber());
+    profile.setEmail(user.getEmail());
+    profile.setAddress(user.getAddress());
+    return profile;
   }
 
   /**
@@ -280,7 +301,14 @@ public class UserService {
     return userRepository.save(user);
   }
 
-  private User regiserNewUser(RegisterCredentials credentials, String role) {
+  /**
+   * Create a new user.
+   *
+   * @param credentials credentials of the user
+   * @param role role of the user
+   * @return the newly created user
+   */
+  private User registerNewUser(RegisterCredentials credentials, String role) {
     Role r = roleRepository.findByRole(role);
     Date inscriptionDate = new Date();
     return createOne(
@@ -296,36 +324,38 @@ public class UserService {
   }
 
   /**
-   * Change the password of an existing user.
+   * Renews the session for the given user by generating a new JWT token.
    *
-   * @param email the email of the user whose password needs to be changed
-   * @param currentPassword the current password of the user
-   * @param newPassword the new password to be set
-   * @return true if the password was successfully changed
-   * @throws RuntimeException if the user is not found, the current password is incorrect,
-   *         or the new password does not meet the required security criteria
+   * @param requester The authenticated user requesting a session refresh
+   * @return An AuthenticatedUser object containing user info and the new JWT token
    */
+  public AuthenticatedUser refreshSession(User requester) {
 
-  public boolean changePassword(String email, String currentPassword, String newPassword) {
-    User user = userRepository.findByEmail(email);
-    if (user == null) {
-      throw new RuntimeException("Utilisateur non trouvé");
-    }
+    String token = createJwtToken(requester.getEmail());
 
-    System.out.println(currentPassword);
-    if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
-      throw new RuntimeException("Ancien mot de passe incorrect");
-    }
-
-    if (newPassword.length() < 8) {
-      throw new RuntimeException("Le mot de passe doit contenir au moins 8 caractères");
-    }
-
-    user.setPassword(passwordEncoder.encode(newPassword));
-    userRepository.save(user);
-    return true;
+    return buildAuthenticatedUser(requester, token);
   }
 
+  /**
+   * Changes the password of the given user after verifying the current password.
+   *
+   * @param request   DTO containing the current and new passwords
+   * @param requester The user requesting the password change
+   */
 
-
+  public void changePassword(PasswordChangeDto request, User requester) {
+    boolean isCorrectPassword = checkPassword(
+        request.getCurrentPassword(),
+        requester.getPassword()
+    );
+    if (!isCorrectPassword) {
+      throw new ResponseStatusException(
+          //TODO CHANEG FOR ITERATION 3
+          HttpStatus.UNAUTHORIZED,
+          "Mot de passe incorrect."
+      );
+    }
+    requester.setPassword(passwordEncoder.encode(request.getNewPassword()));
+    userRepository.save(requester);
+  }
 }

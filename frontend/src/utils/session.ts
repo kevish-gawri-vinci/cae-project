@@ -10,7 +10,10 @@ const storeAuthenticatedUser = (
       JSON.stringify(authenticatedUser),
     );
   } else {
-    sessionStorage.removeItem('authenticatedUser');
+    sessionStorage.setItem(
+      'authenticatedUser',
+      JSON.stringify(authenticatedUser),
+    );
   }
 };
 

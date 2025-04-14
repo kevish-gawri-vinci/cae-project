@@ -2,17 +2,23 @@ package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
+import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
+import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.BatchService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * AuthController to handle user authentication.
@@ -34,57 +40,46 @@ public class BatchController {
 
   /**
    * Creates a new batch.
-   *
-   * @role Producer
    */
-  @PostMapping("/new")
+  @PostMapping("/")
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
+  // REFACTORED
   public void createNewBatch(
       @Valid @RequestPart BatchProposalDto details,
       HttpServletRequest request,
       @RequestPart("photoFile") MultipartFile imageFile) {
-    System.out.println(details);
-    Long producerId = (Long) request.getAttribute("requesterId");
-    batchService.addBatch(details, producerId, imageFile);
+    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    batchService.addBatch(details, requester, imageFile);
   }
 
   /**
-   * Gets all the past batches of a producer.
+   * Gets all the batches of a producer filtered by type.
    *
-   * @role Producer
    * @return a list of past batches
    */
-  @GetMapping("/past")
+  //TODO UPDATE DOCUMENTATION FOR NEW REQUEST PARAM TYPE
+  @GetMapping({"", "/"})
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public List<BatchResponse> getPastBatches(HttpServletRequest request) {
-    System.out.println("Dans le controleur de batch past");
-    Long producerId = (Long) request.getAttribute("requesterId");
-    return batchService.getPastReservations(producerId);
+  // REFACTORED
+  public List<BatchResponse> getPastBatches(@RequestParam String type) {
+    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    switch (type) {
+      case "all":
+        return batchService.getAllBatches(requester);
+      case "past":
+        return batchService.getPastBatches(requester);
+      case "active":
+        return batchService.getActiveBatches(requester);
+      default:
+        //TODO CHECK FOR ITERATION 3
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Requête invalide.");
+    }
   }
 
-  /**
-   * Gets all the active batches of a producer.
-   *
-   * @role Producer
-   * @return a list of active batches
-   */
-  @GetMapping("/active")
-  @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public List<BatchResponse> getActiveBatches(HttpServletRequest request) {
-    Long producerId = (Long) request.getAttribute("requesterId");
-    return batchService.getActiveReservations(producerId);
+  @GetMapping("/in-sale")
+  // REFACTORED
+  public List<InSaleBatchDto> getInSaleProducts() {
+    return batchService.getInSaleBatches();
   }
 
-  /**
-   * Gets every batches of a producer.
-   *
-   * @role Producer
-   * @return a list of active batches
-   */
-  @GetMapping("/all")
-  @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  public List<BatchResponse> getAllBatches(HttpServletRequest request) {
-    Long producerId = (Long) request.getAttribute("requesterId");
-    return batchService.getAllBatches(producerId);
-  }
 }

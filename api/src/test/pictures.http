@@ -1,16 +1,17 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVzdC5jb20iLCJpYXQiOjE3NDM2Nzk2NjAsImV4cCI6MTc0Mzc2NjA2MH0.hTmttM0Q0nGdpW7iNG_b1pTHSmULe9er8Ym2eEryzEI
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDQxMjE3OTksImV4cCI6MTc0NDIwODE5OX0.e2OS5eT3wTVGoqf76Y5qc5zXcUnU69r_WATN4tZdvf8
+
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
 
 {
-  "email": "producer@test.com",
-  "password": "Password123!"
+  "email": "producer@terroir.com",
+  "password": "Mdp.1234"
 }
 
 ### Get pictures by name
-GET {{BASE_URL}}/photos/get?param=carote
+GET {{BASE_URL}}/photos/get?param=pomme
 Authorization: Bearer {{ProducerToken}}
 
 ### Update the link of an image

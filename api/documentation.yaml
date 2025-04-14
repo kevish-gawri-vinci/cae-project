@@ -48,8 +48,8 @@ paths:
           description: Requête mal formée
         '401':
           description: Identifiants incorrects
-        '500':
-          description: Erreur interne au serveur
+        '404':
+          description: Si aucun compte avec cet email n'existe.
 
   /auths/register:
     post:
@@ -70,13 +70,46 @@ paths:
         '400':
           description: Requête mal formée
         '409':
-          description: Utilisateur déjà existant
-        '500':
-          description: Erreur interne au serveur
+          description: Utilisateur avec cette adresse mail déjà existant
+
+  /user/profile:
+    get:
+      summary: Get profile
+      description: Récupère les données du profil d'un compte utilisateur
+      tags:
+        - Producteur
+        - Gestionnaire
+        - Client
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+      responses:
+        '200':
+          description: Donnée de l'utilisateur
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  firstName:
+                    type: string
+                  lastName:
+                    type: string
+                  phoneNumber:
+                    type: string
+                  email:
+                    type: string
+                  address:
+                    type: string
+        '401':
+          description: Token invalide
 
   /user/me:
     post:
-      summary: Vérification de la session
+      summary: Renouvellement de la session
       description: Vérifie la validité du token JWT du header
       tags:
         - Client
@@ -95,8 +128,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuthenticatedUser'
         '401':
-          description: Token invalide
-  /user/change-password:
+          description: Token invalide ou non autorisé
+
+  /users/change-password:
     post:
       summary: Changer le password
       description: Changer le password du client
@@ -123,14 +157,13 @@ paths:
 
       responses:
         '200':
-          description: Token valide, reçoit un nouveau token
+          description: Password changé avec succès
           content:
             application/json:
               description: Réponse vide
         '401':
-          description: Password incorrect
-        '500':
-          description: Erreur interne au serveur
+          description: Password incorrect ou token invalide
+
   /auths/register/producer:
     post:
       summary: Créer un compte Producteur
@@ -175,8 +208,6 @@ paths:
           description: Pas d'autorisation
         '409':
           description: Utilisateur avec ce mail déjà existant
-        '500':
-          description: Erreur interne au serveur
 
   /auths/register/manager:
     post:
@@ -206,10 +237,8 @@ paths:
           description: Non autorisé
         '409':
           description: Utilisateur déjà existant
-        '500':
-          description: Erreur interne au serveur
 
-  /product/create:
+  /products/create:
     post:
       summary: Créer un nouveau produit
       description: Création d'un nouveau produit (page ajout batch)
@@ -255,10 +284,52 @@ paths:
           description: Requête mal formée
         '401':
           description: Non autorisé
-        '500':
-          description: Erreur interne au serveur
 
-  /batches/new:
+  /batches:
+    get:
+      summary: Récupérer tout les batchs
+      description: Récupère tout les lots du producteur filtré selon le type dans les paramètres
+      tags:
+        - Producteur
+      parameters:
+        - in: header
+          name: Authorization
+          schema:
+            type: string
+            format: Bearer {token}
+        - in: query
+          name: type
+          allowEmptyValue: false
+          description: '["all", "active", "past"]'
+          example: '/batches?type=all'
+
+
+      responses:
+        '200':
+          description: Requête réussie.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    productId:
+                      type: integer
+                    productName:
+                      type: string
+                    unitType:
+                      type: string
+                      description: Type d'unité (kg, g, ...)
+                    photoUrl:
+                      type: string
+                    description:
+                      type: string
+                    unitPrice:
+                      type: number
+                      format: double
+        '404':
+          description: Ressource introuvable.
     post:
       summary: Proposer un nouveau batch
       description: Création d'un nouveau batch
@@ -287,10 +358,9 @@ paths:
                   type: string
                 name:
                   type: string
-
       responses:
         '200':
-          description: Produit ajouté avec succès.
+          description: Lot ajouté avec succès.
           content:
             application/json:
               description: ID du produit crée
@@ -303,88 +373,46 @@ paths:
           description: Requête mal formée
         '401':
           description: Non autorisé
-        '500':
-          description: Erreur interne au serveur
 
-  /batch/past:
+  /batches/in-sale:
     get:
-      summary: Récupérer tout les batchs vendus dans le passé
-      description: Reequête reservé
-      tags:
-        - Producteur
-      parameters:
-        - in: header
-          name: Authorization
-          schema:
-            type: string
-            format: Bearer {token}
+      summary: Récupère tout les lots en vente
+      description: Récupère tout les lots en vente
       responses:
         '200':
-          description: Requête réussie.
+          description: Produits récupérés avec succès.
           content:
             application/json:
+              description: Objet des articles.
               schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    productId:
-                      type: integer
-                    productName:
-                      type: string
-                    unitType:
-                      type: string
-                      description: Type d'unité (kg, g, ...)
-                    photoUrl:
-                      type: string
-                    description:
-                      type: string
-                    unitPrice:
-                      type: number
-                      format: double
-        '500':
-          description: Erreur interne au serveur.
+                type: Object
+                properties:
+                  id:
+                    type: long
+                  photo:
+                    type: string
+                    description: Url de la photo du lot
+                  unitPrice:
+                    type: double
+                    description: Prix unitaire
+                  availableQuantity:
+                    type: int
+                    description: Qauntité disponible
+                  name:
+                    type: string
+                    description: Nom du produit
+                  unit:
+                    type: string
+                    description: Unité du produit
+                  description:
+                    type: string
+                    description: Description du produit
+        '204':
+          description: Aucun article en vente trouvé.
 
-  /batches/active:
-    get:
-      summary: Récupérer tout les batchs actuellement en vente du producteur
-      description: Reequête reservé
-      tags:
-        - Producteur
-      parameters:
-        - in: header
-          name: Authorization
-          schema:
-            type: string
-            format: Bearer {token}
-      responses:
-        '200':
-          description: Requête réussie.
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    productId:
-                      type: integer
-                    productName:
-                      type: string
-                    unitType:
-                      type: string
-                      description: Type d'unité (kg, g, ...)
-                    photoUrl:
-                      type: string
-                    description:
-                      type: string
-                    unitPrice:
-                      type: number
-                      format: double
-        '500':
-          description: Erreur interne au serveur.
 
-#  /batches/approve/{id}: # Not for iteration 2
+
+  #  /batches/approve/{id}: # Not for iteration 2
 #    post:
 #      summary: Approuver un batch
 #      description: Requête réservée pour les gestionnaires
@@ -408,10 +436,8 @@ paths:
 #          description: Requête malformée
 #        '401':
 #          description: Action non autorisée
-#        '500':
-#          description: Erreur interne au serveur
 
-  /reservation/finalise:
+  /reservations/finalise:
     post:
       summary: Finaliser la réservation
       description: Création d'une nouvelle réservation
@@ -458,8 +484,6 @@ paths:
           description: Le produit n'existe pas
         '409':
           description: Stock insuffisant ou produit n'est pas en vente.
-        '500':
-          description: Erreur interne au serveur
 
   /products/all:
     get:
@@ -490,8 +514,6 @@ paths:
                     unitPrice:
                       type: number
                       format: double
-        '500':
-          description: Erreur interne au serveur.
 
   /products/types:
     get:
@@ -505,15 +527,6 @@ paths:
             application/json:
               schema:
                 enum: [vegetable, fruit, bakery, meat, dairy, drink, other]
-                  
-                  
-        '500':
-          description: Erreur interne au serveur.
-
-
-
-
-
 
 
 components:
@@ -541,10 +554,7 @@ components:
             example:
         firstName:
           type: string
-          example: Emmanuel
-        lastName:
-            type: string
-            example: Macron
+          example: Bob
         token:
           type: string
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1hbmFnZXIiLCJpYXQiOjE1MTYyMzkwMjJ9.4TJok9J

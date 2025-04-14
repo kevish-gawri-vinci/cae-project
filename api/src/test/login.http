@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3000
 
-### Connexion with empty credentials
+### Connexion with empty credentials [Expected 400]
 POST {{baseUrl}}/auths/login
 Content-Type: application/json
 
@@ -9,7 +9,7 @@ Content-Type: application/json
   "password": ""
 }
 
-### Connexion with unknown email
+### Connexion with incorrect email format [Expected 400]
 POST {{baseUrl}}/auths/login
 Content-Type: application/json
 
@@ -18,16 +18,16 @@ Content-Type: application/json
   "password": "password1"
 }
 
-### Connexion with correct email but wrong password
+### Connexion with correct email but wrong password [Expected 401]
 POST {{baseUrl}}/auths/login
 Content-Type: application/json
 
 {
-  "email": "john.doe@example.com",
-  "password": "admin"
+  "email": "customer@terroir.com",
+  "password": "11"
 }
 
-### Connexion with correct credentials
+### Connexion unknown email [Expected 404]
 POST {{baseUrl}}/auths/login
 Content-Type: application/json
 
@@ -36,20 +36,29 @@ Content-Type: application/json
   "password": "SecurePass123"
 }
 
-### Connexion of a manager with correct credentials
+### Connexion of a manager with correct credentials [Expected 200]
 POST {{baseUrl}}/auths/login
 Content-Type: application/json
 
 {
   "email": "manager@terroir.com",
-  "password": "mypassword"
+  "password": "Mdp.12345"
 }
 
-### Login of a producer
+### Login of a producer [Expected 200]
+POST {{baseUrl}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "producer@terroir.com",
+  "password": "Mdp.1234"
+}
+
+### Login of a manager [Expected 200]
 POST {{baseUrl}}/auths/login
 Content-Type: application/json
 
 {
   "email": "manager@terroir.com",
-  "password": "mypassword"
+  "password": "Mdp.1234"
 }

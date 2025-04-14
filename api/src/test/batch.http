@@ -1,16 +1,17 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzM3ODcxMiwiZXhwIjoxNzQzNDY1MTEyfQ.gCygT_R4Yw1TWji5_VUZcEdNLRewdjDCL_mhQdaBaSc
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDQyOTQ5NjEsImV4cCI6MTc0NDM4MTM2MX0.-KLHGd3rP2tSWJVStWeGQKGaO0Vg3xdfbVVyUuYR0Mg
+
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
 
 {
-  "email": "producer@poirre.com",
-  "password": "aapalsas"
+  "email": "producer@terroir.com",
+  "password": "Mdp.1234"
 }
 
 ### Get past reservations
-GET {{BASE_URL}}/batches/past
+GET {{BASE_URL}}/batches?type=active
 Authorization: Bearer {{ProducerToken}}
 
 ### Get active reservations
@@ -25,6 +26,9 @@ Authorization: Bearer {{ProducerToken}}
 POST {{BASE_URL}}/batches/new
 Authorization: Bearer {{ProducerToken}}
 Content-Type: multipart/form-data; boundary=boundary
+
+### Get every product in sale
+GET {{BASE_URL}}/batches/in-sale
 
 --boundary
 Content-Disposition: form-data; name="details"

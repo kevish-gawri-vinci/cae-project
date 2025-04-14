@@ -1,7 +1,7 @@
 import { User, AuthenticatedUser, Profile } from '../types/types';
 
 const API_BASE_URL = '/api/auths';
-const apiBaseUrlUsers = '/api/users';
+const apiBaseUrlUsers = '/api/user';
 
 export const refreshTokenService = async (token: string) => {
   const response = await fetch(`${apiBaseUrlUsers}/me`, {
@@ -20,7 +20,7 @@ export const refreshTokenService = async (token: string) => {
 
 export const registerUserService = async (newUser: User) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auths/register`, {
+    const response = await fetch(`${API_BASE_URL}/register`, {
       method: 'POST',
       body: JSON.stringify(newUser),
       headers: { 'Content-Type': 'application/json' },
@@ -96,7 +96,7 @@ export const getProfileService = async (token: string): Promise<Profile> => {
       Authorization: `Bearer ${token}`,
     },
   });
-
+  console.log(response);
   if (!response.ok) throw new Error(await response.text());
 
   const profile = await response.json();
