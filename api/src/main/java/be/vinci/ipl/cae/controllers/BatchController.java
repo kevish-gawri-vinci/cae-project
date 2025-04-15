@@ -11,7 +11,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,7 +40,7 @@ public class BatchController {
    *
    * @param batchService is the injected service.
    */
-  public BatchController(BatchService batchService, NamedParameterJdbcOperations namedParameterJdbcOperations) {
+  public BatchController(BatchService batchService) {
     this.batchService = batchService;
   }
 

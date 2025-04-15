@@ -1,11 +1,7 @@
 package be.vinci.ipl.cae.services;
 
-import be.vinci.ipl.cae.models.dtos.UpdateImageRequest;
-import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.Photo;
 import be.vinci.ipl.cae.models.entities.Product;
-import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.PhotoRepository;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import com.azure.storage.blob.BlobClientBuilder;
@@ -17,10 +13,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
+
 
 /**
  * Service handling the Photo part.
@@ -28,7 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class PhotoService {
   private final ProductRepository productRepository;
-  private final BatchRepository batchRepository;
   private final PhotoRepository photoRepository;
   private final String blobServiceEndpoint;
   private final String sasToken;
@@ -37,20 +31,17 @@ public class PhotoService {
   /**
    * Constructor of the Service.
    *
-   * @param photoRepository injected Photo Repository.
+   * @param photoRepository   injected Photo Repository.
    * @param productRepository injected Product Repository.
-   * @param batchRepository injected Batch Repository
    */
   public PhotoService(
       PhotoRepository photoRepository,
       ProductRepository productRepository,
-      BatchRepository batchRepository,
       @Value("${azure.blob.service-endpoint}") String blobServiceEndpoint,
       @Value("${azure.blob.sas-token}") String sasToken,
       @Value("${azure.blob.container-name}") String containerName) {
     this.photoRepository = photoRepository;
     this.productRepository = productRepository;
-    this.batchRepository = batchRepository;
     this.blobServiceEndpoint = blobServiceEndpoint;
     this.sasToken = sasToken;
     this.containerName = containerName;
