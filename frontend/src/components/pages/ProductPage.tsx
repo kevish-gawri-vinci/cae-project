@@ -10,7 +10,7 @@ const ProductPage = () => {
   const { isReady } = useContext<UserContextType>(UserContext);
 
   const [tabIndex, setTabIndex] = useState(0);
-  const [avalablebatches, setAvalablebatches] = useState<ProducerBatch[]>([]);
+  const [availablebatches, setAvailablebatches] = useState<ProducerBatch[]>([]);
   const [soldOutbatches, setSoldOutbatches] = useState<ProducerBatch[]>([]);
   const [batches, setbatches] = useState<ProducerBatch[]>([]);
   const { getMybatches } = useContext<BatchContextType>(BatchContext);
@@ -37,7 +37,7 @@ const ProductPage = () => {
   useEffect(() => {
     getMybatches('active')
       .then((data) => {
-        setAvalablebatches(data);
+        setAvailablebatches(data);
       })
       .catch((error) => {
         console.error('Error fetching batches:', error);
@@ -84,7 +84,7 @@ const ProductPage = () => {
       <Box sx={{ padding: 2 }}>
         {tabIndex === 0 && <ProductList batches={batches} />}
         {tabIndex === 1 && <ProductList batches={soldOutbatches} />}
-        {tabIndex === 2 && <ProductList batches={avalablebatches} />}
+        {tabIndex === 2 && <ProductList batches={availablebatches} />}
       </Box>
     </Box>
   );

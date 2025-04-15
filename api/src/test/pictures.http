@@ -1,6 +1,5 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDQxMjE3OTksImV4cCI6MTc0NDIwODE5OX0.e2OS5eT3wTVGoqf76Y5qc5zXcUnU69r_WATN4tZdvf8
-
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDQ3NTcyOTMsImV4cCI6MTc0NDg0MzY5M30.W60oJTihstwsIho2z_PXNy5hoeH8547bF90v_xtrDcM
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
@@ -11,7 +10,7 @@ Content-Type: application/json
 }
 
 ### Get pictures by name
-GET {{BASE_URL}}/photos/get?param=pomme
+GET {{BASE_URL}}/photos?param=Pommes%20rouges
 Authorization: Bearer {{ProducerToken}}
 
 ### Update the link of an image

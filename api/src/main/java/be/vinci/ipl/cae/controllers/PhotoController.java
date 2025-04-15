@@ -39,26 +39,10 @@ public class PhotoController {
    *
    * @return a list of past batches
    */
-  @GetMapping("/")
+  @GetMapping({"/", ""})
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
   // REFACTORED
   public List<String> getPicturesByName(@RequestParam String param) {
     return photoService.getPhotoByProductName(param);
-  }
-
-  /**
-   * Update the url of the picture.
-   *
-   * @param details mapped request body.
-   * @param request request set in the filter.
-   */
-  @PutMapping("/")
-  @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  // REFACTORED
-  public void updatePictureUrl(
-      @Valid @RequestBody UpdateImageRequest details,
-      HttpServletRequest request) {
-    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    photoService.updatePhoto(details, requester);
   }
 }

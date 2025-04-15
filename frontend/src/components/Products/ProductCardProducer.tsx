@@ -69,7 +69,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
 
   const handleUploadImage = () => {
     if (batch && newImage) {
-      uploadNewImage(batch.id, newImage);
+      uploadNewImage(batch.id, newImage).then(() => {
+        setNewImage(null);
+        setOpenMenu(false);
+      });
     }
   };
   const handleUpdateImage = () => {
@@ -248,15 +251,19 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
       >
         <Box sx={{ p: 2 }}>
           <ImageList sx={{ width: 500, height: 450 }} cols={3} rowHeight={150}>
-            {listImages.map((item) => (
-              <ImageListItem
-                key={item}
-                onClick={() => handleSelectImage(item)}
-                sx={{ cursor: 'pointer' }}
-              >
-                <img srcSet={item} src={item} loading="lazy" />
-              </ImageListItem>
-            ))}
+            {listImages.length > 0 ? (
+              listImages.map((item) => (
+                <ImageListItem
+                  key={item}
+                  onClick={() => handleSelectImage(item)}
+                  sx={{ cursor: 'pointer' }}
+                >
+                  <img srcSet={item} src={item} loading="lazy" />
+                </ImageListItem>
+              ))
+            ) : (
+              <Typography>Aucune photo trouvée</Typography>
+            )}
           </ImageList>
         </Box>
       </Popover>

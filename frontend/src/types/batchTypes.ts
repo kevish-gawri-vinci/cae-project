@@ -48,7 +48,7 @@ interface BatchContextType {
   fetchProductsByName: (name: string) => Promise<Product[] | []>;
   getMybatches: (filtre: batchestatus) => Promise<ProducerBatch[] | []>;
   getAllImages: (name: string) => Promise<string[] | []>;
-  uploadNewImage: (name: number, file: File) => void;
+  uploadNewImage: (name: number, file: File) => Promise<void>;
   updateImage: (name: number, pictureUrl: string) => void;
   getAllbatches: () => Promise<Batch[] | []>;
 }

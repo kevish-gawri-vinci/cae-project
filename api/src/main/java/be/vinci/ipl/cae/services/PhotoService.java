@@ -76,6 +76,9 @@ public class PhotoService {
         continue;
       }
       for (Photo p : photos) {
+        if (imageList.contains(p.getUrl())) {
+          continue;
+        }
         imageList.add(p.getUrl());
       }
     }
@@ -91,58 +94,6 @@ public class PhotoService {
   private List<Photo> searchPhotosByProduct(Product product) {
     return photoRepository.findAllByProduct(product)
         .orElse(null);
-  }
-
-  /**
-   * Service method to update the photo of a batch.
-   *
-   * @param details of the request body.
-   * @param requester the user that made the request.
-   */
-  public void updatePhoto(UpdateImageRequest details, User requester) {
-    Batch batch = getBatchByIdIfExists(details.getId());
-    checkIfProducerIsOwner(batch, requester);
-    checkIfIsValidBatchStatus(batch);
-    Photo newPhoto = createNewPhoto(details.getPictureUrl(), batch.getProduct());
-    batch.setPhoto(newPhoto);
-    batchRepository.save(batch);
-  }
-
-  private Batch getBatchByIdIfExists(Long batchId) {
-    //TODO UPDATE FOR ITERATION 3
-    return batchRepository.findById(batchId)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND,
-            "Le batch n'existe pas"
-        ));
-  }
-
-  private void checkIfProducerIsOwner(Batch batch, User producer) {
-    if (!batch.getProducer().getId().equals(producer.getId())) {
-      //TODO UPDATE FOR ITERATION 3
-      throw new ResponseStatusException(
-          HttpStatus.CONFLICT,
-          "Le lot n'appartient pas à l'utilisateur"
-      );
-    }
-  }
-
-  private void checkIfIsValidBatchStatus(Batch batch) {
-    String status = batch.getStatus().getStatus();
-    //TODO UPDATE FOR ITERATION 3
-    if ("refused".equals(status) || "sold_out".equals(status)) {
-      throw new ResponseStatusException(
-          HttpStatus.CONFLICT,
-          "Le lot n'est pas actif"
-      );
-    }
-  }
-
-  private Photo createNewPhoto(String photoUrl, Product product) {
-    Photo photo = new Photo();
-    photo.setUrl(photoUrl);
-    photo.setProduct(product);
-    return photoRepository.save(photo);
   }
 
   /**

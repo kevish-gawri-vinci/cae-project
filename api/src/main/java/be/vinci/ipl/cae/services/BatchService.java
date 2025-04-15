@@ -256,4 +256,78 @@ public class BatchService {
     inSaleBatch.setType(batch.getProduct().getType().getType());
     return inSaleBatch;
   }
+
+  /**
+   * Service method to update the photo of a batch with an existing photo.
+   * It will check if user is the owner of the batch or not.
+   *
+   * @param newUrl url of the new photo.
+   * @param requester producer making the request.
+   */
+  //Todo change exceptions for iteration 3
+  public void updatePhotoWithExistingOne(Long batchId, String newUrl, User requester) {
+    Batch batch = getBatchByIdIfExists(batchId);
+    checkIfProducerIsOwner(batch, requester);
+    checkIfIsValidBatchStatus(batch);
+    Product product = batch.getProduct();
+    Photo photo = createNewPhoto(newUrl, product);
+    batch.setPhoto(photo);
+    batchRepository.save(batch);
+  }
+
+  /**
+   * Service method to update the photo of a batch with a new photo to be uploaded.
+   * It will check if user is the owner of the batch or not and has valid status.
+   *
+   * @param imageFile file of the new picture.
+   * @param requester producer making the request.
+   */
+  public void updatePhotoWithNewOne(Long batchId, MultipartFile imageFile, User requester) {
+    Batch batch = getBatchByIdIfExists(batchId);
+    checkIfProducerIsOwner(batch, requester);
+    checkIfIsValidBatchStatus(batch);
+    String newUrl = photoService.uploadImageToBlob(imageFile);
+    Product product = batch.getProduct();
+    Photo photo = createNewPhoto(newUrl, product);
+    batch.setPhoto(photo);
+    batchRepository.save(batch);
+  }
+
+  private Photo createNewPhoto(String photoUrl, Product product) {
+    Photo photo = new Photo();
+    photo.setUrl(photoUrl);
+    photo.setProduct(product);
+    return photoRepository.save(photo);
+  }
+
+  private void checkIfProducerIsOwner(Batch batch, User producer) {
+    if (!batch.getProducer().getId().equals(producer.getId())) {
+      //TODO UPDATE FOR ITERATION 3
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT,
+          "Le lot n'appartient pas à l'utilisateur"
+      );
+    }
+  }
+
+  private void checkIfIsValidBatchStatus(Batch batch) {
+    String status = batch.getStatus().getStatus();
+    //TODO UPDATE FOR ITERATION 3
+    if ("refused".equals(status) || "sold_out".equals(status)) {
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT,
+          "Le lot n'est pas actif"
+      );
+    }
+  }
+
+  private Batch getBatchByIdIfExists(Long batchId) {
+    //TODO UPDATE FOR ITERATION 3
+    return batchRepository.findById(batchId)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "Le batch n'existe pas"
+        ));
+  }
+
 }

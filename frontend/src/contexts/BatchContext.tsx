@@ -23,7 +23,7 @@ const defaultBatchContext: BatchContextType = {
   fetchProductsByName: () => Promise.resolve([]),
   getMybatches: async () => Promise.resolve([]),
   getAllImages: () => Promise.resolve([]),
-  uploadNewImage: () => {},
+  uploadNewImage: async () => Promise.resolve(),
   updateImage: () => {},
   getAllbatches: async () => Promise.resolve([]),
 };

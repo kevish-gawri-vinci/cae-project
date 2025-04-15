@@ -11,8 +11,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UpdateImageRequest {
 
-  private Long id;
-
   @NotBlank(message = "URL invalide")
   private String pictureUrl;
 }
