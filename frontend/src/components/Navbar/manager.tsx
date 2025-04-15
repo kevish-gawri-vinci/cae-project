@@ -26,6 +26,13 @@ const ManagerNavbar = () => {
       >
         Tableau de bord
       </Button>
+      <Button
+        color="inherit"
+        onClick={() => navigate('/managerBatch')}
+        sx={{ fontSize: '1.1rem', marginRight: 'auto', marginLeft: 2 }}
+      >
+        Nouveau Lot
+      </Button>
     </>
   );
 };

@@ -32,7 +32,7 @@ const ProductPage = () => {
       .catch((error) => {
         console.error('Error fetching batches:', error);
       });
-  }, []);
+  }, [getMybatches]);
 
   useEffect(() => {
     getMybatches('active')
@@ -42,7 +42,7 @@ const ProductPage = () => {
       .catch((error) => {
         console.error('Error fetching batches:', error);
       });
-  }, []);
+  }, [getMybatches]);
 
   useEffect(() => {
     getMybatches('all')
@@ -52,7 +52,7 @@ const ProductPage = () => {
       .catch((error) => {
         console.error('Error fetching batches:', error);
       });
-  }, []);
+  }, [getMybatches]);
 
   const handleTabChange = (_event: React.SyntheticEvent, newIndex: number) => {
     setTabIndex(newIndex);

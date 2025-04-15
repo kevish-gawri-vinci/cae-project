@@ -3,20 +3,17 @@ package be.vinci.ipl.cae.controllers;
 import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
+import be.vinci.ipl.cae.models.dtos.BatchDecisionDto;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.BatchService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -80,6 +77,24 @@ public class BatchController {
   // REFACTORED
   public List<InSaleBatchDto> getInSaleProducts() {
     return batchService.getInSaleBatches();
+  }
+
+  @PostMapping("/{id}/proposal")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public void refuseOrAcceptBatch (@PathVariable Long id, @Valid @RequestBody BatchDecisionDto requestDto ) {
+    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    if (requestDto.getDecision().equals("accept")) {
+      batchService.acceptBatch(id, requester.getId());
+    } else if (requestDto.getDecision().equals("refuse")) {
+      batchService.refuseBatch(id, requester.getId(), requestDto.getReason());
+    }
+  }
+
+
+  @GetMapping("/proposed")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public List<InSaleBatchDto> getBatchesProposed () {
+    return batchService.getProposedBatchesManager();
   }
 
 }

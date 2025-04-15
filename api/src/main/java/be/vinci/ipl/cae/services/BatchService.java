@@ -6,23 +6,15 @@ import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
 import be.vinci.ipl.cae.models.dtos.PhotoDto;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
-import be.vinci.ipl.cae.models.entities.Batch;
-import be.vinci.ipl.cae.models.entities.BatchStatus;
-import be.vinci.ipl.cae.models.entities.Photo;
-import be.vinci.ipl.cae.models.entities.Producer;
-import be.vinci.ipl.cae.models.entities.Product;
-import be.vinci.ipl.cae.models.entities.ProductType;
-import be.vinci.ipl.cae.models.entities.Unit;
-import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.repositories.BatchRepository;
-import be.vinci.ipl.cae.repositories.PhotoRepository;
-import be.vinci.ipl.cae.repositories.ProducerRepository;
-import be.vinci.ipl.cae.repositories.ProductRepository;
-import be.vinci.ipl.cae.repositories.ProductTypeRepository;
-import be.vinci.ipl.cae.repositories.UnitRepository;
+import be.vinci.ipl.cae.models.entities.*;
+import be.vinci.ipl.cae.repositories.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -42,6 +34,8 @@ public class BatchService {
   private final UnitRepository unitRepository;
   private final PhotoRepository photoRepository;
   private final PhotoService photoService;
+  private final ManagerRepository managerRepository;
+  private final NotificationRepository notificationRepository;
 
   /**
    * Constructor of BatchService.
@@ -55,7 +49,9 @@ public class BatchService {
       ProductTypeRepository productTypeRepository,
       UnitRepository unitRepository,
       PhotoRepository photoRepository,
-      PhotoService photoService) {
+      PhotoService photoService,
+      ManagerRepository managerRepository,
+      NotificationRepository notificationRepository) {
     this.producerRepository = producerRepository;
     this.batchRepository = batchRepository;
     this.productRepository = productRepository;
@@ -63,6 +59,8 @@ public class BatchService {
     this.unitRepository = unitRepository;
     this.photoRepository = photoRepository;
     this.photoService = photoService;
+    this.managerRepository = managerRepository;
+    this.notificationRepository = notificationRepository;
   }
 
   /**
@@ -256,4 +254,67 @@ public class BatchService {
     inSaleBatch.setType(batch.getProduct().getType().getType());
     return inSaleBatch;
   }
+
+  private boolean checkIfBatchIsProposed(Batch batch) {
+    return batch.getStatus().getStatus().equals("proposed");
+  }
+
+  public void acceptBatch (Long id, Long requesterId) {
+    Batch batch = batchRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pas trouver."));
+    // TODO edit for iteration3
+    if (!checkIfBatchIsProposed(batch)) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "le batch n'est pas proposed");
+    }
+    BatchStatus status = getStatus("accepted");
+    Manager manager = managerRepository.findManagerById(requesterId);
+    batch.setStatus(status);
+    batch.setApprovedBy(manager);
+    batchRepository.save(batch);
+  }
+
+  public void refuseBatch (Long id, Long requesterId, String reason) {
+    Batch batch = batchRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pas trouver."));
+    // TODO edit for iteration3
+    if (!checkIfBatchIsProposed(batch)) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "le batch n'est pas proposed");
+    }
+    BatchStatus status = getStatus("refused");
+    Manager manager = managerRepository.findManagerById(requesterId);
+    batch.setStatus(status);
+    batch.setApprovedBy(manager);
+    createNotification(batch, reason);
+    batchRepository.save(batch);
+  }
+
+  public void createNotification(Batch batch, String reason) {
+    Notification notification = new Notification();
+    notification.setBatch(batch);
+    notification.setMessage("batch refuser");
+    notification.setReason(reason);
+    notification.setDateTime(new Date());
+    notification.setRead(false);
+    notificationRepository.save(notification);
+  }
+
+  /**
+   * Gets all batches that are proposed.
+   *
+   * @return a list of batches that are currently in sale
+   */
+  public List<InSaleBatchDto> getProposedBatchesManager() {
+    return getProposedBatches();
+  }
+
+  private List<InSaleBatchDto> getProposedBatches() {
+    BatchStatus status = getStatus("proposed");
+    Iterable<Batch> batches = batchRepository.findByStatus(status);
+    List<InSaleBatchDto> list = new ArrayList<>();
+    batches.forEach(batch -> {
+      list.add(buildInSaleBatch(batch));
+    });
+    return list;
+  }
+
 }

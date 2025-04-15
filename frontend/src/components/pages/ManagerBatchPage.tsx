@@ -1,8 +1,11 @@
 
-import { Batch } from '../../types/batchTypes';
-import {  Box } from '@mui/material';
+import { Batch, BatchContextType } from '../../types/batchTypes';
+import {  Box, CircularProgress, Container } from '@mui/material';
 import ProductCardManager from '../Products/ProductCardManager';
-import { useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import { UserContext } from '../../contexts/UserContext';
+import { UserContextType } from '../../types/types';
+import { BatchContext } from '../../contexts/BatchContext';
 
 const batch1: Batch = {
   id: 1,
@@ -28,54 +31,69 @@ const batch2: Batch = {
 };
 
 const ManagerBatchPage = () => {
-//   const { isReady, authenticatedUser } =
-//     useContext<UserContextType>(UserContext);
-  const [batches, setBatches] = useState<Batch[]>([batch1, batch2]);
+  const { isReady, authenticatedUser } =
+    useContext<UserContextType>(UserContext);
+  const { getProposedBatches } =
+    useContext<BatchContextType>(BatchContext);
+  const [batches, setBatches] = useState<Batch[]>([]);
 
   const handleRemoveBatch = (id: number) => {
     setBatches((prevBatches) => prevBatches.filter((batch) => batch.id !== id));
   };
-//   const [loading, setLoading] = useState(true);
 
-//   useEffect(() => {
-//     if (!isReady) {
-//       setLoading(true);
-//     } else {
-//       setLoading(false);
-//     }
-//   }, [isReady]);
+  const [loading, setLoading] = useState(true);
 
-//   if (authenticatedUser?.role !== 'manager') {
-//     return (
-//       <Container
-//         maxWidth="sm"
-//         sx={{
-//           display: 'flex',
-//           justifyContent: 'center',
-//           alignItems: 'center',
-//           height: '300px',
-//         }}
-//       >
-//         <h1>Acces refucer</h1>
-//       </Container>
-//     );
-//   }
+  useEffect(() => {
+    if (!isReady) {
+      setLoading(true);
+    } else {
+      setLoading(false);
+    }
+  }, [isReady]);
 
-//   if (loading) {
-//     return (
-//       <Container
-//         maxWidth="sm"
-//         sx={{
-//           display: 'flex',
-//           justifyContent: 'center',
-//           alignItems: 'center',
-//           height: '300px',
-//         }}
-//       >
-//         <CircularProgress />
-//       </Container>
-//     );
-//   }
+  useEffect(() => {
+    const fetchBatches = async () => {
+      const allBatches = await getProposedBatches();
+      if (allBatches) {
+        setBatches(allBatches);
+      } else {
+        setBatches([batch1, batch2]);
+      }
+    };
+    fetchBatches();
+  }, [isReady, getProposedBatches]);
+
+  if (authenticatedUser?.role !== 'manager') {
+    return (
+      <Container
+        maxWidth="sm"
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '300px',
+        }}
+      >
+        <h1>Acces refucer</h1>
+      </Container>
+    );
+  }
+
+  if (loading) {
+    return (
+      <Container
+        maxWidth="sm"
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '300px',
+        }}
+      >
+        <CircularProgress />
+      </Container>
+    );
+  }
 
   return (
     <Box
@@ -88,7 +106,7 @@ const ManagerBatchPage = () => {
       }}
     >
       {batches.map((batch) => (
-        <ProductCardManager key={batch.id} batch={batch} onRemove={handleRemoveBatch} />
+        <ProductCardManager key={batch.id} batch={batch} onRemove={handleRemoveBatch}/>
       ))}
     </Box>
   );

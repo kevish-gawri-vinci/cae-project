@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 
-import { Batch } from '../../types/batchTypes';
+import { Batch, BatchContextType } from '../../types/batchTypes';
 import {
   Card,
   CardMedia,
@@ -10,23 +10,50 @@ import {
   Button,
   TextareaAutosize,
 } from '@mui/material';
+import { BatchContext } from '../../contexts/BatchContext';
 
 interface ProductCardProps {
   batch: Batch;
   onRemove: (id: number) => void;
 }
+const MAX_WORDS = 300;
+
+const countWords = (text: string) => {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+};
 
 const ProductCardManager: React.FC<ProductCardProps> = ({
   batch,
   onRemove,
 }) => {
   const [popTextField, setPopTextField] = useState<boolean>(false);
+  const {refuseOrAcceptBatch}  = useContext<BatchContextType>(BatchContext);
+  const [reason, setReason] = useState<string>('');
+  const [error, setError] = useState<string>('');
+
+  const handleChangeTextarea = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = event.target.value;
+    const wordCount = countWords(text);
+
+    if (wordCount > MAX_WORDS) {
+      setError(`Maximum ${MAX_WORDS} mots autorisés (actuellement ${wordCount})`);
+    } else {
+      setError('');
+      setReason(text);
+    }
+  };
 
   const handleAccept = () => {
+    refuseOrAcceptBatch(batch.id, 'accept');
     onRemove(batch.id);
   };
 
   const handleValider = () => {
+    if (!reason.trim()) {
+      alert('Veuillez entrer une raison');
+      return;
+    }
+    refuseOrAcceptBatch(batch.id, 'refuse', reason);
     onRemove(batch.id);
   };
 
@@ -132,13 +159,17 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
             <TextareaAutosize
               aria-label="minimum height"
               minRows={3}
-              placeholder="Minimum 3 rows"
+              placeholder="Maximum 300 mots"
               style={{ width: 200 }}
+              value={reason}
+              onChange={handleChangeTextarea}
             />
           )}
         </Box>
+        {error && <p style={{ color: 'red' }}>{error}</p>}
       </CardContent>
     </Card>
   );
 };
 export default ProductCardManager;
+

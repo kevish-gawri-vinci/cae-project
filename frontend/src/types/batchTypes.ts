@@ -52,6 +52,8 @@ interface BatchContextType {
   uploadNewImage: (name: number, file: File) => void;
   updateImage: (name: number, pictureUrl: string) => void;
   getAllbatches: () => Promise<Batch[] | []>;
+  refuseOrAcceptBatch: (id: number, decision: 'refuse' | 'accept', raison?: string) => void;
+  getProposedBatches: () => Promise<Batch[] | []>;
 }
 export type {
   Batch,
