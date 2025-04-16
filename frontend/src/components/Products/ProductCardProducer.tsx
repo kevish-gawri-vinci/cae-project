@@ -79,6 +79,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
     if (batch && selectedImage) {
       if (selectedImage) {
         updateImage(batch.id, selectedImage);
+        setSelectedImage(null);
       }
     }
   };
