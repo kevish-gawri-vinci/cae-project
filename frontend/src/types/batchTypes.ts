@@ -2,6 +2,7 @@ interface Photo {
   url?: string | undefined;
   imageFile?: File | undefined;
 }
+
 interface Product {
   name: string;
   description: string;
@@ -49,8 +50,8 @@ interface BatchContextType {
   fetchProductsByName: (name: string) => Promise<Product[] | []>;
   getMybatches: (filtre: batchestatus) => Promise<ProducerBatch[] | []>;
   getAllImages: (name: string) => Promise<string[] | []>;
-  uploadNewImage: (name: number, file: File) => void;
-  updateImage: (name: number, pictureUrl: string) => void;
+  uploadNewImage: (name: number, photo: Photo) => void;
+  updateImage: (name: number, photo: Photo) => void;
   getAllbatches: () => Promise<Batch[] | []>;
   refuseOrAcceptBatch: (id: number, decision: 'refuse' | 'accept', raison?: string) => void;
   getProposedBatches: () => Promise<Batch[] | []>;

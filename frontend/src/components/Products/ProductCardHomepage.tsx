@@ -10,6 +10,7 @@ import {
   Typography,
   Button,
   ButtonGroup,
+  TextField,
 } from '@mui/material';
 import { Batch } from '../../types/batchTypes';
 
@@ -37,6 +38,15 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
     setAndUpdateQuantity(quantity - 1);
   };
 
+  const handleQuantityChange = (newQuantity: number) => {
+    if (newQuantity < 1) {
+      setQuantity(1);
+    } else if (newQuantity > batch.availableQuantity) {
+      setQuantity(batch.availableQuantity);
+    } else {
+      setQuantity(newQuantity);
+    }
+  };
   const handleAddToBasket = () => {
     if (quantity > 0 && quantity <= batch.availableQuantity) {
       addToBasket(batch, quantity);
@@ -75,17 +85,24 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
               >
                 -
               </Button>
-              <Typography
-                variant="body1"
+              <TextField
+                type="number"
+                value={quantity}
+                onChange={(e) => handleQuantityChange(parseInt(e.target.value))}
+                size="small"
                 sx={{
-                  px: 1,
-                  minWidth: 24,
-                  textAlign: 'center',
-                  lineHeight: '36px',
+                  width: 60,
+                  '& .MuiInputBase-input': {
+                    textAlign: 'center',
+                    padding: '8px 0',
+                    MozAppearance: 'textfield',
+                  },
                 }}
-              >
-                {quantity}
-              </Typography>
+                inputProps={{
+                  min: 1,
+                  max: batch.availableQuantity,
+                }}
+              />
               <Button
                 onClick={increaseQuantity}
                 disabled={quantity >= batch.availableQuantity}
@@ -108,6 +125,15 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
           </>
         )}
       </CardContent>
+      {quantity === batch.availableQuantity && (
+        <Typography
+          variant="caption"
+          color="error"
+          sx={{ mt: 1, display: 'block', textAlign: 'center' }}
+        >
+          Quantité maximale atteinte
+        </Typography>
+      )}
     </Card>
   );
 };

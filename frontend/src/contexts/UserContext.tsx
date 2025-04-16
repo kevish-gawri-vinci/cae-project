@@ -90,8 +90,7 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
       }
       setAuthenticatedUser(authenticatedUser);
       storeAuthenticatedUser(authenticatedUser, rememberMe);
-      localStorage.removeItem('basket');
-      navigate('/');
+      localStorage.removeItem('basket');   
       return authenticatedUser;
     } catch (err) {
       console.error('loginUser::error:', err);

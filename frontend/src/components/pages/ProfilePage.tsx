@@ -28,7 +28,7 @@ const ProfilePage = () => {
   const [error, setError] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [user, setUser] = useState<Profile | null>(null);
-  const [successMessage, setSuccessMessage] = useState(''); // ✅ Ajout du message de succès
+  const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     if (!isReady) {
@@ -37,13 +37,6 @@ const ProfilePage = () => {
       setLoading(false);
     }
   }, [isReady]);
-
-  useEffect(() => {
-    setLoading(false);
-    if (!authenticatedUser) {
-      setError('Vous n’êtes pas connecté');
-    }
-  }, [authenticatedUser]);
 
   useEffect(() => {
     const fetchProfile = async () => {

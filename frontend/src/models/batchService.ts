@@ -1,4 +1,4 @@
-import { BatchProposal, batchestatus } from '../types/batchTypes';
+import { BatchProposal, Photo, batchestatus } from '../types/batchTypes';
 
 const API_BASE_URL = '/api/batches';
 const API_BASE_URL_IMAGE = '/api/photos';
@@ -121,11 +121,13 @@ export const getAllImagesService = async (name: string, token: string) => {
 
 export const uploadNewImageService = async (
   id: number,
-  image: File,
+  photo: Photo,
   token: string,
 ) => {
   const formData = new FormData();
-  formData.append('file', image);
+  if (photo.imageFile) {
+    formData.append('file', photo.imageFile);
+  }
   formData.append('id', id.toString());
 
   try {
@@ -133,7 +135,7 @@ export const uploadNewImageService = async (
       method: 'POST',
       body: formData,
       headers: {
-        'Content-Type': 'application/json',
+        
         Authorization: `Bearer ${token}`,
       },
     });
@@ -150,9 +152,10 @@ export const uploadNewImageService = async (
 
 export const updateImageService = async (
   id: number,
-  pictureUrl: string,
+  photo: Photo,
   token: string,
 ) => {
+  const pictureUrl = photo.url;
   try {
     const response = await fetch(`${API_BASE_URL_IMAGE}/`, {
       method: 'PUT',
@@ -203,7 +206,6 @@ export const refuseOrAcceptBatchService = async (
   if (decision === 'refuse' && reason) {
     body.reason = reason;
   }
-
   try {
     const response = await fetch(`${API_BASE_URL}/${id}/proposal`, {
       method: 'POST',
@@ -213,9 +215,7 @@ export const refuseOrAcceptBatchService = async (
       },
       body: JSON.stringify(body),
     });
-
     if (!response.ok) throw new Error(await response.text());
-
     const data = await response.text();
     return data;
   } catch (error) {

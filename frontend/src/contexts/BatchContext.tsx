@@ -18,6 +18,7 @@ import {
   BatchProposal,
   BatchContextType,
   batchestatus,
+  Photo,
 } from '../types/batchTypes';
 
 const defaultBatchContext: BatchContextType = {
@@ -113,8 +114,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
     return images;
   };
-
-  const uploadNewImage = async (name: number, file: File) => {
+    const uploadNewImage = async (name: number, photo: Photo) => {
     if (!authenticatedUser) {
       console.error('Utilisateur non authentifié');
       return;
@@ -126,14 +126,14 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     try {
-      await uploadNewImageService(name, file, authenticatedUser.token);
+      await uploadNewImageService(name, photo, authenticatedUser.token);
       alert('Image téléchargée avec succès !');
     } catch (error) {
       alert("Erreur lors du téléchargement de l'image. Veuillez réessayer.");
     }
   };
 
-  const updateImage = async (name: number, pictureUrl: string) => {
+  const updateImage = async (name: number, photo: Photo) => {
     if (!authenticatedUser) {
       console.error('Utilisateur non authentifié');
       return;
@@ -144,9 +144,8 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       );
       return;
     }
-
     try {
-      await updateImageService(name, pictureUrl, authenticatedUser.token);
+      await updateImageService(name, photo, authenticatedUser.token);
       alert('Image mise à jour avec succès !');
     } catch (error) {
       alert("Erreur lors de la mise à jour de l'image. Veuillez réessayer.");
@@ -178,7 +177,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       );
       return;
     }
-
     try {
       await refuseOrAcceptBatchService(id, authenticatedUser.token, decision, raison || undefined);
       alert(`Lot ${decision === 'accept' ? 'accepté' : 'refusé'} avec succès !`);
