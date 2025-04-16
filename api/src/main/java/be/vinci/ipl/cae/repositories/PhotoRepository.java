@@ -20,4 +20,13 @@ public interface PhotoRepository extends CrudRepository<Photo, Long> {
    * @return the photo of the picture
    */
   Optional<List<Photo>> findAllByProduct(Product product);
+
+  /**
+   * Query to find photos by a product and url.
+   *
+   * @param product is the product
+   * @param url url
+   * @return The photo if found
+   */
+  Optional<Photo> findByProductAndUrl(Product product, String url);
 }

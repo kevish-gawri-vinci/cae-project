@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class InSaleBatchDto {
   private Long id;
-  private String photo;
+  private String photoUrl;
   private double unitPrice;
   private int availableQuantity;
   private String name;

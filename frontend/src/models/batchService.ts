@@ -172,13 +172,12 @@ export const updateImageService = async (
   }
 };
 
-export const getAllbatchesService = async (token: string) => {
+export const getAllbatchesService = async () => {
   try {
     const response = await fetch(`${API_BASE_URL}/in-sale`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
       },
     });
     if (!response.ok) throw new Error(await response.text());

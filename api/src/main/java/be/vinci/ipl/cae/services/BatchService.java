@@ -23,6 +23,7 @@ import be.vinci.ipl.cae.repositories.UnitRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -248,7 +249,7 @@ public class BatchService {
     InSaleBatchDto inSaleBatch = new InSaleBatchDto();
     inSaleBatch.setName(batch.getProduct().getName());
     inSaleBatch.setDescription(batch.getProduct().getDescription());
-    inSaleBatch.setPhoto(batch.getPhoto().getUrl());
+    inSaleBatch.setPhotoUrl(batch.getPhoto().getUrl());
     inSaleBatch.setAvailableQuantity(batch.getAvailableQuantity());
     inSaleBatch.setUnitPrice(batch.getUnitPrice());
     inSaleBatch.setUnit(batch.getProduct().getUnit().getUnit());
@@ -270,7 +271,9 @@ public class BatchService {
     checkIfProducerIsOwner(batch, requester);
     checkIfIsValidBatchStatus(batch);
     Product product = batch.getProduct();
-    Photo photo = createNewPhoto(newUrl, product);
+    // Check if this photo already exists with this product
+    Photo photo = photoRepository.findByProductAndUrl(product, newUrl)
+        .orElseGet(() -> createNewPhoto(newUrl, product));
     batch.setPhoto(photo);
     batchRepository.save(batch);
   }

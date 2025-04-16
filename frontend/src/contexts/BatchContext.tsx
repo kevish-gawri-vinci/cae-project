@@ -150,11 +150,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const getAllbatches = async () => {
-    if (!authenticatedUser) {
-      console.error('Utilisateur non authentifié');
-      return [];
-    }
-    const batches = await getAllbatchesService(authenticatedUser.token);
+    const batches = await getAllbatchesService();
     if (!batches) {
       console.error('Erreur lors de la récupération des lots');
       return [];
