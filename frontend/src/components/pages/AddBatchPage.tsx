@@ -259,12 +259,14 @@ const AddProductBatch = () => {
                     }));
                   }
                 }}
+                data-testid="product-name"
               />
               <FormControl fullWidth sx={{ ...FieldStyle, width: '40%' }}>
                 <InputLabel>Type de produit</InputLabel>
                 <Select
                   name="productType"
                   defaultValue="Type du produit"
+                  data-testid="product-type-select"
                   value={formData.productType}
                   onChange={handleSelectChange}
                 >
@@ -276,7 +278,6 @@ const AddProductBatch = () => {
                 </Select>
               </FormControl>
             </Stack>
-
             {/* Description */}
             <TextField
               fullWidth
@@ -289,13 +290,13 @@ const AddProductBatch = () => {
               onChange={handleTextFieldChange}
               sx={{ ...FieldStyle }}
             />
-
             {/* Unité et Date */}
             <FormControl fullWidth sx={{ ...FieldStyle }}>
               <InputLabel>Unité</InputLabel>
               <Select
                 name="unit"
                 defaultValue="Unité"
+                data-testid="unit-select"
                 value={formData.unit}
                 onChange={handleSelectChange}
               >

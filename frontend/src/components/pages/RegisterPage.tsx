@@ -141,13 +141,12 @@ const RegisterPage = () => {
     };
 
     console.log('Utilisateur enregistré:', userData);
-    setIsSuccessful(false);
     try {
       await registerUser(userData);
       setIsSuccessful(true);
       setTimeout(() => {
         navigate('/login');
-      }, 2000);
+      }, 5000);
     } catch (error) {
       console.error("Erreur lors de l'inscription :", error);
       setError(true);
@@ -334,7 +333,15 @@ const RegisterPage = () => {
 
             {/* Bouton d'inscription */}
             <Box mt={2}>
-              {isSuccessful ? (
+              <Button
+                type="submit"
+                variant="contained"
+                color="secondary"
+                fullWidth
+              >
+                Créer le compte
+              </Button>
+              {isSuccessful && (
                 <Alert
                   severity="success"
                   sx={{ mt: 2 }}
@@ -342,17 +349,7 @@ const RegisterPage = () => {
                 >
                   Compte créé avec succès !
                 </Alert>
-              ) : (
-                <Button
-                  type="submit"
-                  variant="contained"
-                  color="secondary"
-                  fullWidth
-                >
-                  Créer le compte
-                </Button>
               )}
-
               {error && (
                 <Alert severity="error" sx={{ mt: 2 }}>
                   <Typography sx={{ whiteSpace: 'pre-line' }}>

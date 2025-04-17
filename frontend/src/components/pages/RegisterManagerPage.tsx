@@ -6,8 +6,6 @@ import {
   Alert,
   TextField,
   Typography,
-  Backdrop,
-  CircularProgress,
   Stack,
 } from '@mui/material';
 import './index.css';
@@ -21,7 +19,6 @@ const RegisterManagerPage = () => {
   }
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [isSuccessful, setIsSuccessful] = useState(false);
   const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
     {},
@@ -154,7 +151,6 @@ const RegisterManagerPage = () => {
     };
 
     console.log('Utilisateur enregistré:', userData);
-    setIsLoading(true);
     try {
       if (!authenticatedUser?.token) {
         throw new Error('User token is missing.');
@@ -162,37 +158,18 @@ const RegisterManagerPage = () => {
       await registerNewManager(userData);
       setIsSuccessful(true);
       setTimeout(() => {
-        setIsLoading(false);
+        navigate('/');
       }, 2000);
     } catch (error) {
       console.error("Erreur lors de l'inscription :", error);
       setError(true);
-      setIsLoading(false);
+      setIsSuccessful(false);
       setErrorMessage(String(error));
     }
   };
 
   return (
     <>
-      <Backdrop
-        open={isLoading}
-        sx={(theme) => ({ color: '#fff', zIndex: theme.zIndex.drawer + 1 })}
-      >
-        {isSuccessful ? (
-          <Typography
-            sx={{
-              color: 'white',
-              backgroundColor: 'green',
-              borderRadius: '8px',
-              padding: '5px',
-            }}
-          >
-            Compte crée !
-          </Typography>
-        ) : (
-          <CircularProgress />
-        )}
-      </Backdrop>
       <Box
         sx={{
           margin: 'auto',
@@ -351,6 +328,7 @@ const RegisterManagerPage = () => {
               <TextField
                 fullWidth
                 label="Confirmez le mot de passe"
+                name="passwordConfirmation"
                 color="secondary"
                 type="password"
                 value={confirmPassword}
@@ -375,14 +353,21 @@ const RegisterManagerPage = () => {
               >
                 Créer le compte
               </Button>
-              {error ? (
-                <Alert severity="error">
+              {isSuccessful && (
+                <Alert
+                  severity="success"
+                  sx={{ mt: 2 }}
+                  data-testid="success-alert"
+                >
+                  Compte gestionnaire créé avec succès !
+                </Alert>
+              )}
+              {error && (
+                <Alert severity="error" sx={{ mt: 2 }}>
                   <Typography sx={{ whiteSpace: 'pre-line' }}>
                     {errorMessage}
                   </Typography>
                 </Alert>
-              ) : (
-                <></>
               )}
             </Box>
           </Stack>

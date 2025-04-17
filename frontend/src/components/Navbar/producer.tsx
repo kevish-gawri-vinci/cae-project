@@ -8,6 +8,7 @@ const ProducerNavbar = () => {
       <Button
         color="inherit"
         onClick={() => navigate('/addBatch')}
+        data-testid="add-batch"
         sx={{ marginLeft: 'auto', fontSize: '1.1rem' }}
       >
         Ajouter un lot
