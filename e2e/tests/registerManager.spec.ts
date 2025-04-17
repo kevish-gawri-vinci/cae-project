@@ -58,7 +58,7 @@ test.describe("RegisterManagerPage", () => {
       userData.password
     );
 
-    await expect(page.getByTestId("success-alert")).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText("Compte gestionnaire créé avec succès !")).toBeVisible({ timeout: 5000 });
     await expect(page).toHaveURL("/");
     await disconnect(page);
     await goFromHomePageToLoginPage(page);
