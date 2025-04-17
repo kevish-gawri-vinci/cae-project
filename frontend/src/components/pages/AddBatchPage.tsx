@@ -24,6 +24,8 @@ import {
 } from '../../types/batchTypes';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
+import { PhotoInputProvider } from '../../contexts/PhotoInputContext';
+import PhotoSection from '../Photo/PhotoSection';
 
 const productTypes = [
   ['Fruit', 'fruit'],
@@ -60,6 +62,7 @@ const AddProductBatch = () => {
   });
   const [error, setError] = useState('');
   const [image, setImage] = useState<File | undefined>(undefined);
+  const [photoUrl, setPhotoUrl] = useState('');
 
   console.log(authenticatedUser);
 
@@ -117,12 +120,6 @@ const AddProductBatch = () => {
     }));
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setImage(e.target.files[0]);
-    }
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     console.log('Données du lot de produit :', formData);
@@ -133,13 +130,25 @@ const AddProductBatch = () => {
         type: formData.productType,
         unit: formData.unit,
       },
-      photoUrl: 'testing',
+      photoUrl: photoUrl,
       photoFile: image,
       unitPrice: formData.price,
       availabilityDate: formData.availabilityDate,
       quantity: formData.quantity,
     };
 
+    if (
+      !formData.productName ||
+      !formData.description ||
+      !formData.productType ||
+      !formData.unit ||
+      !formData.price ||
+      !formData.availabilityDate ||
+      !formData.quantity
+    ) {
+      setError('Champs invalides');
+      return;
+    }
     try {
       await createbatch(reqBody);
       setError('');
@@ -341,23 +350,22 @@ const AddProductBatch = () => {
                 sx={{ ...FieldStyle }}
               />
             </Stack>
-            <Typography variant="body2" color="textSecondary">
+            <Typography
+              variant="body2"
+              color="textSecondary"
+              sx={{ textAlign: 'center' }}
+            >
               Veuillez ajouter une photo de votre produit ou en choisir une
             </Typography>
             {/* Ajouter une photo */}
-            <Box sx={{ marginBottom: 2 }}>
-              <TextField
-                fullWidth
-                id="image"
-                name="image"
-                type="file"
-                slotProps={{ htmlInput: { accept: 'image/*' } }}
-                variant="outlined"
-                required
-                color="primary"
-                onChange={handleImageChange}
-              />
-            </Box>
+            <PhotoInputProvider
+              photoFile={image}
+              photoUrl={photoUrl}
+              setPhotoFile={setImage}
+              setPhotoUrl={setPhotoUrl}
+            >
+              <PhotoSection />
+            </PhotoInputProvider>
 
             {/* Bouton de soumission */}
             <Button

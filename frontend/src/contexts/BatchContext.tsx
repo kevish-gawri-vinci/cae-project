@@ -48,7 +48,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       await createbatcheservice(data, authenticatedUser.token);
       alert('Lot créé avec succès !');
     } catch (error) {
-      alert('Erreur lors de la création du lot. Veuillez réessayer.');
+      throw new Error('Erreur lors de la création du lot. Veuillez réessayer.');
     }
   };
 

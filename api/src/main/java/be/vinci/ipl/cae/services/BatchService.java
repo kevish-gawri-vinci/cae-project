@@ -142,11 +142,16 @@ public class BatchService {
         details.getProduct().getDescription()
     );
     Producer producer = searchProducer(userProducer);
-
+    Photo photo;
     BatchStatus status = getStatus("proposed");
-
-    String imageUrl = photoService.uploadImageToBlob(image);
-    Photo photo = createPhoto(imageUrl, product);
+    if (image == null) { //ADD WITH EXISTING ONE
+      String url = details.getPhotoUrl();
+      photo = photoRepository.findByProductAndUrl(product, url)
+        .orElseGet(() -> createNewPhoto(url, product));
+    } else { // ADD NEW ONE
+      String imageUrl = photoService.uploadImageToBlob(image);
+      photo = createPhoto(imageUrl, product);
+    }
     createBatch(
         product,
         producer,

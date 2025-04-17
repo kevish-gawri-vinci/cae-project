@@ -99,7 +99,8 @@ public class PhotoService {
     String imageUuid = UUID.randomUUID().toString();
     Map<String, String> metadata = new HashMap<>();
 
-    metadata.put("originalFileName", image.getOriginalFilename());
+    metadata.put("originalFileName", image.getOriginalFilename()
+        .replaceAll("[^a-zA-Z0-9.\\-_]", "_"));
     BlobClientBuilder blobClientBuilder = new BlobClientBuilder()
         .endpoint(blobServiceEndpoint)
         .sasToken(sasToken)

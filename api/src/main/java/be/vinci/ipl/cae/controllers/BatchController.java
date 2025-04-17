@@ -53,8 +53,14 @@ public class BatchController {
   public void createNewBatch(
       @Valid @RequestPart BatchProposalDto details,
       HttpServletRequest request,
-      @RequestPart("photoFile") MultipartFile imageFile) {
+      @RequestPart(value = "photoFile", required = false) MultipartFile imageFile) {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    if (imageFile == null && (details.getPhotoUrl() == null || details.getPhotoUrl().isBlank())
+        ||
+        imageFile != null && details.getPhotoUrl() != null && !details.getPhotoUrl().isBlank()
+    ) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image invalide");
+    }
     batchService.addBatch(details, requester, imageFile);
   }
 
