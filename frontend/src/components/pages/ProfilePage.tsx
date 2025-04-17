@@ -97,7 +97,6 @@ const ProfilePage = () => {
 
     try {
       await changePassword(currentPassword, newPassword);
-      alert('Mot de passe changé avec succès');
       setShowPasswordForm(false);
       setSuccessMessage('Mot de passe changé avec succès');
       setTimeout(() => setSuccessMessage(''), 3000);
@@ -147,12 +146,6 @@ const ProfilePage = () => {
           </Box>
         </Box>
       </Paper>
-      {successMessage && (
-        <Alert severity="success" sx={{ mt: 2 }} data-testid="success-alert">
-          {successMessage}
-        </Alert>
-      )}
-
       {successMessage && (
         <Alert severity="success" sx={{ mt: 2 }} data-testid="success-alert">
           {successMessage}

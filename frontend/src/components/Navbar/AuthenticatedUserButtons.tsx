@@ -39,6 +39,7 @@ const AuthenticatedUserButtons = ({ clearUser }: { clearUser: () => void }) => {
           Mon profil
         </MenuItem>
         <MenuItem
+          data-testid="disconnect"
           onClick={() => {
             handleClose();
             clearUser();
