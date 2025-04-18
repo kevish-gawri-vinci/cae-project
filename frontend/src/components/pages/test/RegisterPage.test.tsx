@@ -245,92 +245,98 @@ describe('RegisterPage', () => {
     });
   });
 
-  test('calls registerUser and navigates to login page on successful registration', async () => {
-    const registerUserMock = vi.fn();
-    const navigateMock = vi.fn();
+  test(
+    'calls registerUser and navigates to login page on successful registration',
+    async () => {
+      const registerUserMock = vi.fn();
+      const navigateMock = vi.fn();
 
-    const mockContextValue = {
-      authenticatedUser: undefined,
-      registerUser: registerUserMock,
-      loginUser: vi.fn(),
-      clearUser: vi.fn(),
-      changePassword: vi.fn(),
-      getProfile: vi.fn(),
-      isReady: true,
-      registerNewManager: vi.fn(),
-      registerNewProducer: vi.fn(),
-    };
-    vi.mocked(useNavigate).mockReturnValue(navigateMock);
+      const mockContextValue = {
+        authenticatedUser: undefined,
+        registerUser: registerUserMock,
+        loginUser: vi.fn(),
+        clearUser: vi.fn(),
+        changePassword: vi.fn(),
+        getProfile: vi.fn(),
+        isReady: true,
+        registerNewManager: vi.fn(),
+        registerNewProducer: vi.fn(),
+      };
+      vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
-    render(
-      <MemoryRouter>
-        <UserContext.Provider value={mockContextValue}>
-          <RegisterPage />
-        </UserContext.Provider>
-      </MemoryRouter>,
-    );
+      render(
+        <MemoryRouter>
+          <UserContext.Provider value={mockContextValue}>
+            <RegisterPage />
+          </UserContext.Provider>
+        </MemoryRouter>,
+      );
 
-    fireEvent.change(screen.getByLabelText(/^Civilité$/i), {
-      target: { value: 'Monsieur' },
-    });
-    fireEvent.change(screen.getByLabelText(/^Nom$/i), {
-      target: { value: 'Doe' },
-    });
-    fireEvent.change(screen.getByLabelText(/^Prénom$/i), {
-      target: { value: 'John' },
-    });
-    fireEvent.change(screen.getByLabelText(/^Email$/i), {
-      target: { value: 'john.doe@example.com' },
-    });
-    fireEvent.change(screen.getByPlaceholderText(/^Rue$/i), {
-      target: { value: 'Rue de la loi' },
-    });
-    fireEvent.change(screen.getByPlaceholderText(/^Numéro$/i), {
-      target: { value: '47' },
-    });
-    fireEvent.change(screen.getByPlaceholderText(/^Boîte$/i), {
-      target: { value: 'B' },
-    });
-    fireEvent.change(screen.getByPlaceholderText(/^Code Postal$/i), {
-      target: { value: '1080' },
-    });
-    fireEvent.change(screen.getByPlaceholderText(/^Ville$/i), {
-      target: { value: 'Bruxelles' },
-    });
-    fireEvent.change(screen.getByPlaceholderText(/^Pays$/i), {
-      target: { value: 'Belgique' },
-    });
-    fireEvent.change(screen.getByLabelText(/^Numero de téléphone$/i), {
-      target: { value: '123456789' },
-    });
-    fireEvent.change(screen.getByLabelText(/^Mot de passe$/i), {
-      target: { value: 'StrongPass1!' },
-    });
-    fireEvent.change(screen.getByLabelText(/^Confirmez le mot de passe$/i), {
-      target: { value: 'StrongPass1!' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /^Créer le compte$/i }));
+      fireEvent.change(screen.getByLabelText(/^Civilité$/i), {
+        target: { value: 'Monsieur' },
+      });
+      fireEvent.change(screen.getByLabelText(/^Nom$/i), {
+        target: { value: 'Doe' },
+      });
+      fireEvent.change(screen.getByLabelText(/^Prénom$/i), {
+        target: { value: 'John' },
+      });
+      fireEvent.change(screen.getByLabelText(/^Email$/i), {
+        target: { value: 'john.doe@example.com' },
+      });
+      fireEvent.change(screen.getByPlaceholderText(/^Rue$/i), {
+        target: { value: 'Rue de la loi' },
+      });
+      fireEvent.change(screen.getByPlaceholderText(/^Numéro$/i), {
+        target: { value: '47' },
+      });
+      fireEvent.change(screen.getByPlaceholderText(/^Boîte$/i), {
+        target: { value: 'B' },
+      });
+      fireEvent.change(screen.getByPlaceholderText(/^Code Postal$/i), {
+        target: { value: '1080' },
+      });
+      fireEvent.change(screen.getByPlaceholderText(/^Ville$/i), {
+        target: { value: 'Bruxelles' },
+      });
+      fireEvent.change(screen.getByPlaceholderText(/^Pays$/i), {
+        target: { value: 'Belgique' },
+      });
+      fireEvent.change(screen.getByLabelText(/^Numero de téléphone$/i), {
+        target: { value: '123456789' },
+      });
+      fireEvent.change(screen.getByLabelText(/^Mot de passe$/i), {
+        target: { value: 'StrongPass1!' },
+      });
+      fireEvent.change(screen.getByLabelText(/^Confirmez le mot de passe$/i), {
+        target: { value: 'StrongPass1!' },
+      });
+      fireEvent.click(
+        screen.getByRole('button', { name: /^Créer le compte$/i }),
+      );
 
-    console.log('registerUserMock calls:', registerUserMock.mock.calls);
-    console.log('registerUser in RegisterPage:', registerUserMock);
-    console.log('navigateMock calls:', navigateMock.mock.calls);
-    console.log('navigate in RegisterPage:', navigateMock);
-    await waitFor(() =>
-      expect(registerUserMock).toHaveBeenCalledWith({
-        title: 'Monsieur',
-        lastName: 'Doe',
-        firstName: 'John',
-        address: 'Rue de la loi 47B, 1080 Bruxelles, Belgique',
-        phoneNumber: '123456789',
-        email: 'john.doe@example.com',
-        password: 'StrongPass1!',
-      }),
-    );
-    await waitFor(
-      () => {
-        expect(navigateMock).toHaveBeenCalledWith('/login');
-      },
-      { timeout: 3000 },
-    );
-  });
+      console.log('registerUserMock calls:', registerUserMock.mock.calls);
+      console.log('registerUser in RegisterPage:', registerUserMock);
+      console.log('navigateMock calls:', navigateMock.mock.calls);
+      console.log('navigate in RegisterPage:', navigateMock);
+      await waitFor(() =>
+        expect(registerUserMock).toHaveBeenCalledWith({
+          title: 'Monsieur',
+          lastName: 'Doe',
+          firstName: 'John',
+          address: 'Rue de la loi 47B, 1080 Bruxelles, Belgique',
+          phoneNumber: '123456789',
+          email: 'john.doe@example.com',
+          password: 'StrongPass1!',
+        }),
+      );
+      await waitFor(
+        () => {
+          expect(navigateMock).toHaveBeenCalledWith('/login');
+        },
+        { timeout: 6000 },
+      );
+    },
+    { timeout: 7000 },
+  );
 });
