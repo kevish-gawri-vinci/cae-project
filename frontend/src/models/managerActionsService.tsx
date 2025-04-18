@@ -8,7 +8,7 @@ export const registerNewManagerService = async (
 ) => {
   console.log('RegisterUser utilisé');
   try {
-    const response = await fetch(`${API_BASE_URL}auths/register/manager`, {
+    const response = await fetch(`${API_BASE_URL}/auths/register/manager`, {
       method: 'POST',
       body: JSON.stringify(newUser),
       headers: {
@@ -37,7 +37,7 @@ export const registerNewProducerService = async (
 ) => {
   console.log('RegisterUser utilisé');
   try {
-    const response = await fetch(`${API_BASE_URL}auths/register/producer`, {
+    const response = await fetch(`${API_BASE_URL}/auths/register/producer`, {
       method: 'POST',
       body: JSON.stringify(newUser),
       headers: {
