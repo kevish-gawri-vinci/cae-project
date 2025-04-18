@@ -7,7 +7,6 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  Grid,
   Card,
   CardHeader,
   CardContent,
@@ -34,7 +33,7 @@ const HomePage = () => {
     description: 'Délicieuses pommes biologiques fraîchement récoltées.',
     unit: 'kg',
     unitPrice: 3.5,
-    photoUrl:
+    photo:
       'https://images.unsplash.com/photo-1589217157232-464b505b197f?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
     availableQuantity: 50,
     type: 'Fruits',
@@ -46,7 +45,7 @@ const HomePage = () => {
     description: 'Carottes croquantes parfaites pour vos repas.',
     unit: 'kg',
     unitPrice: 2.0,
-    photoUrl:
+    photo:
       'https://plus.unsplash.com/premium_photo-1669652909008-d504f70b8129?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
     availableQuantity: 30,
     type: 'Légume',
@@ -109,13 +108,23 @@ const HomePage = () => {
 
       <Carrousel />
 
-      <Grid container spacing={2} sx={{ marginTop: 2 }}>
-        {filteredProducts.map((batch) => (
-          <Grid item xs={12} sm={6} md={4} key={batch.id}>
-            <ProductCardHomepage batch={batch} />
-          </Grid>
-        ))}
-      </Grid>
+      <Card sx={{ padding: 2, boxShadow: 'none', border: 'none' }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+
+            gap: 4,
+
+            padding: 3,
+            width: '100%',
+          }}
+        >
+          {filteredProducts.map((batch) => (
+            <ProductCardHomepage key={batch.id} batch={batch} />
+          ))}
+        </Box>
+      </Card>
 
       {/* Carte centrée avec les horaires */}
       <Box display="flex" justifyContent="center" mt={4}>

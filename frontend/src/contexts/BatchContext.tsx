@@ -12,6 +12,8 @@ import {
   getAllbatchesService,
   refuseOrAcceptBatchService,
   getProposedBatchesService,
+  getAcceptedBatchesService,
+  deliveredBatchesService
 } from '../models/batchService';
 
 import {
@@ -29,8 +31,10 @@ const defaultBatchContext: BatchContextType = {
   uploadNewImage: () => {},
   updateImage: () => {},
   getAllbatches: async () => Promise.resolve([]),
-  refuseOrAcceptBatch: async () => Promise.resolve(),
+  refuseOrAcceptBatch: async () => {},
   getProposedBatches: async () => Promise.resolve([]),
+  getAcceptedBatches: async () => Promise.resolve([]),
+  deliveredBatch: async () => {},
 };
 
 const BatchContext = createContext<BatchContextType>(defaultBatchContext);
@@ -171,12 +175,12 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
 
   const refuseOrAcceptBatch = async (id: number, decision: 'refuse' | 'accept', raison?: string) => {
     if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
-    if (authenticatedUser.role != 'manager') {
-      alert(
-        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
-      );
-      return;
-    }
+    if (authenticatedUser.role != 'manager') throw new Error(
+      "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+    );
+    if (decision === 'refuse' && !raison || raison?.trim() === '') throw new Error(
+      'Veuillez fournir une raison pour le refus du lot.',
+    );
     try {
       await refuseOrAcceptBatchService(id, authenticatedUser.token, decision, raison || undefined);
       alert(`Lot ${decision === 'accept' ? 'accepté' : 'refusé'} avec succès !`);
@@ -198,16 +202,39 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       return [];
     }
     const batches = await getProposedBatchesService(authenticatedUser.token);
-    if (!batches) {
-      console.error('Erreur lors de la récupération des lots');
-      return [];
-    }
-    if (batches.length === 0) {
-      console.log('Aucun lot trouvé');
-      return [];
-    }
     return batches;
   }
+  
+  const getAcceptedBatches = async () => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (authenticatedUser.role != 'manager' && authenticatedUser.role != 'volunteer') {
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    }
+    try {
+      const batches = await getAcceptedBatchesService(authenticatedUser.token);
+      return batches;
+    }
+    catch (error) {
+      throw new Error('Erreur lors de la récupération des lots acceptés.');
+    }
+  }
+
+  const deliveredBatch = async (id: number) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (authenticatedUser.role != 'manager' && authenticatedUser.role != 'volunteer') {
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    }
+    try {
+      await deliveredBatchesService(id, authenticatedUser.token);
+      alert('Lot livré avec succès !');
+    } catch (error) {
+      alert('Erreur lors de enregistrement de la livraison du lot. Veuillez réessayer.');
+    }
+  };
 
 
   const myContext: BatchContextType = {
@@ -220,6 +247,8 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     getAllbatches,
     getProposedBatches,
     refuseOrAcceptBatch,
+    getAcceptedBatches,
+    deliveredBatch,
   };
 
   return (

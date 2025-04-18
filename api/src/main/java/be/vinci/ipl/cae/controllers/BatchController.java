@@ -97,4 +97,16 @@ public class BatchController {
     return batchService.getProposedBatchesManager();
   }
 
+  @PostMapping("/{id}/delivered")
+  @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
+  public void deliverBatch (@PathVariable Long id ) {
+    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    batchService.deliveredBatch(id, requester.getId());
+  }
+
+  @GetMapping("/accepted")
+  @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
+  public List<InSaleBatchDto> getAcceptedBatches () {
+    return batchService.getAcceptedBatchesManager();
+  }
 }

@@ -259,6 +259,8 @@ public class BatchService {
     return batch.getStatus().getStatus().equals("proposed");
   }
 
+  public boolean checkIfBatchIsAccepted(Batch batch) { return batch.getStatus().getStatus().equals("accepted");}
+
   public void acceptBatch (Long id, Long requesterId) {
     Batch batch = batchRepository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pas trouver."));
@@ -315,6 +317,32 @@ public class BatchService {
       list.add(buildInSaleBatch(batch));
     });
     return list;
+  }
+
+  public List<InSaleBatchDto> getAcceptedBatchesManager() {
+    return getAcceptedBatches();
+  }
+
+  private List<InSaleBatchDto> getAcceptedBatches() {
+    BatchStatus status = getStatus("accepted");
+    Iterable<Batch> batches = batchRepository.findByStatus(status);
+    List<InSaleBatchDto> list = new ArrayList<>();
+    batches.forEach(batch -> {
+      list.add(buildInSaleBatch(batch));
+    });
+      return list;
+  }
+
+  public void deliveredBatch (Long id, Long requesterId) {
+    Batch batch = batchRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pas trouver."));
+    // TODO edit for iteration3
+    if (!checkIfBatchIsAccepted(batch)) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "le batch n'est pas proposed");
+    }
+    batch.setStatus(getStatus("available"));
+    batch.setDeliveryDate(LocalDate.now());
+    batchRepository.save(batch);
   }
 
 }

@@ -1,41 +1,87 @@
-
 import { Batch, BatchContextType } from '../../types/batchTypes';
-import {  Box, CircularProgress, Container } from '@mui/material';
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Container,
+  TextareaAutosize,
+  Typography,
+} from '@mui/material';
 import ProductCardManager from '../Products/ProductCardManager';
 import { useContext, useEffect, useState } from 'react';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
 
-const batch1: Batch = {
-  id: 1,
-  photoUrl: 'https://media.istockphoto.com/id/177246012/fr/photo/pomme-dor.jpg?s=612x612&w=0&k=20&c=Vl5FowaOypEvieeK1bv1txltWzCjcsy9Q3b5LN9GDo8=',
-  unitPrice: 10,
-  availableQuantity: 100,
-  name: 'Batch 1',
-  description: 'Description of Batch 1',
-  unit: 'kg',
-  type: 'Type A',
-  company: 'Company A',
-};
-const batch2: Batch = {
-  id: 2,
-  photoUrl: 'https://media.istockphoto.com/id/184683518/fr/photo/banane.jpg?s=612x612&w=0&k=20&c=1kPI0OavFVsDHqfXKkX2dHJBpmOlS1axQUYMNRL-j6Y=',
-  unitPrice: 20,
-  availableQuantity: 50,
-  name: 'Batch 2',
-  description: 'Description of Batch 2',
-  unit: 'kg',
-  type: 'Type B',
-  company: 'Company B',
+const MAX_WORDS = 200;
+
+const countWords = (text: string) => {
+  return text.trim().length;
 };
 
 const ManagerBatchPage = () => {
   const { isReady, authenticatedUser } =
     useContext<UserContextType>(UserContext);
-  const { getProposedBatches } =
-    useContext<BatchContextType>(BatchContext);
+  const { getProposedBatches } = useContext<BatchContextType>(BatchContext);
   const [batches, setBatches] = useState<Batch[]>([]);
+  const { refuseOrAcceptBatch } = useContext<BatchContextType>(BatchContext);
+  const [reason, setReason] = useState<Record<number, string>>({});
+  const [error, setError] = useState<Record<number, string>>({});
+  const [showTextareaId, setShowTextareaId] = useState<number | null>(null);
+
+  const handleChangeTextarea = (
+    id: number,
+    event: React.ChangeEvent<HTMLTextAreaElement>,
+  ) => {
+    const text = event.target.value;
+    const wordCount = countWords(text);
+
+    if (wordCount > MAX_WORDS) {
+      setError((prev) => ({
+        ...prev,
+        [id]: `Maximum ${MAX_WORDS} mots autorisés (actuellement ${wordCount})`,
+      }));
+      return;
+    }
+    setError((prev) => ({ ...prev, [id]: '' }));
+    setReason((prev) => ({ ...prev, [id]: text }));
+  };
+
+  const handleAccept = async (id: number) => {
+    try {
+      await refuseOrAcceptBatch(id, 'accept');
+      handleRemoveBatch(id);
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Erreur inconnue';
+      setError((prev) => ({
+        ...prev,
+        [id]: errorMessage,
+      }));
+    }
+  };
+
+  const handleValider = async (id: number) => {
+    const text = reason[id]?.trim();
+
+    try {
+      await refuseOrAcceptBatch(id, 'refuse', text);
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Erreur inconnue';
+      setError((prev) => ({
+        ...prev,
+        [id]: errorMessage,
+      }));
+      return;
+    }
+    setShowTextareaId(null);
+    handleRemoveBatch(id);
+  };
+
+  const handleRefuse = (id: number) => {
+    setShowTextareaId(id);
+  };
 
   const handleRemoveBatch = (id: number) => {
     setBatches((prevBatches) => prevBatches.filter((batch) => batch.id !== id));
@@ -56,8 +102,6 @@ const ManagerBatchPage = () => {
       const allBatches = await getProposedBatches();
       if (allBatches) {
         setBatches(allBatches);
-      } else {
-        setBatches([batch1, batch2]);
       }
     };
     fetchBatches();
@@ -74,7 +118,7 @@ const ManagerBatchPage = () => {
           height: '300px',
         }}
       >
-        <h1>Acces refucer</h1>
+        <h1>Accès refusé</h1>
       </Container>
     );
   }
@@ -96,19 +140,99 @@ const ManagerBatchPage = () => {
   }
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 2,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    >
+    <Container maxWidth="md" sx={{ mt: 4 }}>
       {batches.map((batch) => (
-        <ProductCardManager key={batch.id} batch={batch} onRemove={handleRemoveBatch}/>
+        <Box
+          key={batch.id}
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 2,
+            mb: 4,           
+            width: '100%',
+            transition: 'all 0.3s ease',
+            height: batch.id === showTextareaId ? 'auto' : 180,
+          }}
+        >
+          <Box sx={{ flex: 2, border: '1px solid #ccc' }}>
+            <ProductCardManager batch={batch} />
+          </Box>
+
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1,
+              flex: 1,
+              height: 180,
+              maxHeight: 500,
+            }}
+          >
+            <Box display="flex" gap={2}>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={() => handleAccept(batch.id)}
+              >
+                Accepter
+              </Button>
+
+              {showTextareaId !== batch.id ? (
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  onClick={() => {
+                    handleRefuse(batch.id);
+                  }}
+                >
+                  Refuser
+                </Button>
+              ) : (
+                <Button
+                  variant="contained"
+                  color="error"
+                  onClick={() => handleValider(batch.id)}
+                  disabled={countWords(reason[batch.id] || '') < 10}
+                >
+                  Valider
+                </Button>
+              )}
+            </Box>
+            {batch.id === showTextareaId && (
+              <Box
+                sx={{
+                  mt: 1,
+
+                  display: 'flex',
+                  flexDirection: 'column',
+                  width: 'fit-content',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <TextareaAutosize
+                  aria-label="Raison du refus"
+                  minRows={3}
+                  placeholder="Maximum 300 mots"
+                  style={{
+                    width: '400px',
+                    minWidth: '200px',
+                    resize: 'none',
+                    boxSizing: 'border-box',
+                  }}
+                  value={reason[batch.id] || ''}
+                  onChange={(e) => handleChangeTextarea(batch.id, e)}
+                />
+                {error && (
+                  <Typography color="error">{error[batch.id]}</Typography>
+                )}
+              </Box>
+            )}
+          </Box>
+        </Box>
       ))}
-    </Box>
+    </Container>
   );
 };
 export default ManagerBatchPage;

@@ -99,7 +99,7 @@ const BasketPopover = () => {
                   }}
                 >
                   <img
-                    src={basketBatch.batch.photoUrl}
+                    src={basketBatch.batch.photo}
                     alt={basketBatch.batch.name}
                     style={{ width: 80, height: 80, marginRight: 10 }}
                   />

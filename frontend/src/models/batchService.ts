@@ -244,3 +244,46 @@ export const getProposedBatchesService = async (
     throw error;
   }
 }
+
+export const getAcceptedBatchesService = async (
+  token: string
+) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/accepted`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) throw new Error(await response.text());
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Erreur lors de la récupération des lots:', error);
+    throw error;
+  }
+}
+
+export const deliveredBatchesService = async (
+  id: number,
+  token: string
+) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/${id}/delivered`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) throw new Error(await response.text());
+
+    const data = await response.text();
+    return data;
+  } catch (error) {
+    console.error('Erreur lors de la récupération des lots:', error);
+    throw error;
+  }
+}

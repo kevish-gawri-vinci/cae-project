@@ -13,7 +13,7 @@ interface Product {
 // homepage
 interface Batch {
   id: number;
-  photoUrl: string;
+  photo: string;
   unitPrice: number;
   availableQuantity: number;
   name: string;
@@ -36,7 +36,7 @@ interface ProducerBatch {
 
 interface BatchProposal {
   product: Product;
-  photoUrl?: string | undefined;
+  photo?: string | undefined;
   photoFile?: File | undefined;
   unitPrice: string;
   availabilityDate: string;
@@ -55,6 +55,8 @@ interface BatchContextType {
   getAllbatches: () => Promise<Batch[] | []>;
   refuseOrAcceptBatch: (id: number, decision: 'refuse' | 'accept', raison?: string) => void;
   getProposedBatches: () => Promise<Batch[] | []>;
+  getAcceptedBatches: () => Promise<Batch[] | []>;
+  deliveredBatch: (id: number) => void;
 }
 export type {
   Batch,

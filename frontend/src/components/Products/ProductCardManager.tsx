@@ -1,82 +1,39 @@
-import { useContext, useState } from 'react';
-
-import { Batch, BatchContextType } from '../../types/batchTypes';
-import {
-  Card,
-  CardMedia,
-  CardContent,
-  Typography,
-  Box,
-  Button,
-  TextareaAutosize,
-} from '@mui/material';
-import { BatchContext } from '../../contexts/BatchContext';
+import { Batch } from '../../types/batchTypes';
+import { Card, CardMedia, CardContent, Typography, Box } from '@mui/material';
 
 interface ProductCardProps {
   batch: Batch;
-  onRemove: (id: number) => void;
 }
-const MAX_WORDS = 300;
 
-const countWords = (text: string) => {
-  return text.trim().split(/\s+/).filter(Boolean).length;
-};
-
-const ProductCardManager: React.FC<ProductCardProps> = ({
-  batch,
-  onRemove,
-}) => {
-  const [popTextField, setPopTextField] = useState<boolean>(false);
-  const {refuseOrAcceptBatch}  = useContext<BatchContextType>(BatchContext);
-  const [reason, setReason] = useState<string>('');
-  const [error, setError] = useState<string>('');
-
-  const handleChangeTextarea = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const text = event.target.value;
-    const wordCount = countWords(text);
-
-    if (wordCount > MAX_WORDS) {
-      setError(`Maximum ${MAX_WORDS} mots autorisés (actuellement ${wordCount})`);
-    } else {
-      setError('');
-      setReason(text);
-    }
-  };
-
-  const handleAccept = () => {
-    refuseOrAcceptBatch(batch.id, 'accept');
-    onRemove(batch.id);
-  };
-
-  const handleValider = () => {
-    if (!reason.trim()) {
-      alert('Veuillez entrer une raison');
-      return;
-    }
-    refuseOrAcceptBatch(batch.id, 'refuse', reason);
-    onRemove(batch.id);
-  };
-
+const ProductCardManager: React.FC<ProductCardProps> = ({ batch }) => {
   return (
     <Card
       sx={{
+        
         display: 'flex',
         padding: 2,
         borderRadius: 2,
         boxShadow: 3,
-        width: '80%',
-        maxWidth: 1000,
+        width: 600,
+        height: 180,
         margin: 'auto',
-        overflow: 'visible', // Permet au menu de dépasser
-        position: 'relative', // Assure que le menu est bien relatif au Card
+        overflow: 'visible',
+        position: 'relative',
       }}
     >
       <CardMedia
         component="img"
-        height="140"
-        image={batch.photoUrl}
+        image={batch.photo}
         alt={batch.name}
-        sx={{ width: 150 }}
+        sx={{
+          width: 200,
+          height: 150,
+          objectFit: 'cover',
+          borderRadius: 2,
+        }}
+        onError={(e) => {
+          e.currentTarget.src = "https://via.placeholder.com/150";
+        }}
       />
 
       <CardContent sx={{ flex: 1, paddingLeft: 2 }}>
@@ -112,64 +69,7 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
           </Box>
         </Box>
       </CardContent>
-      <CardContent>
-        <Box display="flex" flexDirection="column" gap={2} width={200}>
-          <Box display="flex" justifyContent="space-between" gap={2}>
-            <Box display="flex" gap={2} mt={2}>
-              <Button
-                variant="contained"
-                color="secondary"
-                sx={{ height: 40 }}
-                onClick={() => {
-                  setPopTextField(false);
-                  handleAccept();
-                }}
-              >
-                Accepter
-              </Button>
-            </Box>
-            {!popTextField ? (
-              <Box display="flex" gap={2} mt={2}>
-                <Button
-                  variant="contained"
-                  color="secondary"
-                  sx={{ height: 40 }}
-                  onClick={() => setPopTextField(true)}
-                >
-                  Refuser
-                </Button>
-              </Box>
-            ) : (
-              <Box display="flex" gap={2} mt={2}>
-                <Button
-                  variant="contained"
-                  color="secondary"
-                  sx={{ height: 40 }}
-                  onClick={() => {
-                    setPopTextField(false);
-                    handleValider();
-                  }}
-                >
-                  Valider
-                </Button>
-              </Box>
-            )}
-          </Box>
-          {popTextField && (
-            <TextareaAutosize
-              aria-label="minimum height"
-              minRows={3}
-              placeholder="Maximum 300 mots"
-              style={{ width: 200 }}
-              value={reason}
-              onChange={handleChangeTextarea}
-            />
-          )}
-        </Box>
-        {error && <p style={{ color: 'red' }}>{error}</p>}
-      </CardContent>
     </Card>
   );
 };
 export default ProductCardManager;
-
