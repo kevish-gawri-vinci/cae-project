@@ -28,7 +28,7 @@ const defaultBatchContext: BatchContextType = {
   fetchProductsByName: () => Promise.resolve([]),
   getMybatches: async () => Promise.resolve([]),
   getAllImages: () => Promise.resolve([]),
-  uploadNewImage: () => {},
+  uploadNewImage: async () => Promise.resolve(),
   updateImage: () => {},
   getAllbatches: async () => Promise.resolve([]),
   refuseOrAcceptBatch: async () => {},
@@ -57,7 +57,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       await createbatcheservice(data, authenticatedUser.token);
       alert('Lot créé avec succès !');
     } catch (error) {
-      alert('Erreur lors de la création du lot. Veuillez réessayer.');
+      throw new Error('Erreur lors de la création du lot. Veuillez réessayer.');
     }
   };
 
@@ -157,11 +157,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const getAllbatches = async () => {
-    if (!authenticatedUser) {
-      console.error('Utilisateur non authentifié');
-      return [];
-    }
-    const batches = await getAllbatchesService(authenticatedUser.token);
+    const batches = await getAllbatchesService();
     if (!batches) {
       console.error('Erreur lors de la récupération des lots');
       return [];

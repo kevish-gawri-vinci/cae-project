@@ -100,7 +100,7 @@ export const getAllImagesService = async (name: string, token: string) => {
   console.log('name:', encodeURIComponent(name));
   try {
     const response = await fetch(
-      `${API_BASE_URL_IMAGE}?name=${encodeURIComponent(name)}`,
+      `${API_BASE_URL_IMAGE}?param=${encodeURIComponent(name)}`,
       {
         method: 'GET',
         headers: {
@@ -121,29 +121,25 @@ export const getAllImagesService = async (name: string, token: string) => {
 
 export const uploadNewImageService = async (
   id: number,
-  photo: Photo,
+  image: File,
   token: string,
 ) => {
   const formData = new FormData();
-  if (photo.imageFile) {
-    formData.append('file', photo.imageFile);
-  }
-  formData.append('id', id.toString());
+  formData.append('photoFile', image);
 
   try {
-    const response = await fetch(`${API_BASE_URL_IMAGE}/upload`, {
+    const response = await fetch(`${API_BASE_URL}/${id}/photo/upload`, {
       method: 'POST',
       body: formData,
       headers: {
-        
         Authorization: `Bearer ${token}`,
       },
     });
 
     if (!response.ok) throw new Error(await response.text());
 
-    const data = await response.json();
-    return data;
+    // const data = await response.json();
+    // return data;
   } catch (error) {
     console.error("Erreur lors de l'ajout de l'image:", error);
     throw error;
@@ -157,33 +153,32 @@ export const updateImageService = async (
 ) => {
   const pictureUrl = photo.url;
   try {
-    const response = await fetch(`${API_BASE_URL_IMAGE}/`, {
+    const response = await fetch(`${API_BASE_URL}/${id}/photo/select`, {
       method: 'PUT',
-      body: JSON.stringify({ id, pictureUrl }),
+      body: JSON.stringify({ pictureUrl }),
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
     });
-    console.log(JSON.stringify({ id, pictureUrl }));
+    console.log(JSON.stringify({ pictureUrl }));
 
     if (!response.ok) throw new Error(await response.text());
 
-    const data = await response.json();
-    return data;
+    // const data = await response.json();
+    // return data;
   } catch (error) {
     console.error("Erreur lors de la mise à jour de l'image:", error);
     throw error;
   }
 };
 
-export const getAllbatchesService = async (token: string) => {
+export const getAllbatchesService = async () => {
   try {
     const response = await fetch(`${API_BASE_URL}/in-sale`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
       },
     });
     if (!response.ok) throw new Error(await response.text());

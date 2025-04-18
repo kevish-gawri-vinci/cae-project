@@ -1,11 +1,7 @@
 package be.vinci.ipl.cae.services;
 
-import be.vinci.ipl.cae.models.dtos.UpdateImageRequest;
-import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.Photo;
 import be.vinci.ipl.cae.models.entities.Product;
-import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.PhotoRepository;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import com.azure.storage.blob.BlobClientBuilder;
@@ -17,10 +13,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
+
 
 /**
  * Service handling the Photo part.
@@ -28,7 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class PhotoService {
   private final ProductRepository productRepository;
-  private final BatchRepository batchRepository;
   private final PhotoRepository photoRepository;
   private final String blobServiceEndpoint;
   private final String sasToken;
@@ -37,20 +31,17 @@ public class PhotoService {
   /**
    * Constructor of the Service.
    *
-   * @param photoRepository injected Photo Repository.
+   * @param photoRepository   injected Photo Repository.
    * @param productRepository injected Product Repository.
-   * @param batchRepository injected Batch Repository
    */
   public PhotoService(
       PhotoRepository photoRepository,
       ProductRepository productRepository,
-      BatchRepository batchRepository,
       @Value("${azure.blob.service-endpoint}") String blobServiceEndpoint,
       @Value("${azure.blob.sas-token}") String sasToken,
       @Value("${azure.blob.container-name}") String containerName) {
     this.photoRepository = photoRepository;
     this.productRepository = productRepository;
-    this.batchRepository = batchRepository;
     this.blobServiceEndpoint = blobServiceEndpoint;
     this.sasToken = sasToken;
     this.containerName = containerName;
@@ -76,6 +67,9 @@ public class PhotoService {
         continue;
       }
       for (Photo p : photos) {
+        if (imageList.contains(p.getUrl())) {
+          continue;
+        }
         imageList.add(p.getUrl());
       }
     }
@@ -94,58 +88,6 @@ public class PhotoService {
   }
 
   /**
-   * Service method to update the photo of a batch.
-   *
-   * @param details of the request body.
-   * @param requester the user that made the request.
-   */
-  public void updatePhoto(UpdateImageRequest details, User requester) {
-    Batch batch = getBatchByIdIfExists(details.getId());
-    checkIfProducerIsOwner(batch, requester);
-    checkIfIsValidBatchStatus(batch);
-    Photo newPhoto = createNewPhoto(details.getPictureUrl(), batch.getProduct());
-    batch.setPhoto(newPhoto);
-    batchRepository.save(batch);
-  }
-
-  private Batch getBatchByIdIfExists(Long batchId) {
-    //TODO UPDATE FOR ITERATION 3
-    return batchRepository.findById(batchId)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND,
-            "Le batch n'existe pas"
-        ));
-  }
-
-  private void checkIfProducerIsOwner(Batch batch, User producer) {
-    if (!batch.getProducer().getId().equals(producer.getId())) {
-      //TODO UPDATE FOR ITERATION 3
-      throw new ResponseStatusException(
-          HttpStatus.CONFLICT,
-          "Le lot n'appartient pas à l'utilisateur"
-      );
-    }
-  }
-
-  private void checkIfIsValidBatchStatus(Batch batch) {
-    String status = batch.getStatus().getStatus();
-    //TODO UPDATE FOR ITERATION 3
-    if ("refused".equals(status) || "sold_out".equals(status)) {
-      throw new ResponseStatusException(
-          HttpStatus.CONFLICT,
-          "Le lot n'est pas actif"
-      );
-    }
-  }
-
-  private Photo createNewPhoto(String photoUrl, Product product) {
-    Photo photo = new Photo();
-    photo.setUrl(photoUrl);
-    photo.setProduct(product);
-    return photoRepository.save(photo);
-  }
-
-  /**
    * Upload an image to a blob on Azure storage with a generated UUID as filename.
    * The image is uploaded to the "images" folder.
    * The original filename is stored in the metadata.
@@ -157,7 +99,8 @@ public class PhotoService {
     String imageUuid = UUID.randomUUID().toString();
     Map<String, String> metadata = new HashMap<>();
 
-    metadata.put("originalFileName", image.getOriginalFilename());
+    metadata.put("originalFileName", image.getOriginalFilename()
+        .replaceAll("[^a-zA-Z0-9.\\-_]", "_"));
     BlobClientBuilder blobClientBuilder = new BlobClientBuilder()
         .endpoint(blobServiceEndpoint)
         .sasToken(sasToken)

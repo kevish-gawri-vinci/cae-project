@@ -1,5 +1,5 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDQyOTQ5NjEsImV4cCI6MTc0NDM4MTM2MX0.-KLHGd3rP2tSWJVStWeGQKGaO0Vg3xdfbVVyUuYR0Mg
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDQ5MDI4MTcsImV4cCI6MTc0NDk4OTIxN30.a8l4iKlcVTaF9hu7KOKXrNlhOdWvkg0jZPIcJ0sfWPk
 
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
@@ -22,13 +22,13 @@ Authorization: Bearer {{ProducerToken}}
 GET {{BASE_URL}}/batches/all
 Authorization: Bearer {{ProducerToken}}
 
-### Add a new batch proposal
-POST {{BASE_URL}}/batches/new
-Authorization: Bearer {{ProducerToken}}
-Content-Type: multipart/form-data; boundary=boundary
-
 ### Get every product in sale
 GET {{BASE_URL}}/batches/in-sale
+
+### Add a new batch proposal with both a new photo and a selected one [Expected 400]
+POST {{BASE_URL}}/batches/
+Authorization: Bearer {{ProducerToken}}
+Content-Type: multipart/form-data; boundary=boundary
 
 --boundary
 Content-Disposition: form-data; name="details"
@@ -46,6 +46,93 @@ Content-Type: application/json
   "availabilityDate": "2025-09-12",
   "photoUrl": "https://dummyimage.com/600x400/000/fff.png"
 }
+
+--boundary
+Content-Disposition: form-data; name="photoFile"; filename="image.jpg"
+Content-Type: image/jpg
+
+< ./test-image.jpg
+
+--boundary--
+
+### Add a new batch proposal with a selected picture [Expected 200]
+POST {{BASE_URL}}/batches/
+Authorization: Bearer {{ProducerToken}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="details"
+Content-Type: application/json
+
+{
+  "product": {
+    "description": "aza",
+    "name": "aa",
+    "unit": "kg",
+    "type": "vegetable"
+  },
+  "quantity": 23,
+  "unitPrice": 52.32,
+  "availabilityDate": "2025-09-12",
+  "photoUrl": "https://dummyimage.com/600x400/000/fff.png"
+}
+
+--boundary
+
+### Add a new batch proposal with a new picture [Expected 200]
+POST {{BASE_URL}}/batches/
+Authorization: Bearer {{ProducerToken}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="details"
+Content-Type: application/json
+
+{
+  "product": {
+    "description": "aza",
+    "name": "aa",
+    "unit": "kg",
+    "type": "vegetable"
+  },
+  "quantity": 23,
+  "unitPrice": 52.32,
+  "availabilityDate": "2025-09-12",
+  "photoUrl": ""
+}
+
+--boundary
+Content-Disposition: form-data; name="photoFile"; filename="image.jpg"
+Content-Type: image/jpg
+
+< ./test-image.jpg
+
+--boundary--
+
+
+
+### Update the photo with an existing photo [expected 200]
+POST {{BASE_URL}}/batches/1/update-photo
+Content-Type: application/json
+Authorization: Bearer {{ProducerToken}}
+
+{
+  "pictureUrl":"https://new-image.com/image.jpg"
+}
+
+### Update the photo with an existing photo but with a bad batch status [expected 409]
+POST {{BASE_URL}}/batches/4/update-photo
+Content-Type: application/json
+Authorization: Bearer {{ProducerToken}}
+
+{
+  "pictureUrl":"https://new-image.com/image.jpg"
+}
+
+### Update the photo with a new photo [expected 200]
+POST {{BASE_URL}}/batches/2/upload-photo
+Content-Type: multipart/form-data; boundary=boundary
+Authorization: Bearer {{ProducerToken}}
 
 --boundary
 Content-Disposition: form-data; name="photoFile"; filename="image.jpg"

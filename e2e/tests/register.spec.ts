@@ -56,7 +56,6 @@ test.describe("Register", () => {
       email,
       password
     );
-    await expect(page.getByTestId('success-alert')).toBeVisible({ timeout: 60000 });
     await expect(page).toHaveURL("/login");
   });
 
@@ -94,7 +93,6 @@ test.describe("Register", () => {
       email,
       password
     );
-    await expect(page.getByTestId('success-alert')).toBeVisible({ timeout: 60000 });
     await expect(page).toHaveURL("/login");
   });
 

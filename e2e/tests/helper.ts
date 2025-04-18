@@ -91,5 +91,27 @@ const goToProfilePage = async (page: Page) => {
   await expect(page).toHaveURL("/profile"); 
 };
 
+const goToResgiterManagerPage = async (page: Page) => {
+  await page.getByText('Nouveau gestionnaire').click();
+  await expect(page).toHaveURL("/register/manager"); 
+}
 
-export { registerWith, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };
+const goToRegisterProducerPage = async (page: Page) => {
+  await page.getByText('Nouveau producteur').click();
+  await expect(page).toHaveURL("/register/producer");
+}
+
+const disconnect = async (page: Page) => {
+  await page.getByTestId('profile-menu-button').click();
+  await page.getByTestId('disconnect').click();
+  await expect(page).toHaveURL("/"); 
+}
+
+const goToAddBatchPage = async (page: Page) => {
+  await page.getByTestId('add-batch').click();
+  await expect(page).toHaveURL("/addBatch");
+}
+
+
+
+export { registerWith,goToAddBatchPage,goToResgiterManagerPage, disconnect, goToRegisterProducerPage, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };
