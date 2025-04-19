@@ -34,3 +34,7 @@ Authorization: Bearer {{CustomerToken}}
 ### Finalise a reservation [Expected 200]
 GET {{BASE_URL}}/reservations
 Authorization: Bearer {{CustomerToken}}
+
+### Finalise a reservation [Expected 200]
+GET {{BASE_URL}}/reservations/1
+Authorization: Bearer {{CustomerToken}}

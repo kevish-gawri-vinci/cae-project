@@ -1,6 +1,7 @@
 package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.OneReservationDto;
+import be.vinci.ipl.cae.models.dtos.ProductInReservationDto;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.ReservationService;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -57,5 +59,17 @@ public class ReservationController {
   public List<OneReservationDto> getMyReservations() {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     return reservationService.getReservations(requester);
+  }
+
+  /**
+   * Gets one reservation of a customer.
+   *
+   * @return List of objects containing the details of each reservation
+   */
+  @GetMapping({"/{id}" })
+  @PreAuthorize("hasRole('ROLE_CUSTOMER')")
+  public List<ProductInReservationDto> getMyReservations(@PathVariable Long id) {
+    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    return reservationService.getOneReservation(requester, id);
   }
 }
