@@ -284,7 +284,7 @@ public class ReservationService {
     if (!r.getCustomer().equals(customer)) {
       throw new ResponseStatusException(HttpStatus.CONFLICT);
     }
-    if (r.getStatus().getStatus().equals("canceled")) {
+    if (!r.getStatus().getStatus().equals("created")) {
       throw new ResponseStatusException(HttpStatus.CONFLICT);
     }
     ReservationStatus status = getReservationStatus("canceled");
@@ -295,6 +295,11 @@ public class ReservationService {
       Batch b = pr.getBatch();
       b.setAvailableQuantity(b.getAvailableQuantity() + pr.getQuantity());
       b.setReservedQuantity(b.getReservedQuantity() - pr.getQuantity());
+      if (b.getStatus().getStatus().equals("sold_out")) {
+        b.setStatus(batchService.getStatus("available"));
+      }
+      batchRepository.save(b);
     });
+    reservationRepository.save(r);
   }
 }

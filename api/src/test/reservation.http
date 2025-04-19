@@ -43,6 +43,10 @@ Authorization: Bearer {{CustomerToken}}
 POST {{BASE_URL}}/reservations/1/cancel
 Authorization: Bearer {{CustomerToken}}
 
+### Cancels a reservation of a sold out batch [Expected 200]
+POST {{BASE_URL}}/reservations/5/cancel
+Authorization: Bearer {{CustomerToken}}
+
 ### Cancels an already canceled reservation [Expected 409]
 POST {{BASE_URL}}/reservations/2/cancel
 Authorization: Bearer {{CustomerToken}}

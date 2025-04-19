@@ -124,7 +124,8 @@ VALUES
     (1, 'created', '2025-04-18', '2025-04-22', 11.8),
     (1, 'canceled', '2025-04-17', '2025-04-21', 12.0),
     (1, 'retrieved', '2025-04-16', '2025-04-20', 22.0),
-    (1, 'paid', '2025-04-15', '2025-04-19', 30.0);
+    (1, 'paid', '2025-04-15', '2025-04-19', 30.0),
+    (1, 'created', '2025-04-15', '2025-04-19', 2.2);
 
 -- INSERT product_reservation
 -- Reservation 1 (created) : 3.0 + 2.2 = 5.2
@@ -148,3 +149,7 @@ INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
 VALUES
     (4, 3, 6, 18.0),
     (4, 6, 4, 12.0);
+
+INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
+VALUES
+    (5, 5, 2, 2.2);
