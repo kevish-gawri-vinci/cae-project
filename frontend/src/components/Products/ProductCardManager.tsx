@@ -9,7 +9,6 @@ const ProductCardManager: React.FC<ProductCardProps> = ({ batch }) => {
   return (
     <Card
       sx={{
-        
         display: 'flex',
         padding: 2,
         borderRadius: 2,
@@ -32,7 +31,7 @@ const ProductCardManager: React.FC<ProductCardProps> = ({ batch }) => {
           borderRadius: 2,
         }}
         onError={(e) => {
-          e.currentTarget.src = "https://via.placeholder.com/150";
+          e.currentTarget.src = 'https://via.placeholder.com/150';
         }}
       />
 

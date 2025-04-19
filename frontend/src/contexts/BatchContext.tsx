@@ -13,7 +13,7 @@ import {
   refuseOrAcceptBatchService,
   getProposedBatchesService,
   getAcceptedBatchesService,
-  deliveredBatchesService
+  deliveredBatchesService,
 } from '../models/batchService';
 
 import {
@@ -117,7 +117,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
     return images;
   };
-    const uploadNewImage = async (name: number, file: File) => {
+  const uploadNewImage = async (name: number, file: File) => {
     if (!authenticatedUser) {
       console.error('Utilisateur non authentifié');
       return;
@@ -168,22 +168,35 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     return batches;
   };
 
-  const refuseOrAcceptBatch = async (id: number, decision: 'refuse' | 'accept', raison?: string) => {
+  const refuseOrAcceptBatch = async (
+    id: number,
+    decision: 'refuse' | 'accept',
+    raison?: string,
+  ) => {
     if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
-    if (authenticatedUser.role != 'manager') throw new Error(
-      "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
-    );
-    if (decision === 'refuse' && !raison || raison?.trim() === '') throw new Error(
-      'Veuillez fournir une raison pour le refus du lot.',
-    );
+    if (authenticatedUser.role != 'manager')
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    if ((decision === 'refuse' && !raison) || raison?.trim() === '')
+      throw new Error('Veuillez fournir une raison pour le refus du lot.');
     try {
-      await refuseOrAcceptBatchService(id, authenticatedUser.token, decision, raison || undefined);
-      alert(`Lot ${decision === 'accept' ? 'accepté' : 'refusé'} avec succès !`);
+      await refuseOrAcceptBatchService(
+        id,
+        authenticatedUser.token,
+        decision,
+        raison || undefined,
+      );
+      alert(
+        `Lot ${decision === 'accept' ? 'accepté' : 'refusé'} avec succès !`,
+      );
     } catch (error) {
-      alert(`Erreur lors de ${decision === 'accept' ? "l'acceptation" : 'du refus'} du lot.` + error);
+      alert(
+        `Erreur lors de ${decision === 'accept' ? "l'acceptation" : 'du refus'} du lot.` +
+          error,
+      );
     }
-  }
-
+  };
 
   const getProposedBatches = async () => {
     if (!authenticatedUser) {
@@ -198,11 +211,14 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
     const batches = await getProposedBatchesService(authenticatedUser.token);
     return batches;
-  }
-  
+  };
+
   const getAcceptedBatches = async () => {
     if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
-    if (authenticatedUser.role != 'manager' && authenticatedUser.role != 'volunteer') {
+    if (
+      authenticatedUser.role != 'manager' &&
+      authenticatedUser.role != 'volunteer'
+    ) {
       throw new Error(
         "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
       );
@@ -210,15 +226,17 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     try {
       const batches = await getAcceptedBatchesService(authenticatedUser.token);
       return batches;
-    }
-    catch (error) {
+    } catch (error) {
       throw new Error('Erreur lors de la récupération des lots acceptés.');
     }
-  }
+  };
 
   const deliveredBatch = async (id: number) => {
     if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
-    if (authenticatedUser.role != 'manager' && authenticatedUser.role != 'volunteer') {
+    if (
+      authenticatedUser.role != 'manager' &&
+      authenticatedUser.role != 'volunteer'
+    ) {
       throw new Error(
         "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
       );
@@ -227,10 +245,11 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       await deliveredBatchesService(id, authenticatedUser.token);
       alert('Lot livré avec succès !');
     } catch (error) {
-      alert('Erreur lors de enregistrement de la livraison du lot. Veuillez réessayer.');
+      alert(
+        'Erreur lors de enregistrement de la livraison du lot. Veuillez réessayer.',
+      );
     }
   };
-
 
   const myContext: BatchContextType = {
     createbatch,

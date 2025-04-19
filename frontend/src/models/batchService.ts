@@ -196,7 +196,7 @@ export const refuseOrAcceptBatchService = async (
   decision: 'refuse' | 'accept',
   reason?: string,
 ) => {
-  const body: any = { decision };
+  const body: { decision: 'accept' | 'refuse'; reason?: string } = { decision };
   if (decision === 'refuse' && reason) {
     body.reason = reason;
   }
@@ -210,17 +210,13 @@ export const refuseOrAcceptBatchService = async (
       body: JSON.stringify(body),
     });
     if (!response.ok) throw new Error(await response.text());
-    const data = await response.text();
-    return data;
   } catch (error) {
     console.error('Erreur lors de la mise à jour du lot:', error);
     throw error;
   }
 };
 
-export const getProposedBatchesService = async (
-  token: string
-) => {
+export const getProposedBatchesService = async (token: string) => {
   try {
     const response = await fetch(`${API_BASE_URL}/proposed`, {
       method: 'GET',
@@ -237,11 +233,9 @@ export const getProposedBatchesService = async (
     console.error('Erreur lors de la récupération des lots:', error);
     throw error;
   }
-}
+};
 
-export const getAcceptedBatchesService = async (
-  token: string
-) => {
+export const getAcceptedBatchesService = async (token: string) => {
   try {
     const response = await fetch(`${API_BASE_URL}/accepted`, {
       method: 'GET',
@@ -258,12 +252,9 @@ export const getAcceptedBatchesService = async (
     console.error('Erreur lors de la récupération des lots:', error);
     throw error;
   }
-}
+};
 
-export const deliveredBatchesService = async (
-  id: number,
-  token: string
-) => {
+export const deliveredBatchesService = async (id: number, token: string) => {
   try {
     const response = await fetch(`${API_BASE_URL}/${id}/delivered`, {
       method: 'POST',
@@ -280,4 +271,4 @@ export const deliveredBatchesService = async (
     console.error('Erreur lors de la récupération des lots:', error);
     throw error;
   }
-}
+};

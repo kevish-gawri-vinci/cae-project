@@ -39,11 +39,4 @@ public interface BatchRepository extends CrudRepository<Batch, Long> {
    */
   List<Batch> findByStatus(BatchStatus status);
 
-  /**
-   * get a batch with the same id as param
-   *
-   * @param id of batch
-   * @return the object batch
-   */
-  // Batch findById(long id);
 }

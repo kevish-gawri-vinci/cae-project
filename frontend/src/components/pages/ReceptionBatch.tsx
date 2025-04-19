@@ -106,7 +106,7 @@ const ReceptionBatchPage = () => {
             borderRadius: 2,
           }}
         >
-          <Box sx={{ flex: 1,border: '1px solid #ddd' }}>
+          <Box sx={{ flex: 1, border: '1px solid #ddd' }}>
             <ProductCardManager batch={batch} />
           </Box>
           <Box

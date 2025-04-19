@@ -77,7 +77,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
     >
       <CardMedia
         component="img"
-        sx={{ 
+        sx={{
           height: 180,
           width: '100%',
           objectFit: 'cover',

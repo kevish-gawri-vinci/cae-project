@@ -107,7 +107,6 @@ const ManagerBatchPage = () => {
     fetchBatches();
   }, [isReady, getProposedBatches]);
 
-
   useEffect(() => {
     const fetchBatches = async () => {
       const allBatches = await getProposedBatches();
@@ -118,7 +117,7 @@ const ManagerBatchPage = () => {
     fetchBatches();
   }, [isReady, getProposedBatches]);
 
-  if (!authenticatedUser){
+  if (!authenticatedUser) {
     return (
       <Container
         maxWidth="sm"
@@ -177,7 +176,7 @@ const ManagerBatchPage = () => {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 2,
-            mb: 4,           
+            mb: 4,
             width: '100%',
             transition: 'all 0.3s ease',
             height: batch.id === showTextareaId ? 'auto' : 180,
@@ -204,18 +203,17 @@ const ManagerBatchPage = () => {
                 onClick={() => handleAccept(batch.id)}
               >
                 Accepter
-              </Button>           
-                <Button
-                  variant="contained"
-                  color="error"
-                  onClick={() => {
-                    handleRefuse(batch.id);
-                  }}
-                  disabled={showTextareaId === batch.id}
-                >
-                  Refuser
-                </Button>
-              
+              </Button>
+              <Button
+                variant="contained"
+                color="error"
+                onClick={() => {
+                  handleRefuse(batch.id);
+                }}
+                disabled={showTextareaId === batch.id}
+              >
+                Refuser
+              </Button>
             </Box>
             {batch.id === showTextareaId && (
               <Box
@@ -242,7 +240,7 @@ const ManagerBatchPage = () => {
                   value={reason[batch.id] || ''}
                   onChange={(e) => handleChangeTextarea(batch.id, e)}
                 />
-                
+
                 <Button
                   variant="contained"
                   color="error"
@@ -251,7 +249,7 @@ const ManagerBatchPage = () => {
                 >
                   Valider
                 </Button>
-                
+
                 {error && (
                   <Typography color="error">{error[batch.id]}</Typography>
                 )}

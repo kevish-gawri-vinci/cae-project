@@ -6,15 +6,28 @@ import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
 import be.vinci.ipl.cae.models.dtos.PhotoDto;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
-import be.vinci.ipl.cae.models.entities.*;
-import be.vinci.ipl.cae.repositories.*;
-
+import be.vinci.ipl.cae.models.entities.Batch;
+import be.vinci.ipl.cae.models.entities.BatchStatus;
+import be.vinci.ipl.cae.models.entities.Manager;
+import be.vinci.ipl.cae.models.entities.Notification;
+import be.vinci.ipl.cae.models.entities.Photo;
+import be.vinci.ipl.cae.models.entities.Producer;
+import be.vinci.ipl.cae.models.entities.Product;
+import be.vinci.ipl.cae.models.entities.ProductType;
+import be.vinci.ipl.cae.models.entities.Unit;
+import be.vinci.ipl.cae.models.entities.User;
+import be.vinci.ipl.cae.repositories.BatchRepository;
+import be.vinci.ipl.cae.repositories.ManagerRepository;
+import be.vinci.ipl.cae.repositories.NotificationRepository;
+import be.vinci.ipl.cae.repositories.PhotoRepository;
+import be.vinci.ipl.cae.repositories.ProducerRepository;
+import be.vinci.ipl.cae.repositories.ProductRepository;
+import be.vinci.ipl.cae.repositories.ProductTypeRepository;
+import be.vinci.ipl.cae.repositories.UnitRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -234,11 +247,11 @@ public class BatchService {
    * @return a list of batches that are currently in sale
    */
   public List<InSaleBatchDto> getInSaleBatches() {
-    return getAvailableBatches();
+    return getBatchesByStatus("available");
   }
 
-  private List<InSaleBatchDto> getAvailableBatches() {
-    BatchStatus status = getStatus("available");
+  private List<InSaleBatchDto> getBatchesByStatus(String statusName) {
+    BatchStatus status = getStatus(statusName);
     Iterable<Batch> batches = batchRepository.findByStatus(status);
     List<InSaleBatchDto> list = new ArrayList<>();
     batches.forEach(batch -> {
@@ -261,41 +274,56 @@ public class BatchService {
   }
 
   private boolean checkIfBatchIsProposed(Batch batch) {
-    return batch.getStatus().getStatus().equals("proposed");
+    return "proposed".equals(batch.getStatus().getStatus());
   }
 
-  public boolean checkIfBatchIsAccepted(Batch batch) { return batch.getStatus().getStatus().equals("accepted");}
+  private boolean checkIfBatchIsAccepted(Batch batch) {
+    return "accepted".equals(batch.getStatus().getStatus());
+  }
 
-  public void acceptBatch (Long id, Long requesterId) {
+  private void updateBatchStatus(Long id, Long userId, String newStatus, String reason) {
     Batch batch = batchRepository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pas trouver."));
     // TODO edit for iteration3
     if (!checkIfBatchIsProposed(batch)) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "le batch n'est pas proposed");
     }
-    BatchStatus status = getStatus("accepted");
-    Manager manager = managerRepository.findManagerById(requesterId);
+    BatchStatus status = getStatus(newStatus);
+    Manager manager = managerRepository.findManagerById(userId);
     batch.setStatus(status);
     batch.setApprovedBy(manager);
-    batchRepository.save(batch);
-  }
 
-  public void refuseBatch (Long id, Long requesterId, String reason) {
-    Batch batch = batchRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pas trouver."));
-    // TODO edit for iteration3
-    if (!checkIfBatchIsProposed(batch)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "le batch n'est pas proposed");
+    if ("refused".equals(newStatus) && reason != null) {
+      createNotification(batch, reason);
     }
-    BatchStatus status = getStatus("refused");
-    Manager manager = managerRepository.findManagerById(requesterId);
-    batch.setStatus(status);
-    batch.setApprovedBy(manager);
-    createNotification(batch, reason);
     batchRepository.save(batch);
   }
 
-  public void createNotification(Batch batch, String reason) {
+  /**
+   * accept a proposed batch.
+   * check if batch with the same id exist.
+   * check if batch status is proposed.
+   *
+   * @param id id of the batch
+   * @param requesterId if of the manager
+   */
+  public void acceptBatch(Long id, Long requesterId) {
+    updateBatchStatus(id, requesterId, "accepted", null);
+  }
+
+  /**
+   * refuse a proposed batch and save a notification with the reason.
+   * check if batch with the same id exist.
+   * check if batch status is proposed.
+   *
+   * @param id id of the batch
+   * @param requesterId if of the manager
+   */
+  public void refuseBatch(Long id, Long requesterId, String reason) {
+    updateBatchStatus(id, requesterId, "refused", reason);
+  }
+
+  private void createNotification(Batch batch, String reason) {
     Notification notification = new Notification();
     notification.setBatch(batch);
     notification.setMessage("batch refuser");
@@ -308,42 +336,37 @@ public class BatchService {
   /**
    * Gets all batches that are proposed.
    *
-   * @return a list of batches that are currently in sale
+   * @return a list of batches that are currently proposed
    */
   public List<InSaleBatchDto> getProposedBatchesManager() {
-    return getProposedBatches();
+    return getBatchesByStatus("proposed");
   }
 
-  private List<InSaleBatchDto> getProposedBatches() {
-    BatchStatus status = getStatus("proposed");
-    Iterable<Batch> batches = batchRepository.findByStatus(status);
-    List<InSaleBatchDto> list = new ArrayList<>();
-    batches.forEach(batch -> {
-      list.add(buildInSaleBatch(batch));
-    });
-    return list;
-  }
 
+  /**
+   * Gets all batches that are accepted.
+   *
+   * @return a list of batches that are currently accepted
+   */
   public List<InSaleBatchDto> getAcceptedBatchesManager() {
-    return getAcceptedBatches();
+    return getBatchesByStatus("accepted");
   }
 
-  private List<InSaleBatchDto> getAcceptedBatches() {
-    BatchStatus status = getStatus("accepted");
-    Iterable<Batch> batches = batchRepository.findByStatus(status);
-    List<InSaleBatchDto> list = new ArrayList<>();
-    batches.forEach(batch -> {
-      list.add(buildInSaleBatch(batch));
-    });
-      return list;
-  }
 
-  public void deliveredBatch (Long id, Long requesterId) {
+  /**
+   * service methode to change the batch status to available.
+   * check if batch with the same id exist.
+   * check if batch status id accepted.
+   *
+   * @param id if oh the batch
+   * @param requesterId if of the manager or volunteer
+   */
+  public void deliveredBatch(Long id, Long requesterId) {
     Batch batch = batchRepository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pas trouver."));
     // TODO edit for iteration3
     if (!checkIfBatchIsAccepted(batch)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "le batch n'est pas proposed");
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "le batch n'est pas accepted");
     }
     batch.setStatus(getStatus("available"));
     batch.setDeliveryDate(LocalDate.now());

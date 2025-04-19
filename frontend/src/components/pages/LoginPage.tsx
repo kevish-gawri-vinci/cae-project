@@ -40,18 +40,18 @@ const LoginPage = () => {
         navigate('/volunteer');
       } else if (authenticatedUser.role === 'producer') {
         navigate('/productPage');
-      } {
+      }
+      {
         navigate('/');
       }
     } catch (err) {
       console.error('LoginPage::error: ', err);
       if (err instanceof Error) {
-          setError('Une erreur est survenue. Veuillez réessayer.');
-          setPassword('');
-          setEmail('');
-        }
+        setError('Une erreur est survenue. Veuillez réessayer.');
+        setPassword('');
+        setEmail('');
       }
-    
+    }
   };
 
   const handleEmailInputChange = (e: SyntheticEvent) => {

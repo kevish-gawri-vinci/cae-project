@@ -101,7 +101,7 @@ const ProfilePage = () => {
     }
   };
 
-  if(!authenticatedUser) {
+  if (!authenticatedUser) {
     return (
       <Container maxWidth="sm">
         <Typography align="center">
