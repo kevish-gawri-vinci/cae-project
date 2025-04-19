@@ -21,6 +21,7 @@ import DashBoardPage from './components/pages/DashboardPage.tsx';
 import { VolunteerPage } from './components/pages/VolunteerPage.tsx';
 import ManagerBatchPage from './components/pages/ManagerBatchPage.tsx';
 import ReceptionBatchPage from './components/pages/ReceptionBatch.tsx';
+import { ReservationPage } from './components/pages/ReservationPage.tsx';
 
 const router = createBrowserRouter([
   {
@@ -70,6 +71,10 @@ const router = createBrowserRouter([
       {
         path: 'dashboard',
         element: <DashBoardPage />,
+      },
+      {
+        path: 'reservation',
+        element: <ReservationPage />,
       },
       {
         path: 'managerBatch',

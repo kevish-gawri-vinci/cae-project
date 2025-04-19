@@ -1,0 +1,356 @@
+import { useContext, useEffect, useState } from 'react';
+import {
+  Box,
+  Container,
+  List,
+  ListItemAvatar,
+  ListItemText,
+  Typography,
+  Avatar,
+  Chip,
+  Divider,
+  Paper,
+  Button,
+  ListItemButton,
+  Skeleton,
+  Badge,
+  CircularProgress,
+  Stack,
+  IconButton,
+} from '@mui/material';
+import {
+  Receipt,
+  ShoppingBasket,
+  ErrorOutline,
+  Paid,
+  Cancel,
+  CheckCircle,
+  Pending,
+  DeleteOutline,
+} from '@mui/icons-material';
+import { ReservationContext } from '../../contexts/ReservationContext';
+import { UserContext } from '../../contexts/UserContext';
+import ProductModalReservation from '../Products/ProductModalReservation';
+import { ReservationBatch } from '../../types/reservationTypes';
+import { UserContextType } from '../../types/types';
+
+export const ReservationPage = () => {
+  const { authenticatedUser, isReady } =
+    useContext<UserContextType>(UserContext);
+  const { getReservations, cancelReservation } = useContext(ReservationContext);
+  const [selectedReservation, setSelectedReservation] =
+    useState<ReservationBatch | null>(null);
+  const [error, setError] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [reservations, setReservations] = useState<ReservationBatch[]>([]);
+  const [cancelingId, setCancelingId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const loadData = async () => {
+      if (!isReady) return;
+
+      setLoading(true);
+      setError('');
+
+      try {
+        if (!authenticatedUser) {
+          throw new Error(
+            'Vous devez être connecté pour voir vos réservations',
+          );
+        }
+
+        const data = await getReservations();
+        const sortedReservations = [...data].sort(
+          (a, b) =>
+            new Date(b.retrievalDate).getTime() -
+            new Date(a.retrievalDate).getTime(),
+        );
+
+        setReservations(sortedReservations);
+      } catch (err) {
+        console.error('Erreur:', err);
+        setError(
+          err instanceof Error ? err.message : 'Une erreur est survenue',
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, [isReady, authenticatedUser, getReservations]);
+
+  const handleOpen = (reservation: ReservationBatch) => {
+    setSelectedReservation(reservation);
+    setModalOpen(true);
+  };
+
+  const handleClose = () => {
+    setModalOpen(false);
+    setSelectedReservation(null);
+  };
+
+  const handleCancelReservation = async (reservationId: number) => {
+    if (!authenticatedUser) return;
+
+    try {
+      setCancelingId(reservationId);
+      await cancelReservation(reservationId);
+      setReservations((prev) =>
+        prev.map((res) =>
+          res.id === reservationId ? { ...res, status: 'canceled' } : res,
+        ),
+      );
+    } catch (err) {
+      console.error("Erreur lors de l'annulation:", err);
+      setError(
+        err instanceof Error ? err.message : "Erreur lors de l'annulation",
+      );
+    } finally {
+      setCancelingId(null);
+    }
+  };
+
+  const getStatusConfig = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'canceled':
+        return {
+          color: 'error' as const,
+          icon: <Cancel fontSize="small" />,
+          label: 'Annulée',
+        };
+      case 'paid':
+        return {
+          color: 'success' as const,
+          icon: <Paid fontSize="small" />,
+          label: 'Payée',
+        };
+      case 'retrieved':
+        return {
+          color: 'warning' as const,
+          icon: <CheckCircle fontSize="small" />,
+          label: 'Récupérée',
+        };
+      case 'created':
+      default:
+        return {
+          color: 'primary' as const,
+          icon: <Pending fontSize="small" />,
+          label: 'En attente',
+        };
+    }
+  };
+
+  if (loading) {
+    return (
+      <Container maxWidth="md" sx={{ py: 4 }}>
+        <Skeleton
+          variant="rectangular"
+          width="100%"
+          height={56}
+          sx={{ mb: 2 }}
+        />
+        {[...Array(5)].map((_, index) => (
+          <Skeleton
+            key={index}
+            variant="rectangular"
+            width="100%"
+            height={72}
+            sx={{ mb: 1, borderRadius: 1 }}
+          />
+        ))}
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container maxWidth="sm" sx={{ mt: 4 }}>
+        <Paper elevation={3} sx={{ p: 3, textAlign: 'center' }}>
+          <ErrorOutline color="error" sx={{ fontSize: 60, mb: 2 }} />
+          <Typography variant="h6" color="error" gutterBottom>
+            Erreur de chargement
+          </Typography>
+          <Typography paragraph>{error}</Typography>
+          <Button
+            variant="contained"
+            color="primary"
+            sx={{ mt: 2 }}
+            onClick={() => window.location.reload()}
+          >
+            Réessayer
+          </Button>
+        </Paper>
+      </Container>
+    );
+  }
+
+  if (reservations.length === 0) {
+    return (
+      <Container maxWidth="sm" sx={{ mt: 4 }}>
+        <Paper elevation={3} sx={{ p: 3, textAlign: 'center' }}>
+          <ShoppingBasket color="disabled" sx={{ fontSize: 60, mb: 2 }} />
+          <Typography variant="h6" gutterBottom>
+            Aucune réservation trouvée
+          </Typography>
+          <Typography color="text.secondary" paragraph>
+            Vous n'avez pas encore effectué de réservation.
+          </Typography>
+        </Paper>
+      </Container>
+    );
+  }
+
+  return (
+    <Container maxWidth="md" sx={{ py: 4 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          mb: 4,
+          flexWrap: 'wrap',
+          gap: 2,
+        }}
+      >
+        <Typography
+          variant="h4"
+          component="h1"
+          sx={{ display: 'flex', alignItems: 'center' }}
+        >
+          <Receipt sx={{ mr: 2, color: 'primary.main' }} />
+          Mes réservations
+        </Typography>
+        <Badge
+          badgeContent={reservations.length}
+          color="primary"
+          sx={{
+            '& .MuiBadge-badge': { fontSize: '1rem', height: 28, minWidth: 28 },
+          }}
+        />
+      </Box>
+
+      <Paper elevation={2} sx={{ borderRadius: 2, overflow: 'hidden' }}>
+        <List disablePadding>
+          {reservations.map((reservation, index) => {
+            const statusConfig = getStatusConfig(reservation.status);
+
+            return (
+              <Box key={reservation.id}>
+                <ListItemButton
+                  onClick={() => handleOpen(reservation)}
+                  sx={{
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      backgroundColor: 'action.hover',
+                      transform: 'translateX(4px)',
+                      '& .MuiAvatar-root': {
+                        backgroundColor: 'primary.main',
+                        color: 'primary.contrastText',
+                      },
+                    },
+                  }}
+                >
+                  <ListItemAvatar>
+                    <Avatar
+                      sx={{
+                        bgcolor: `${statusConfig.color}.light`,
+                        color: `${statusConfig.color}.contrastText`,
+                      }}
+                    >
+                      {statusConfig.icon}
+                    </Avatar>
+                  </ListItemAvatar>
+                  <ListItemText
+                    primary={
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: 1,
+                        }}
+                      >
+                        <Typography variant="subtitle1" fontWeight="medium">
+                          Commande #{reservation.id}
+                        </Typography>
+                        <Stack direction="row" spacing={1} alignItems="center">
+                          <Chip
+                            label={statusConfig.label}
+                            size="small"
+                            color={statusConfig.color}
+                            icon={statusConfig.icon}
+                            sx={{ textTransform: 'capitalize' }}
+                          />
+                          {reservation.status === 'created' && (
+                            <IconButton
+                              edge="end"
+                              aria-label="annuler"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCancelReservation(reservation.id);
+                              }}
+                              disabled={cancelingId === reservation.id}
+                              color="error"
+                            >
+                              {cancelingId === reservation.id ? (
+                                <CircularProgress size={24} />
+                              ) : (
+                                <DeleteOutline />
+                              )}
+                            </IconButton>
+                          )}
+                        </Stack>
+                      </Box>
+                    }
+                    secondary={
+                      <Box component="span">
+                        <Typography
+                          variant="body2"
+                          component="span"
+                          display="block" /* Ajoutez display block */
+                        >
+                          {new Date(
+                            reservation.retrievalDate,
+                          ).toLocaleDateString('fr-FR', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          component="span"
+                          display="block" /* Ajoutez display block */
+                          color="secondary"
+                          sx={{ mt: 0.5 }}
+                        >
+                          Total: {reservation.totalPrice.toFixed(2)} €
+                        </Typography>
+                      </Box>
+                    }
+                    sx={{ my: 1 }}
+                  />
+                </ListItemButton>
+                {index < reservations.length - 1 && <Divider variant="inset" />}
+              </Box>
+            );
+          })}
+        </List>
+      </Paper>
+
+      {selectedReservation && (
+        <ProductModalReservation
+          open={modalOpen}
+          onClose={handleClose}
+          reservation={selectedReservation}
+        />
+      )}
+    </Container>
+  );
+};

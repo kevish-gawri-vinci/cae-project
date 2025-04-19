@@ -61,6 +61,7 @@ interface BatchContextType {
   getAcceptedBatches: () => Promise<Batch[] | []>;
   deliveredBatch: (id: number) => void;
 }
+
 export type {
   Batch,
   BatchProposal,

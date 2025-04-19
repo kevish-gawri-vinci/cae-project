@@ -39,6 +39,18 @@ const AuthenticatedUserButtons = ({ clearUser }: { clearUser: () => void }) => {
           Mon profil
         </MenuItem>
         <MenuItem
+          data-testid="go-to-reservation"
+          onClick={() => {
+            handleClose();
+            navigate('/reservation');
+          }}
+          sx={{
+            fontSize: '1.15rem',
+          }}
+        >
+          Mes réservations
+        </MenuItem>
+        <MenuItem
           data-testid="disconnect"
           onClick={() => {
             handleClose();
