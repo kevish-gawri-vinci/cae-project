@@ -270,4 +270,31 @@ public class ReservationService {
     });
     return list;
   }
+
+  /**
+   * Cancels a reservation.
+   *
+   * @param id id of the reservation
+   * @param customer customer making the request
+   */
+  public void cancelOneReservation(Long id, User customer) {
+    Reservation r = reservationRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+    if (!r.getCustomer().equals(customer)) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT);
+    }
+    if (r.getStatus().getStatus().equals("canceled")) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT);
+    }
+    ReservationStatus status = getReservationStatus("canceled");
+    r.setStatus(status);
+
+    List<ProductReservation> productReservations = productReservationRepository.findAllByReservation(r);
+    productReservations.forEach((pr) -> {
+      Batch b = pr.getBatch();
+      b.setAvailableQuantity(b.getAvailableQuantity() + pr.getQuantity());
+      b.setReservedQuantity(b.getReservedQuantity() - pr.getQuantity());
+    });
+  }
 }

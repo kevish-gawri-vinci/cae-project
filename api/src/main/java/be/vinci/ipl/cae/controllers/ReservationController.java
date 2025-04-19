@@ -72,4 +72,16 @@ public class ReservationController {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     return reservationService.getOneReservation(requester, id);
   }
+
+  /**
+   * Post request to cancel a reservation
+   *
+   * @param id id of the reservation to be canceled
+   */
+  @PostMapping("/{id}/cancel")
+  @PreAuthorize("hasRole('ROLE_CUSTOMER')")
+  public void cancelReservation(@PathVariable Long id) {
+    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    reservationService.cancelOneReservation(id, requester);
+  }
 }
