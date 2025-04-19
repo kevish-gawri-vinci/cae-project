@@ -12,7 +12,13 @@ const App = () => {
     <UserContextProvider>
       <BatchContextProvider>
         <BasketContextProvider>
-          <Box>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              minHeight: '100vh', // ✅ important
+            }}
+          >
             <Container
               component="main"
               sx={{

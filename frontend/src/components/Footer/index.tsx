@@ -21,11 +21,11 @@ const Footer = () => {
             : theme.palette.primary.dark,
         color: theme.palette.primary.contrastText,
         textAlign: 'center',
-        position: 'sticky',
         display: 'grid',
         marginTop: '50px',
         width: '100%',
         padding: 2,
+        mt: 'auto',
       }}
     >
       <Container>

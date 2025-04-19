@@ -13,6 +13,7 @@ import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { BasketContextType } from '../../types/basketTypes.ts';
+import { formatDate } from 'date-fns';
 
 const BookingPage: React.FC = () => {
   const { basket, clearBasket, finalizeBasket } =
@@ -113,10 +114,13 @@ const BookingPage: React.FC = () => {
             type="date"
             fullWidth
             sx={{ marginTop: 2, width: 150 }}
-            slotProps={{ inputLabel: { shrink: true } }}
+            InputLabelProps={{ shrink: true }}
             value={pickupDate}
             onChange={(e) => setPickupDate(e.target.value)}
             onBlur={verifieReservationDate}
+            inputProps={{
+              min: formatDate(new Date(), 'yyyy-MM-dd'),
+            }}
           />
 
           <Button

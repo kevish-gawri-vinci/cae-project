@@ -10,6 +10,7 @@ import {
   Typography,
   Button,
   ButtonGroup,
+  TextField,
 } from '@mui/material';
 import { Batch } from '../../types/batchTypes';
 
@@ -37,6 +38,16 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
     setAndUpdateQuantity(quantity - 1);
   };
 
+  const handleQuantityChange = (newQuantity: string) => {
+    const parsedQuantity = parseInt(newQuantity, 10);
+    if (isNaN(parsedQuantity) || parsedQuantity < 1) {
+      setQuantity(1);
+    } else if (parsedQuantity > batch.availableQuantity) {
+      setQuantity(batch.availableQuantity);
+    } else {
+      setQuantity(parsedQuantity);
+    }
+  };
   const handleAddToBasket = () => {
     if (quantity > 0 && quantity <= batch.availableQuantity) {
       addToBasket(batch, quantity);
@@ -47,49 +58,97 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
   return (
     <Card
       sx={{
+        width: 280,
         maxWidth: 300,
         padding: 2,
         border: '1px solid',
         borderColor: 'secondary.main',
         borderRadius: 2,
+        transition: 'transform 0.2s, box-shadow 0.2s',
+        boxShadow: 3,
+        '&:hover': {
+          transform: 'scale(1.02)',
+          boxShadow: 6,
+        },
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
       }}
     >
       <CardMedia
         component="img"
-        height="140"
+        sx={{
+          height: 180,
+          width: '100%',
+          objectFit: 'cover',
+          mb: 2,
+          borderRadius: 1,
+        }}
         image={batch.photoUrl}
         alt={batch.name}
       />
-      <CardContent>
-        <Typography variant="h6">{batch.name}</Typography>
-        <Typography variant="body2">{batch.description}</Typography>
-        <Typography variant="body1">Prix: {batch.unitPrice}€</Typography>
+      <CardContent sx={{ flexGrow: 1 }}>
+        <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+          {batch.name}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          {batch.description}
+        </Typography>
+        <Typography variant="body1" fontWeight="bold">
+          Prix: {batch.unitPrice}€
+        </Typography>
 
         {authenticatedUser?.role === 'customer' && (
           <>
-            <ButtonGroup variant="outlined" size="small" sx={{ mt: 1 }}>
+            <ButtonGroup
+              variant="outlined"
+              size="small"
+              sx={{ mt: 1, height: 36 }}
+            >
               <Button
                 onClick={decreaseQuantity}
-                sx={{ bgcolor: 'primary.main', color: 'black' }}
+                sx={{
+                  bgcolor: 'primary.main',
+                  color: 'black',
+                  minWidth: 36,
+                  height: '100%',
+                  fontWeight: 'bold',
+                }}
                 aria-label="Diminuer la quantité"
               >
                 -
               </Button>
-              <Typography
-                variant="body1"
+              <TextField
+                type="text"
+                value={quantity}
+                onChange={(e) => handleQuantityChange(e.target.value)}
+                size="small"
                 sx={{
-                  px: 1,
-                  minWidth: 24,
-                  textAlign: 'center',
-                  lineHeight: '36px',
+                  width: 60,
+                  '& .MuiInputBase-root': {
+                    height: '100%',
+                    textAlign: 'center',
+                    input: {
+                      textAlign: 'center',
+                      padding: 0,
+                    },
+                  },
                 }}
-              >
-                {quantity}
-              </Typography>
+                inputProps={{
+                  min: 1,
+                  max: batch.availableQuantity,
+                }}
+              />
               <Button
                 onClick={increaseQuantity}
                 disabled={quantity >= batch.availableQuantity}
-                sx={{ bgcolor: 'primary.main', color: 'black' }}
+                sx={{
+                  bgcolor: 'primary.main',
+                  color: 'black',
+                  minWidth: 36,
+                  height: '100%',
+                  fontWeight: 'bold',
+                }}
                 aria-label="Augmenter la quantité"
               >
                 +
@@ -100,7 +159,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
               variant="contained"
               color="primary"
               fullWidth
-              sx={{ mt: 1 }}
+              sx={{ mt: 1, textTransform: 'none', fontWeight: 'bold' }}
               onClick={() => handleAddToBasket()}
             >
               Ajouter au panier
@@ -108,6 +167,15 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
           </>
         )}
       </CardContent>
+      {quantity === batch.availableQuantity && (
+        <Typography
+          variant="caption"
+          color="error"
+          sx={{ mt: 1, textAlign: 'center' }}
+        >
+          Quantité maximale atteinte
+        </Typography>
+      )}
     </Card>
   );
 };

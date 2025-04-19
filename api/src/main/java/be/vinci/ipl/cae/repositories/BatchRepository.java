@@ -38,4 +38,5 @@ public interface BatchRepository extends CrudRepository<Batch, Long> {
    * @return an Iterable of batches of the status
    */
   List<Batch> findByStatus(BatchStatus status);
+
 }

@@ -1,5 +1,6 @@
 package be.vinci.ipl.cae.controllers;
 
+import be.vinci.ipl.cae.models.dtos.BatchDecisionDto;
 import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
@@ -122,6 +123,59 @@ public class BatchController {
       @RequestPart("photoFile") MultipartFile imageFile) {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     batchService.updatePhotoWithNewOne(id, imageFile, requester);
+  }
+
+  /**
+   * Accepts or refuses a batch proposal based on the decision provided in the request.
+   *
+   * @param id of the batch to be accepted or refused
+   * @param requestDto the decision "accept" or "refuse" and optionally a reason for refusal
+   */
+  @PostMapping("/{id}/proposal")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public void refuseOrAcceptBatch(
+      @PathVariable Long id,
+      @Valid @RequestBody BatchDecisionDto requestDto) {
+    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    if ("accept".equals(requestDto.getDecision())) {
+      batchService.acceptBatch(id, requester.getId());
+    } else if ("refuse".equals(requestDto.getDecision())) {
+      batchService.refuseBatch(id, requester.getId(), requestDto.getReason());
+    }
+  }
+
+  /**
+   * Get all the batches proposed to the manager.
+   *
+   * @return a list of batches proposed to the manager
+   */
+  @GetMapping("/proposed")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public List<InSaleBatchDto> getBatchesProposed() {
+    return batchService.getProposedBatchesManager();
+  }
+
+  /**
+   * update the batch status of accepted to avaibility.
+   *
+   * @param id of batch
+   */
+  @PostMapping("/{id}/delivered")
+  @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
+  public void deliverBatch(@PathVariable Long id) {
+    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    batchService.deliveredBatch(id, requester.getId());
+  }
+
+  /**
+   * Retrieves the list of accepted batches that are available for sale.
+   *
+   * @return a list of batch with accepted status
+   */
+  @GetMapping("/accepted")
+  @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
+  public List<InSaleBatchDto> getAcceptedBatches() {
+    return batchService.getAcceptedBatchesManager();
   }
 
 }
