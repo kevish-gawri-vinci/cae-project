@@ -52,6 +52,7 @@ interface BatchContextType {
   updateImage: (name: number, pictureUrl: string) => void;
   getAllbatches: () => Promise<Batch[] | []>;
 }
+
 export type {
   Batch,
   BatchProposal,
