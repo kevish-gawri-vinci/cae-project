@@ -74,7 +74,7 @@ public class ReservationController {
   }
 
   /**
-   * Post request to cancel a reservation
+   * Post request to cancel a reservation.
    *
    * @param id id of the reservation to be canceled
    */

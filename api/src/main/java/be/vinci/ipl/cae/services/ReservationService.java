@@ -1,12 +1,11 @@
 package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.models.dtos.OneReservationDto;
-import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.dtos.ProductInReservationDto;
+import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.dtos.ReservationProductLine;
 import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.BatchStatus;
-import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.models.entities.ProductReservation;
 import be.vinci.ipl.cae.models.entities.ProductReservationId;
 import be.vinci.ipl.cae.models.entities.Reservation;
@@ -244,7 +243,17 @@ public class ReservationService {
     return reservationList;
   }
 
-  public List<ProductInReservationDto> getOneReservation(User customer, Long reservationId) {
+  /**
+   * Service method to get one reservation.
+   *
+   * @param customer user making the request
+   * @param reservationId id of the reservation
+   * @return List listing every product in the reservation
+   */
+  public List<ProductInReservationDto> getOneReservation(
+      User customer,
+      Long reservationId
+  ) {
     Reservation reservation = reservationRepository.findById(reservationId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
@@ -252,11 +261,13 @@ public class ReservationService {
       throw new ResponseStatusException(HttpStatus.CONFLICT);
     }
 
-    List<ProductReservation> productReservationList = productReservationRepository.findAllByReservation(reservation);
+    List<ProductReservation> productReservationList =
+        productReservationRepository.findAllByReservation(reservation);
     return buildOneReservationDetailsList(productReservationList);
   }
 
-  private List<ProductInReservationDto> buildOneReservationDetailsList(List<ProductReservation> productReservationList) {
+  private List<ProductInReservationDto> buildOneReservationDetailsList(
+      List<ProductReservation> productReservationList) {
     List<ProductInReservationDto> list = new ArrayList<>();
     productReservationList.forEach((pr) -> {
       ProductInReservationDto dto = new ProductInReservationDto();
@@ -284,18 +295,19 @@ public class ReservationService {
     if (!r.getCustomer().equals(customer)) {
       throw new ResponseStatusException(HttpStatus.CONFLICT);
     }
-    if (!r.getStatus().getStatus().equals("created")) {
+    if (!"created".equals(r.getStatus().getStatus())) {
       throw new ResponseStatusException(HttpStatus.CONFLICT);
     }
     ReservationStatus status = getReservationStatus("canceled");
     r.setStatus(status);
 
-    List<ProductReservation> productReservations = productReservationRepository.findAllByReservation(r);
+    List<ProductReservation> productReservations =
+        productReservationRepository.findAllByReservation(r);
     productReservations.forEach((pr) -> {
       Batch b = pr.getBatch();
       b.setAvailableQuantity(b.getAvailableQuantity() + pr.getQuantity());
       b.setReservedQuantity(b.getReservedQuantity() - pr.getQuantity());
-      if (b.getStatus().getStatus().equals("sold_out")) {
+      if ("sold_out".equals(b.getStatus().getStatus())) {
         b.setStatus(batchService.getStatus("available"));
       }
       batchRepository.save(b);
