@@ -1,7 +1,7 @@
 @BASE_URL = http://localhost:3000
-@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDQ0NTAxMDMsImV4cCI6MTc0NDUzNjUwM30.boXKWrK9hym2QSvmUgFsr-RDVggOOd5U0pXyJx4F6Kk
+@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDUwNzE2MDEsImV4cCI6MTc0NTE1ODAwMX0.iq8jNV30qt_2Vkkgin9T9sxGAX24zmfcXG4lmHLw6LQ
 
-### Login of a customer to get a valid token
+### Login of a customer to get a valid token [Expected 200]
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
 
@@ -12,7 +12,7 @@ Content-Type: application/json
 
 
 
-### Finalise a reservation
+### Finalise a reservation [Expected 200]
 POST {{BASE_URL}}/reservations/finalize
 Content-Type: application/json
 Authorization: Bearer {{CustomerToken}}
@@ -22,7 +22,15 @@ Authorization: Bearer {{CustomerToken}}
   "products": [
     {
       "id": "3",
-      "quantity": "6"
+      "quantity": "1"
+    },
+    {
+      "id": 10,
+      "quantity": 4
     }
   ]
 }
+
+### Finalise a reservation [Expected 200]
+GET {{BASE_URL}}/reservations
+Authorization: Bearer {{CustomerToken}}

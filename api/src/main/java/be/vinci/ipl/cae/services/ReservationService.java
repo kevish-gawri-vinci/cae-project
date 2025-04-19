@@ -1,5 +1,6 @@
 package be.vinci.ipl.cae.services;
 
+import be.vinci.ipl.cae.models.dtos.OneReservationDto;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.dtos.ReservationProductLine;
 import be.vinci.ipl.cae.models.entities.Batch;
@@ -16,6 +17,7 @@ import be.vinci.ipl.cae.repositories.ReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationStatusRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -209,5 +211,34 @@ public class ReservationService {
     id.setBatchId(batchId);
     id.setReservationId(reservationId);
     return id;
+  }
+
+  /**
+   * Gets all reservations of the customer in parameter.
+   *
+   * @param customer the customer user
+   * @return a list of objects containing the details of every reservation
+   */
+  public List<OneReservationDto> getReservations(User customer) {
+    List<Reservation> reservations = reservationRepository.findAllByCustomer(customer);
+    return buildReservationsList(reservations);
+  }
+
+  private List<OneReservationDto> buildReservationsList(List<Reservation> reservations) {
+    List<OneReservationDto> reservationList = new ArrayList<>();
+    reservations.forEach((r) -> {
+      OneReservationDto oneReservation = new OneReservationDto();
+      List<ProductReservation> lines = productReservationRepository.findAllByReservation(r);
+      int totalQuantity = lines.stream()
+          .mapToInt(ProductReservation::getQuantity)
+          .sum();
+      oneReservation.setTotalQuantity(totalQuantity);
+      oneReservation.setStatus(r.getStatus().getStatus());
+      oneReservation.setId(r.getId());
+      oneReservation.setRetrievalDate(r.getRetrievalDate());
+      oneReservation.setTotalPrice(r.getTotalPrice());
+      reservationList.add(oneReservation);
+    });
+    return reservationList;
   }
 }

@@ -117,3 +117,34 @@ VALUES
     ( 17, 2, 1, 'proposed', 0.6, '2025-04-20', NULL, 400, 0, 0),
     ( 22, 2, 4, 'refused', 0.9, '2025-04-14', NULL, 120, 10, 2),
     ( 9, 2, 3, 'available', 2.2, '2025-04-08', NULL, 100, 40, 10);
+
+-- INSERT reservations
+INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
+VALUES
+    (1, 'created', '2025-04-18', '2025-04-22', 11.8),
+    (1, 'canceled', '2025-04-17', '2025-04-21', 12.0),
+    (1, 'retrieved', '2025-04-16', '2025-04-20', 22.0),
+    (1, 'paid', '2025-04-15', '2025-04-19', 30.0);
+
+-- INSERT product_reservation
+-- Reservation 1 (created) : 3.0 + 2.2 = 5.2
+INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
+VALUES
+    (1, 3, 1, 3.0),
+    (1, 10, 4, (8.8));
+
+-- Reservation 2 (canceled) : 3.0
+INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
+VALUES
+    (2, 3, 4, 12.0);
+
+-- Reservation 3 (retrieved) : 2.2
+INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
+VALUES
+    (3, 10, 10, 22.0);
+
+-- Reservation 4 (paid) : 3.0 + 3.0 = 6.0
+INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
+VALUES
+    (4, 3, 6, 18.0),
+    (4, 6, 4, 12.0);
