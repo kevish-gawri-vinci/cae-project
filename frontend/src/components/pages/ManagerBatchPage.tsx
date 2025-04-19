@@ -107,6 +107,33 @@ const ManagerBatchPage = () => {
     fetchBatches();
   }, [isReady, getProposedBatches]);
 
+
+  useEffect(() => {
+    const fetchBatches = async () => {
+      const allBatches = await getProposedBatches();
+      if (allBatches) {
+        setBatches(allBatches);
+      }
+    };
+    fetchBatches();
+  }, [isReady, getProposedBatches]);
+
+  if (!authenticatedUser){
+    return (
+      <Container
+        maxWidth="sm"
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '300px',
+        }}
+      >
+        <h1>Vous n'êtes pas connecté</h1>
+      </Container>
+    );
+  }
+
   if (authenticatedUser?.role !== 'manager') {
     return (
       <Container
@@ -177,28 +204,18 @@ const ManagerBatchPage = () => {
                 onClick={() => handleAccept(batch.id)}
               >
                 Accepter
-              </Button>
-
-              {showTextareaId !== batch.id ? (
-                <Button
-                  variant="contained"
-                  color="secondary"
-                  onClick={() => {
-                    handleRefuse(batch.id);
-                  }}
-                >
-                  Refuser
-                </Button>
-              ) : (
+              </Button>           
                 <Button
                   variant="contained"
                   color="error"
-                  onClick={() => handleValider(batch.id)}
-                  disabled={countWords(reason[batch.id] || '') < 10}
+                  onClick={() => {
+                    handleRefuse(batch.id);
+                  }}
+                  disabled={showTextareaId === batch.id}
                 >
-                  Valider
+                  Refuser
                 </Button>
-              )}
+              
             </Box>
             {batch.id === showTextareaId && (
               <Box
@@ -211,6 +228,7 @@ const ManagerBatchPage = () => {
                   boxSizing: 'border-box',
                 }}
               >
+                <Typography>Raison du refus :</Typography>
                 <TextareaAutosize
                   aria-label="Raison du refus"
                   minRows={3}
@@ -224,6 +242,16 @@ const ManagerBatchPage = () => {
                   value={reason[batch.id] || ''}
                   onChange={(e) => handleChangeTextarea(batch.id, e)}
                 />
+                
+                <Button
+                  variant="contained"
+                  color="error"
+                  onClick={() => handleValider(batch.id)}
+                  disabled={countWords(reason[batch.id] || '') < 10}
+                >
+                  Valider
+                </Button>
+                
                 {error && (
                   <Typography color="error">{error[batch.id]}</Typography>
                 )}

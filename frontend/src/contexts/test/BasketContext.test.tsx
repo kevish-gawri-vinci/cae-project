@@ -17,7 +17,7 @@ const sampleBatch: Batch = {
   name: 'Test Batch',
   description: 'Test Description',
   unitPrice: 100,
-  photo: 'test.jpg',
+  photoUrl: 'test.jpg',
   availableQuantity: 10,
   unit: 'kg',
   type: 'vegetable',

@@ -72,7 +72,7 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
     >
       <CardMedia
         component="img"
-        image={batch.photo}
+        image={batch.photoUrl}
         alt={batch.name}
         sx={{ width: 100, height: 100, marginRight: 2, borderRadius: 1 }}
       />

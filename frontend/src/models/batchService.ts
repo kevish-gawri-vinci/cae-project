@@ -1,4 +1,4 @@
-import { BatchProposal, Photo, batchestatus } from '../types/batchTypes';
+import { BatchProposal, batchestatus } from '../types/batchTypes';
 
 const API_BASE_URL = '/api/batches';
 const API_BASE_URL_IMAGE = '/api/photos';
@@ -148,10 +148,9 @@ export const uploadNewImageService = async (
 
 export const updateImageService = async (
   id: number,
-  photo: Photo,
+  pictureUrl: string,
   token: string,
 ) => {
-  const pictureUrl = photo.url;
   try {
     const response = await fetch(`${API_BASE_URL}/${id}/photo/select`, {
       method: 'PUT',

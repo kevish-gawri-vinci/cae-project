@@ -45,5 +45,5 @@ public interface BatchRepository extends CrudRepository<Batch, Long> {
    * @param id of batch
    * @return the object batch
    */
-  Batch findById(long id);
+  // Batch findById(long id);
 }

@@ -101,6 +101,16 @@ const ProfilePage = () => {
     }
   };
 
+  if(!authenticatedUser) {
+    return (
+      <Container maxWidth="sm">
+        <Typography align="center">
+          Vous devez être connecté pour accéder à cette page.
+        </Typography>
+      </Container>
+    );
+  }
+
   return (
     <Container maxWidth="sm">
       <Paper elevation={0} sx={{ p: 3, mt: 4 }}>

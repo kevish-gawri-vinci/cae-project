@@ -84,7 +84,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
           mb: 2,
           borderRadius: 1,
         }}
-        image={batch.photo}
+        image={batch.photoUrl}
         alt={batch.name}
       />
       <CardContent sx={{ flexGrow: 1 }}>

@@ -23,7 +23,7 @@ const ProductCardManager: React.FC<ProductCardProps> = ({ batch }) => {
     >
       <CardMedia
         component="img"
-        image={batch.photo}
+        image={batch.photoUrl}
         alt={batch.name}
         sx={{
           width: 200,
@@ -37,9 +37,6 @@ const ProductCardManager: React.FC<ProductCardProps> = ({ batch }) => {
       />
 
       <CardContent sx={{ flex: 1, paddingLeft: 2 }}>
-        <Typography variant="h6" component="div">
-          {batch.company}
-        </Typography>
         <Typography variant="h6" component="div">
           {batch.name}
         </Typography>

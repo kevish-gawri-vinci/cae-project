@@ -20,7 +20,6 @@ import {
   BatchProposal,
   BatchContextType,
   batchestatus,
-  Photo,
 } from '../types/batchTypes';
 
 const defaultBatchContext: BatchContextType = {
@@ -118,7 +117,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
     return images;
   };
-    const uploadNewImage = async (name: number, photo: Photo) => {
+    const uploadNewImage = async (name: number, file: File) => {
     if (!authenticatedUser) {
       console.error('Utilisateur non authentifié');
       return;
@@ -130,14 +129,14 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     try {
-      await uploadNewImageService(name, photo, authenticatedUser.token);
+      await uploadNewImageService(name, file, authenticatedUser.token);
       alert('Image téléchargée avec succès !');
     } catch (error) {
       alert("Erreur lors du téléchargement de l'image. Veuillez réessayer.");
     }
   };
 
-  const updateImage = async (name: number, photo: Photo) => {
+  const updateImage = async (name: number, pictureUrl: string) => {
     if (!authenticatedUser) {
       console.error('Utilisateur non authentifié');
       return;
@@ -149,7 +148,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     try {
-      await updateImageService(name, photo, authenticatedUser.token);
+      await updateImageService(name, pictureUrl, authenticatedUser.token);
       alert('Image mise à jour avec succès !');
     } catch (error) {
       alert("Erreur lors de la mise à jour de l'image. Veuillez réessayer.");

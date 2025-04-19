@@ -13,14 +13,13 @@ interface Product {
 // homepage
 interface Batch {
   id: number;
-  photo: string;
+  photoUrl: string;
   unitPrice: number;
   availableQuantity: number;
   name: string;
   description: string;
   unit: string;
   type: string;
-  company?: string;
 }
 // producter page
 interface ProducerBatch {
