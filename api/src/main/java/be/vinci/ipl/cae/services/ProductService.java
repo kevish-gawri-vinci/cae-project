@@ -7,9 +7,7 @@ import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.UnitRepository;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Product service.
@@ -42,10 +40,8 @@ public class ProductService {
    *
    * @param name name of the product.
    * @return the products if found.
-   * @throws ResponseStatusException if no product found.
    */
   public List<ProductDto> searchProductsByName(String name) {
-
     List<Product> products = searchByName(name);
     return buildProductsDto(products);
   }
@@ -65,11 +61,7 @@ public class ProductService {
 
 
   private List<Product> searchByName(String name) {
-    // TODO CHANGE FOR ITERATION 3
     return productRepository.findByNameContainingIgnoreCase(name)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND,
-            "Aucun produit trouvé"
-        ));
+        .orElse(new ArrayList<>());
   }
 }

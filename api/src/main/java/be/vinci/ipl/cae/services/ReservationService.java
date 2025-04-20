@@ -1,5 +1,11 @@
 package be.vinci.ipl.cae.services;
 
+import be.vinci.ipl.cae.exceptions.ConflictingStateException;
+import be.vinci.ipl.cae.exceptions.InvalidStatusException;
+import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
+import be.vinci.ipl.cae.exceptions.UnauthorizedActionException;
+import be.vinci.ipl.cae.models.dtos.OneReservationDto;
+import be.vinci.ipl.cae.models.dtos.ProductInReservationDto;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.dtos.ReservationProductLine;
 import be.vinci.ipl.cae.models.entities.Batch;
@@ -16,10 +22,9 @@ import be.vinci.ipl.cae.repositories.ReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationStatusRepository;
 import be.vinci.ipl.cae.repositories.UserRepository;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Reservation service.
@@ -74,19 +79,15 @@ public class ReservationService {
       Batch batch = getBatchById(product.getId(), reservation);
       // Check if batch is in sale
       if (!checkIfBatchInSale(batch)) {
-        //TODO THROW EXCEPTION ITERATION 3
         reservationRepository.delete(reservation);
-        throw new ResponseStatusException(HttpStatus.CONFLICT, "Le produit n'est pas en vente");
+        throw new InvalidStatusException();
       }
 
       //Validate Quantity
       int lineQuantity = getAndCheckQuantity(product.getQuantity(), batch);
       if (lineQuantity == -1) {
-        //todo ITERATION 3 EXCEPTION
         reservationRepository.delete(reservation);
-        throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST,
-        "Quantité invalide");
+        throw new ConflictingStateException("Quantité invalide");
       }
       // Insert ProductReservation
       ProductReservation productReservation = createProductReservation(
@@ -156,18 +157,11 @@ public class ReservationService {
         .orElseThrow(() -> {
           reservationRepository.delete(reservation);
           //TODO CHANGE FOR ITERATION 3
-          return new ResponseStatusException(
-              HttpStatus.NOT_FOUND,
-              "Le produit ou lot n'existe pas.");
+          return new ResourceNotFoundException();
         });
   }
 
   private int getAndCheckQuantity(int quantity, Batch batch) {
-    if (quantity <= 0) {
-      return -1;
-      //TODO CHANGE FOR ITERATION 3
-
-    }
 
     if (quantity > batch.getAvailableQuantity()) {
       return -1;
@@ -209,5 +203,106 @@ public class ReservationService {
     id.setBatchId(batchId);
     id.setReservationId(reservationId);
     return id;
+  }
+
+  /**
+   * Gets all reservations of the customer in parameter.
+   *
+   * @param customer the customer user
+   * @return a list of objects containing the details of every reservation
+   */
+  public List<OneReservationDto> getReservations(User customer) {
+    List<Reservation> reservations = reservationRepository.findAllByCustomer(customer);
+    return buildReservationsList(reservations);
+  }
+
+  private List<OneReservationDto> buildReservationsList(List<Reservation> reservations) {
+    List<OneReservationDto> reservationList = new ArrayList<>();
+    reservations.forEach((r) -> {
+      OneReservationDto oneReservation = new OneReservationDto();
+      List<ProductReservation> lines = productReservationRepository.findAllByReservation(r);
+      int totalQuantity = lines.stream()
+          .mapToInt(ProductReservation::getQuantity)
+          .sum();
+      oneReservation.setTotalQuantity(totalQuantity);
+      oneReservation.setStatus(r.getStatus().getStatus());
+      oneReservation.setId(r.getId());
+      oneReservation.setRetrievalDate(r.getRetrievalDate());
+      oneReservation.setTotalPrice(r.getTotalPrice());
+      reservationList.add(oneReservation);
+    });
+    return reservationList;
+  }
+
+  /**
+   * Service method to get one reservation.
+   *
+   * @param customer user making the request
+   * @param reservationId id of the reservation
+   * @return List listing every product in the reservation
+   */
+  public List<ProductInReservationDto> getOneReservation(
+      User customer,
+      Long reservationId
+  ) {
+    Reservation reservation = reservationRepository.findById(reservationId)
+        .orElseThrow(() -> new ResourceNotFoundException("La réservation n'existe pas"));
+
+    if (!reservation.getCustomer().equals(customer)) {
+      throw new UnauthorizedActionException();
+    }
+
+    List<ProductReservation> productReservationList =
+        productReservationRepository.findAllByReservation(reservation);
+    return buildOneReservationDetailsList(productReservationList);
+  }
+
+  private List<ProductInReservationDto> buildOneReservationDetailsList(
+      List<ProductReservation> productReservationList) {
+    List<ProductInReservationDto> list = new ArrayList<>();
+    productReservationList.forEach((pr) -> {
+      ProductInReservationDto dto = new ProductInReservationDto();
+      dto.setQuantity(pr.getQuantity());
+      Batch batch = pr.getBatch();
+      dto.setUnitPrice(batch.getUnitPrice());
+      dto.setLinePrice(batch.getUnitPrice() * pr.getQuantity());
+      String productName = batch.getProduct().getName();
+      dto.setProductName(productName);
+      list.add(dto);
+    });
+    return list;
+  }
+
+  /**
+   * Cancels a reservation.
+   *
+   * @param id id of the reservation
+   * @param customer customer making the request
+   */
+  public void cancelOneReservation(Long id, User customer) {
+    Reservation r = reservationRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException());
+
+    if (!r.getCustomer().equals(customer)) {
+      throw new UnauthorizedActionException();
+    }
+    if (!"created".equals(r.getStatus().getStatus())) {
+      throw new InvalidStatusException();
+    }
+    ReservationStatus status = getReservationStatus("canceled");
+    r.setStatus(status);
+
+    List<ProductReservation> productReservations =
+        productReservationRepository.findAllByReservation(r);
+    productReservations.forEach((pr) -> {
+      Batch b = pr.getBatch();
+      b.setAvailableQuantity(b.getAvailableQuantity() + pr.getQuantity());
+      b.setReservedQuantity(b.getReservedQuantity() - pr.getQuantity());
+      if ("sold_out".equals(b.getStatus().getStatus())) {
+        b.setStatus(batchService.getStatus("available"));
+      }
+      batchRepository.save(b);
+    });
+    reservationRepository.save(r);
   }
 }

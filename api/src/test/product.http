@@ -1,12 +1,14 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAcG9pcnJlLmNvbSIsImlhdCI6MTc0MzQyMjUxNSwiZXhwIjoxNzQzNTA4OTE1fQ.utt-IaXxn6p86PGblDyMwx5gYdHRdT6Ho2xxBVctnn4
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDUwNzMyMjUsImV4cCI6MTc0NTE1OTYyNX0.wIPQOFzhAXNFL56Zr1RwjOtpuC78oXh2TXSf4yjjBhU
+
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
 
 {
-  "email": "producer@poirre.com",
-  "password": "aapalsas"
+  "email": "producer@terroir.com",
+  "password": "Mdp.1234"
+
 }
 
 ### Add a new product
@@ -21,12 +23,12 @@ Authorization: Bearer {{ProducerToken}}
   "unit": "kg"
 }
 
-### Search a exitsting product
+### Search a exitsting product [Expected 200]
 GET {{BASE_URL}}/products/search?name=a
 Content-Type: application/json
 Authorization: Bearer {{ProducerToken}}
 
-### Search a non exitsting product
+### Search a non exitsting product [Expected 200, empty resp]
 GET {{BASE_URL}}/products/search?name=banane
 Content-Type: application/json
 Authorization: Bearer {{ProducerToken}}

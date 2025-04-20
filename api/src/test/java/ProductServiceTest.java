@@ -77,6 +77,7 @@ class ProductServiceTest {
     void searchProductByName_ShouldThrowExceptionIfProductNotFound() {
         String searchParam = "tom";
         when(productRepository.findByNameContainingIgnoreCase(searchParam)).thenReturn(Optional.empty());
-        assertThrows(ResponseStatusException.class, () -> productService.searchProductsByName(searchParam), "Aucun produit trouvé");
+        var result = productService.searchProductsByName(searchParam);
+        assertEquals(0, result.size());
     }
 }

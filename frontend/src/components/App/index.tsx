@@ -6,26 +6,35 @@ import { Outlet } from 'react-router-dom';
 import { UserContextProvider } from '../../contexts/UserContext';
 import { BasketContextProvider } from '../../contexts/BasketContext';
 import { BatchContextProvider } from '../../contexts/BatchContext';
+import { ReservationContextProvider } from '../../contexts/ReservationContext';
 
 const App = () => {
   return (
     <UserContextProvider>
       <BatchContextProvider>
         <BasketContextProvider>
-          <Box>
-            <Container
-              component="main"
-              sx={{
-                flex: '1',
-              }}
-              disableGutters
-              maxWidth={false}
+          <ReservationContextProvider>
+            <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  minHeight: '100vh', // ✅ important
+                }}
             >
-              <NavBar />
-              <Outlet /> {}
-            </Container>
-            <Footer />
-          </Box>
+              <Container
+                component="main"
+                sx={{
+                  flex: '1',
+                }}
+                disableGutters
+                maxWidth={false}
+              >
+                <NavBar />
+                <Outlet /> {}
+              </Container>
+              <Footer />
+            </Box>
+          </ReservationContextProvider>
         </BasketContextProvider>
       </BatchContextProvider>
     </UserContextProvider>

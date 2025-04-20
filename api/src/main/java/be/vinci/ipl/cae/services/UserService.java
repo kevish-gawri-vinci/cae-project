@@ -1,5 +1,9 @@
 package be.vinci.ipl.cae.services;
 
+import be.vinci.ipl.cae.exceptions.ConflictingStateException;
+import be.vinci.ipl.cae.exceptions.IncorrectPasswordException;
+import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
+import be.vinci.ipl.cae.exceptions.UnauthorizedActionException;
 import be.vinci.ipl.cae.models.dtos.user.AuthenticatedUser;
 import be.vinci.ipl.cae.models.dtos.user.LoginCredentials;
 import be.vinci.ipl.cae.models.dtos.user.PasswordChangeDto;
@@ -17,10 +21,9 @@ import be.vinci.ipl.cae.repositories.UserRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import java.util.Date;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+
 
 /**
  * User service.
@@ -67,10 +70,7 @@ public class UserService {
   public AuthenticatedUser login(LoginCredentials credentials) {
     User user = readOneFromEmail(credentials.getEmail());
     if (user == null) {
-      throw new ResponseStatusException(
-          HttpStatus.NOT_FOUND,
-          "Aucun utilisateur trouvé avec cette adresse e-mail."
-      );
+      throw new ResourceNotFoundException("Aucun utilisateur avec cet email trouvé");
     }
 
     boolean isCorrectPassword = checkPassword(
@@ -79,7 +79,7 @@ public class UserService {
     );
 
     if (!isCorrectPassword) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Mot de passe incorect.");
+      throw new IncorrectPasswordException("Mot de passe incorrect");
     }
     String token = createJwtToken(user.getEmail());
 
@@ -96,11 +96,7 @@ public class UserService {
     checkIfUserExists(credentials.getEmail());
     Manager creator = managerRepository.findManagerById(requester.getId());
     if (creator == null) {
-      throw new ResponseStatusException(
-          //TODO CHANGE FOR ITERATION 3
-          HttpStatus.NOT_FOUND,
-          "Le gestionnaire créateur n'existe pas"
-      );
+      throw new UnauthorizedActionException();
     }
     User newUser = registerNewUser(credentials, "manager");
     createOneManager(newUser, creator);
@@ -114,12 +110,6 @@ public class UserService {
   public void registerProducer(ProducerRegisterCredentials credentials) {
     checkIfUserExists(credentials.getEmail());
     User newUser = registerNewUser(credentials, "producer");
-    if (newUser == null) {
-      throw new ResponseStatusException(
-          HttpStatus.INTERNAL_SERVER_ERROR,
-          "Le nouvel utilisateur n'a pas pu être crée"
-      );
-    }
     createOneProducer(newUser, credentials.getCompanyName());
     //TODO CHECK IF EXCEPTION NEEDED
   }
@@ -131,23 +121,13 @@ public class UserService {
    */
   public void registerCustomer(RegisterCredentials credentials) {
     checkIfUserExists(credentials.getEmail());
-    User newUser = registerNewUser(credentials, "customer");
-    if (newUser == null) {
-      throw new ResponseStatusException(
-          HttpStatus.INTERNAL_SERVER_ERROR,
-          "Le nouvel utilisateur n'a pas pu être crée"
-      );
-    }
+    registerNewUser(credentials, "customer");
   }
 
   private void checkIfUserExists(String email) {
     User user = readOneFromEmail(email);
     if (user != null) {
-      throw new ResponseStatusException(
-          //TODO CHANGE FOR ITERATION 3
-          HttpStatus.CONFLICT,
-          "Cette adresse email est déjà utilisée"
-      );
+      throw new ConflictingStateException();
     }
   }
 
@@ -349,11 +329,7 @@ public class UserService {
         requester.getPassword()
     );
     if (!isCorrectPassword) {
-      throw new ResponseStatusException(
-          //TODO CHANEG FOR ITERATION 3
-          HttpStatus.UNAUTHORIZED,
-          "Mot de passe incorrect."
-      );
+      throw new IncorrectPasswordException("Mot de passe incorrect");
     }
     requester.setPassword(passwordEncoder.encode(request.getNewPassword()));
     userRepository.save(requester);

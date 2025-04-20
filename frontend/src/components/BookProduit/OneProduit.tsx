@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Box,
   Button,
   ButtonGroup,
   Card,
   CardContent,
   CardMedia,
+  TextField,
   Typography,
 } from '@mui/material';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
@@ -48,6 +50,15 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
   const decreaseQuantity = () => {
     setAndUpdateQuantity(quantity - 1);
   };
+  const handleQuantityChange = (newQuantity: number) => {
+    if (newQuantity < 1) {
+      setQuantity(1);
+    } else if (newQuantity > batch.availableQuantity) {
+      setQuantity(batch.availableQuantity);
+    } else {
+      setQuantity(newQuantity);
+    }
+  };
 
   return (
     <Card
@@ -56,7 +67,7 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
         alignItems: 'center',
         padding: 2,
         borderRadius: 2,
-        maxWidth: 400,
+        maxWidth: 800,
       }}
     >
       <CardMedia
@@ -70,27 +81,51 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
         <Typography variant="body2">{batch.description}</Typography>
         <Typography variant="body1">Prix: {batch.unitPrice}€</Typography>
       </CardContent>
-      <ButtonGroup variant="outlined" size="small">
-        <Button
-          onClick={decreaseQuantity}
-          sx={{ backgroundColor: 'primary.main', color: 'black' }}
-        >
-          -
-        </Button>
-        <Typography
-          variant="body1"
-          sx={{ padding: '0 8px', minWidth: 24, textAlign: 'center' }}
-        >
-          {quantity}
-        </Typography>
-        <Button
-          onClick={increaseQuantity}
-          disabled={quantity >= batch.availableQuantity}
-          sx={{ backgroundColor: 'primary.main', color: 'black' }}
-        >
-          +
-        </Button>
-      </ButtonGroup>
+      <Box display="flex" flexDirection="column" alignItems="center">
+        <ButtonGroup variant="outlined" size="small">
+          <Button
+            onClick={decreaseQuantity}
+            sx={{ backgroundColor: 'primary.main', color: 'black' }}
+          >
+            -
+          </Button>
+          <TextField
+            type="number"
+            value={quantity}
+            onChange={(e) => handleQuantityChange(parseInt(e.target.value))}
+            size="small"
+            sx={{
+              width: 60,
+              '& .MuiInputBase-input': {
+                textAlign: 'center',
+                padding: '8px 0',
+                MozAppearance: 'textfield',
+              },
+            }}
+            inputProps={{
+              min: 1,
+              max: batch.availableQuantity,
+            }}
+          />
+
+          <Button
+            onClick={increaseQuantity}
+            disabled={quantity >= batch.availableQuantity}
+            sx={{ backgroundColor: 'primary.main', color: 'black' }}
+          >
+            +
+          </Button>
+        </ButtonGroup>
+        {quantity === batch.availableQuantity && (
+          <Typography
+            variant="caption"
+            color="error"
+            sx={{ mt: 1, display: 'block', textAlign: 'center' }}
+          >
+            Quantité maximale atteinte
+          </Typography>
+        )}
+      </Box>
     </Card>
   );
 };

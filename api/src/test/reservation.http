@@ -1,7 +1,7 @@
 @BASE_URL = http://localhost:3000
-@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDQ0NTAxMDMsImV4cCI6MTc0NDUzNjUwM30.boXKWrK9hym2QSvmUgFsr-RDVggOOd5U0pXyJx4F6Kk
+@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDUxNjQwMzcsImV4cCI6MTc0NTI1MDQzN30.plrL1Izm7v9uD4n01Rm2Wg-hSCAzdtPb4vZJm87rSTU
 
-### Login of a customer to get a valid token
+### Login of a customer to get a valid token [Expected 200]
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
 
@@ -12,7 +12,7 @@ Content-Type: application/json
 
 
 
-### Finalise a reservation
+### Finalise a reservation [Expected 200]
 POST {{BASE_URL}}/reservations/finalize
 Content-Type: application/json
 Authorization: Bearer {{CustomerToken}}
@@ -22,7 +22,50 @@ Authorization: Bearer {{CustomerToken}}
   "products": [
     {
       "id": "3",
-      "quantity": "6"
+      "quantity": "1"
+    },
+    {
+      "id": 10,
+      "quantity": 0
     }
   ]
 }
+
+### Finalise a reservation with 0 as quantity [Expected 400]
+POST {{BASE_URL}}/reservations/finalize
+Content-Type: application/json
+Authorization: Bearer {{CustomerToken}}
+
+{
+  "retrievalDate": "2025-06-03",
+  "products": [
+    {
+      "id": "3",
+      "quantity": "1"
+    },
+    {
+      "id": 10,
+      "quantity": 1
+    }
+  ]
+}
+
+### Gets a list of reservations [Expected 200]
+GET {{BASE_URL}}/reservations
+Authorization: Bearer {{CustomerToken}}
+
+### Gets the infos of one reservation [Expected 200]
+GET {{BASE_URL}}/reservations/20
+Authorization: Bearer {{CustomerToken}}
+
+### Cancels a reservation [Expected 200]
+POST {{BASE_URL}}/reservations/1/cancel
+Authorization: Bearer {{CustomerToken}}
+
+### Cancels a reservation of a sold out batch [Expected 200]
+POST {{BASE_URL}}/reservations/5/cancel
+Authorization: Bearer {{CustomerToken}}
+
+### Cancels an already canceled reservation [Expected 409]
+POST {{BASE_URL}}/reservations/2/cancel
+Authorization: Bearer {{CustomerToken}}

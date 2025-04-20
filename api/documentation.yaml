@@ -485,6 +485,133 @@ paths:
         '409':
           description: Stock insuffisant ou produit n'est pas en vente.
 
+  /reservations:
+    get:
+      summary: Récupérer mes réservations
+      description: Récupère toutes les réservations du client
+      operationId: postReservations
+      tags:
+        - Client
+      parameters:
+        - name: Authorization
+          in: header
+          required: true
+          description: Jeton d'authentification Bearer
+          schema:
+            type: string
+            format: bearer
+      responses:
+        '200':
+          description: Récupération avec succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    retrievalDate:
+                      type: string
+                      format: date
+                    totalPrice:
+                      type: number
+                      format: float
+                    status:
+                      type: string
+                    totalQuantity:
+                      type: integer
+              example:
+                - id: 3
+                  retrievalDate: "2025-04-22"
+                  totalPrice: 45.32
+                  status: "created"
+                  totalQuantity: 0
+        '401':
+          description: Non autorisé ou token invalide
+
+  /reservations/{id}:
+    get:
+      summary: Récupérer les infos d'une réservation
+      Description: Récupère les données de la réseravtion de l'id
+      tags:
+        - Client
+      parameters:
+        - in: path
+          name: id
+          description: Id de la réservation
+          schema:
+            type: integer
+          required: true
+        - name: Authorization
+          in: header
+          required: true
+          description: Jeton d'authentification Bearer
+          schema:
+            type: string
+            format: bearer
+      responses:
+        '200':
+          description: Récupération réussie
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    quantity:
+                      type: number
+                      example: 5
+                    productName:
+                      type: string
+                      example: Pommes mix
+                    unitPrice:
+                      type: number
+                      format: float
+                      example: 12.3
+                    linePrice:
+                      type: number
+                      format: float
+                      example: 61.5
+        '401':
+          description: Non autorisé ou token invalide
+        '404':
+          description: Réservation non trouvée
+        '409':
+          description: Réservation n'appartient pas au client
+
+  /reservations/{id}/cancel:
+    post:
+      summary: Annule une réservation
+      Description: Annule la réservation d'un client
+      tags:
+        - Client
+      parameters:
+        - in: path
+          name: id
+          description: Id de la réservation
+          schema:
+            type: integer
+          required: true
+        - name: Authorization
+          in: header
+          required: true
+          description: Jeton d'authentification Bearer
+          schema:
+            type: string
+            format: bearer
+      responses:
+        '200':
+          description: Récupération réussie, réponse vide
+        '401':
+          description: Non autorisé ou token invalide
+        '404':
+          description: Réservation non trouvée
+        '409':
+          description: Réservation n'appartient pas au client
+
   /products/all:
     get:
       summary: Récupérer tous les articles

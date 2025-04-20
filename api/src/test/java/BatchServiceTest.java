@@ -45,6 +45,12 @@ class BatchServiceTest {
     @Mock
     private PhotoService photoService;
 
+    @Mock
+    private NotificationRepository notificationRepository;
+
+    @Mock
+    private ManagerRepository managerRepository;
+
     @InjectMocks
     private BatchService batchService;
 
@@ -266,5 +272,100 @@ class BatchServiceTest {
 
         List<InSaleBatchDto> result = batchService.getInSaleBatches();
         assertEquals(result.size(), batchList.size());
+    }
+
+    @Test
+    void shouldUpdateWithExistingPhoto() {
+        Batch batch = createMockBatch("available", 1L);
+        Producer producer = new Producer();
+        producer.setId(1L);
+        User user = new User();
+        user.setId(1L);
+        String oldUrl = batch.getPhoto().getUrl();
+        producer.setUser(user);
+        batch.setProducer(producer);
+        String newUrl = "new-image-url";
+        Photo photo = new Photo();
+
+        when(batchRepository.findById(batch.getId())).thenReturn(Optional.of(batch));
+        when(photoRepository.findByProductAndUrl(batch.getProduct(), newUrl)).thenReturn(Optional.of(photo));
+
+        batchService.updatePhotoWithExistingOne(batch.getId(), newUrl, batch.getProducer().getUser());
+
+        assertNotEquals(batch.getPhoto().getUrl(), oldUrl);
+        verify(batchRepository, times(1)).save(any(Batch.class));
+    }
+
+    @Test
+    void shouldUpdateWithNewPhoto() {
+        Batch batch = createMockBatch("available", 1L);
+        Producer producer = new Producer();
+        producer.setId(1L);
+        User user = new User();
+        user.setId(1L);
+        producer.setUser(user);
+        batch.setProducer(producer);
+        MultipartFile file = new MockMultipartFile("file", new byte[12]);
+
+        when(photoService.uploadImageToBlob(any(MultipartFile.class))).thenReturn("dummy-url");
+        when(batchRepository.findById(batch.getId())).thenReturn(Optional.of(batch));
+
+        batchService.updatePhotoWithNewOne(batch.getId(), file, user);
+
+        verify(batchRepository, times(1)).save(any(Batch.class));
+        verify(photoRepository, times(1)).save(any(Photo.class));
+    }
+
+    @Test
+    void shouldAcceptBatchProposal() {
+        Long batchId = 1L;
+        Batch batch = createMockBatch("proposed", batchId);
+        Manager acceptedBy = new Manager();
+        User user = new User();
+        Long userId = 4L;
+        user.setId(userId);
+        acceptedBy.setId(userId);
+
+        when(batchRepository.findById(batchId)).thenReturn(Optional.of(batch));
+        when(managerRepository.findManagerById(any(Long.class))).thenReturn(acceptedBy);
+
+        batchService.acceptBatch(batchId, user.getId());
+
+        assertEquals("accepted", batch.getStatus().getStatus());
+
+        verify(batchRepository, times(1)).save(any(Batch.class));
+    }
+
+    @Test
+    void shouldRefuseBatchProposal() {
+        Long batchId = 1L;
+        Batch batch = createMockBatch("proposed", batchId);
+        Manager acceptedBy = new Manager();
+        User user = new User();
+        Long userId = 4L;
+        user.setId(userId);
+        acceptedBy.setId(userId);
+
+
+        when(batchRepository.findById(batchId)).thenReturn(Optional.of(batch));
+        when(managerRepository.findManagerById(any(Long.class))).thenReturn(acceptedBy);
+
+        batchService.refuseBatch(batchId, user.getId(), "Reason of refusal");
+
+        assertEquals("refused", batch.getStatus().getStatus());
+
+        verify(batchRepository, times(1)).save(any(Batch.class));
+        verify(notificationRepository, times(1)).save(any(Notification.class));
+    }
+
+    @Test
+    void shouldSetABatchAsDelivered() {
+        Batch batch = createMockBatch("accepted", 1L);
+
+        when(batchRepository.findById(batch.getId())).thenReturn(Optional.of(batch));
+
+        batchService.deliveredBatch(batch.getId(), 0L);
+
+        verify(batchRepository, times(1)).save(any(Batch.class));
     }
 }

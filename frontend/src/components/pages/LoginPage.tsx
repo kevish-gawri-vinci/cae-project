@@ -18,8 +18,6 @@ const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
-  const [emailError, setEmailError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -31,8 +29,6 @@ const LoginPage = () => {
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
-    setEmailError('');
-    setPasswordError('');
     setError('');
     try {
       const authenticatedUser: AuthenticatedUser = await loginUser(
@@ -42,22 +38,18 @@ const LoginPage = () => {
       if (authenticatedUser?.role === 'volunteer') {
         console.log('volunteer');
         navigate('/volunteer');
-      } else {
+      } else if (authenticatedUser.role === 'producer') {
+        navigate('/productPage');
+      }
+      {
         navigate('/');
       }
     } catch (err) {
       console.error('LoginPage::error: ', err);
       if (err instanceof Error) {
-        if (err.message.includes('User not found')) {
-          setEmailError("Cet email n'existe pas. Veuillez créer un compte.");
-          setEmail(''); // Effacer le champ email
-          setPassword(''); // Effacer le champ mot de passe
-        } else if (err.message.includes('Password incorrect')) {
-          setPasswordError('Mot de passe incorrect.');
-          setPassword(''); // Effacer le champ mot de passe
-        } else {
-          setError('Une erreur est survenue. Veuillez réessayer.');
-        }
+        setError('Une erreur est survenue. Veuillez réessayer.');
+        setPassword('');
+        setEmail('');
       }
     }
   };
@@ -110,13 +102,6 @@ const LoginPage = () => {
               input: { color: 'black' },
             }}
           />
-          {emailError && (
-            <Box
-              sx={{ color: 'red', fontSize: '0.875rem', marginTop: '0.5rem' }}
-            >
-              {emailError}
-            </Box>
-          )}
         </Box>
         <Box sx={{ marginBottom: 2 }}>
           <TextField
@@ -134,13 +119,6 @@ const LoginPage = () => {
               input: { color: 'black' },
             }}
           />
-          {passwordError && (
-            <Box
-              sx={{ color: 'red', fontSize: '0.875rem', marginTop: '0.5rem' }}
-            >
-              {passwordError}
-            </Box>
-          )}
         </Box>
         {error && (
           <Box sx={{ color: 'red', fontSize: '0.875rem', marginTop: '0.5rem' }}>
