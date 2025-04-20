@@ -1,4 +1,4 @@
-import { Page, errors, expect, test } from "@playwright/test";
+import { Locator, Page, errors, expect, test } from "@playwright/test";
 
 const goFromHomePageToRegisterPage = async (page: Page) => {
   await page.goto("/");
@@ -110,8 +110,18 @@ const disconnect = async (page: Page) => {
 const goToAddBatchPage = async (page: Page) => {
   await page.getByTestId('add-batch').click();
   await expect(page).toHaveURL("/addBatch");
-}
+};
 
+export const selectImageFromGallery = async (page: Page, searchQuery: string) => {
+  await page.getByText("Choisir une photo existante").click();
+  await page.locator('[data-testid="gallery-search"] input').fill(searchQuery);
+  await page.locator('[data-testid="gallery-search-button"]').click();
+  const firstPhoto: Locator = page.locator('[data-testid="photo-thumbnail"]').first();
+  await firstPhoto.waitFor({ state: 'visible' });
+  await firstPhoto.click();
+
+  await page.locator('[data-testid="confirm-photo"]').click();
+};
 
 
 export { registerWith,goToAddBatchPage,goToResgiterManagerPage, disconnect, goToRegisterProducerPage, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };

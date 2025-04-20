@@ -76,6 +76,7 @@ const GalleryBody = ({
         <TextField
           variant="outlined"
           value={searchParam}
+          data-testid="gallery-search"
           onChange={(e) => setSearchParam(e.target.value)}
           sx={{
             flexGrow: 1,
@@ -83,6 +84,7 @@ const GalleryBody = ({
         ></TextField>
         <Button
           onClick={handleSearchClick}
+          data-testid="gallery-search-button"
           disabled={searchParam.length == 0}
           sx={{
             // backgroundColor: searchParam.length == 0 ? 'gray' : 'green',
@@ -122,7 +124,11 @@ const GalleryBody = ({
                       selectedPhoto == photoUrl ? '4px solid green' : '0px',
                   }}
                 >
-                  <img src={photoUrl} onClick={handleSelect} />
+                  <img
+                    src={photoUrl}
+                    onClick={handleSelect}
+                    data-testid="photo-thumbnail"
+                  />
                 </ImageListItem>
               );
             })
@@ -139,6 +145,7 @@ const GalleryBody = ({
         }}
       >
         <Button
+          data-testid="confirm-photo"
           sx={{
             height: 50,
             width: 50,
