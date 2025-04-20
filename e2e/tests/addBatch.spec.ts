@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { faker } from "@faker-js/faker";
-import { goFromHomePageToLoginPage, goToAddBatchPage, loginWith, disconnect, selectImageFromGallery} from "./helper";
+import { goFromHomePageToLoginPage, goToAddBatchPage, loginWith, selectImageFromGallery, Changebatchpicture} from "./helper";
 
 
 test.describe("AddProductBatchPage", () => {
@@ -78,6 +78,28 @@ test.describe("AddProductBatchPage", () => {
   test("should show an error when required fields are empty", async ({ page }) => {
     await page.click('button[type="submit"]');
     await expect(page.locator('text=Champs invalides')).toBeVisible();
+  });
+
+  test("should see previous batches", async ({ page }) => {
+    await page.getByText("Mes lots").click();
+    await expect(page).toHaveURL("/productPage");
+    await page.getByText("Passés").click();
+    await expect(page.getByText("Baguette tradition")).toBeVisible();
+  });
+
+  test("should change batch picture from Gallery", async ({ page }) => {
+    await page.getByText("Mes lots").click();
+    await expect(page).toHaveURL("/productPage");
+    await Changebatchpicture(page,"pomme");	
+  });
+
+  test("should change hange batch picture with new picture", async ({ page }) => {
+    await page.getByText("Mes lots").click();
+    await expect(page).toHaveURL("/productPage");
+    await page.getByText("Modifier l'image").first().click();
+    await page.setInputFiles('input[type="file"]', productData.image);
+    await page.getByText("Soumettre").click();
+    await expect(page).toHaveURL('/productPage');
   });
 
 });

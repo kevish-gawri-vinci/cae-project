@@ -112,7 +112,7 @@ const goToAddBatchPage = async (page: Page) => {
   await expect(page).toHaveURL("/addBatch");
 };
 
-export const selectImageFromGallery = async (page: Page, searchQuery: string) => {
+const selectImageFromGallery = async (page: Page, searchQuery: string) => {
   await page.getByText("Choisir une photo existante").click();
   await page.locator('[data-testid="gallery-search"] input').fill(searchQuery);
   await page.locator('[data-testid="gallery-search-button"]').click();
@@ -123,5 +123,11 @@ export const selectImageFromGallery = async (page: Page, searchQuery: string) =>
   await page.locator('[data-testid="confirm-photo"]').click();
 };
 
+const Changebatchpicture = async (page: Page, searchQuery: string) => {
+  await page.getByText("Modifier l'image").first().click();
+  selectImageFromGallery(page, searchQuery);
+  await page.getByText("Soumettre").click();
+};
 
-export { registerWith,goToAddBatchPage,goToResgiterManagerPage, disconnect, goToRegisterProducerPage, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };
+
+export { selectImageFromGallery, Changebatchpicture, registerWith,goToAddBatchPage,goToResgiterManagerPage, disconnect, goToRegisterProducerPage, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };
