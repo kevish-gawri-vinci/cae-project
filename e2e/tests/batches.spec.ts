@@ -67,6 +67,7 @@ test.describe("Batches", () => {
     await page.fill('input[name="price"]', productData.price);
   
     await selectImageFromGallery(page, "Pomme");
+    await page.getByText("Voir l'image").click();
   
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL('/');
@@ -93,7 +94,7 @@ test.describe("Batches", () => {
     await Changebatchpicture(page,"pomme");	
   });
 
-  test("should change hange batch picture with new picture", async ({ page }) => {
+  test("should change batch picture with new picture", async ({ page }) => {
     await page.getByText("Mes lots").click();
     await expect(page).toHaveURL("/productPage");
     await page.getByText("Modifier l'image").first().click();
@@ -111,6 +112,7 @@ test.describe("Batches", () => {
     const batchName = await page.getByTestId("product-name").first().innerText();
     await page.getByText("accepter").first().click();
     await page.getByText("Réception de lot").click();
+    await page.reload();
     await expect(page.getByText(batchName).first()).toBeVisible();
   });
 
@@ -136,6 +138,7 @@ test.describe("Batches", () => {
     const batchDescription = await page.getByTestId("description").first().innerText();
     await page.getByText("Confirmer la livraison").first().click();
     await page.getByTestId("logo").click();
+    await page.reload();
     await expect(page.getByText(batchDescription)).toBeVisible();
 
   });

@@ -130,9 +130,10 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       await uploadNewImageService(name, file, authenticatedUser.token);
-      alert('Image téléchargée avec succès !');
     } catch (error) {
-      alert("Erreur lors du téléchargement de l'image. Veuillez réessayer.");
+      throw new Error(
+        "Erreur lors du téléchargement de l'image. Veuillez réessayer.",
+      );
     }
   };
 

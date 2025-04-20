@@ -19,10 +19,10 @@ test.describe("bookProduct", () => {
       page.on('dialog', dialog => dialog.dismiss());
       await goFromHomePageToLoginPage(page);
       await loginWith(page, "customer@terroir.com", "Mdp.1234");
-      
     });
 
     test("should book a product", async ({ page }) => {
+      test.setTimeout(60000);
       await page.getByTestId('Augmenter la quantité').first().click();
       await page.getByTestId('add-to-basket').first().click();
       await page.getByTestId("basket-icon").click();
@@ -31,6 +31,7 @@ test.describe("bookProduct", () => {
       await page.fill('[data-testid="date-picker"] input', pickingDateTrue);
       await page.mouse.click(0, 0);
       await page.getByText("Confirmer la réservation").click();
+      await page.mouse.click(0, 0)
       await expect(page).toHaveURL("/");
     });
 

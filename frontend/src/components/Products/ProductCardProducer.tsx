@@ -46,6 +46,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
   const [photoUrl, setPhotoUrl] = useState('');
   const [photoFile, setPhotoFile] = useState<File | undefined>(undefined);
   const [displayedImage, setDipslayedImage] = useState<File | string>('');
+  const [error, setError] = useState<string | null>(null);
 
   const handleImageSubmit = () => {
     setShowImage(false);
@@ -61,10 +62,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
         uploadNewImage(batch.id, photoFile);
         setDipslayedImage(photoFile);
       } catch (e) {
-        alert(e);
+        setError(e instanceof Error ? e.message : String(e));
       }
     } else {
-      alert('Erreur lors de la modification de l image');
+      setError('Erreur lors de la modification de l image');
     }
   };
 
@@ -298,6 +299,15 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
                   >
                     Soumettre
                   </Button>
+                  {error && (
+                    <Typography
+                      variant="caption"
+                      color="red"
+                      sx={{ marginTop: 2, textAlign: 'center' }}
+                    >
+                      {error}
+                    </Typography>
+                  )}
                 </Box>
               </Box>
             </Modal>
