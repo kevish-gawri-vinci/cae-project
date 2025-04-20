@@ -2,6 +2,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 
+import be.vinci.ipl.cae.exceptions.ConflictingStateException;
+import be.vinci.ipl.cae.exceptions.IncorrectPasswordException;
+import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
 import be.vinci.ipl.cae.models.dtos.user.AuthenticatedUser;
 import be.vinci.ipl.cae.models.dtos.user.LoginCredentials;
 import be.vinci.ipl.cae.models.dtos.user.PasswordChangeDto;
@@ -73,8 +76,7 @@ class UserServiceTest {
 
         when(userRepository.findByEmail(email)).thenReturn(null);
 
-        //TODO CHANGE EXCEPTION TYPE FOR ITERATION 3
-        assertThrows(ResponseStatusException.class, () -> userService.login(credentials));
+        assertThrows(ResourceNotFoundException.class, () -> userService.login(credentials));
     }
 
     @Test
@@ -89,8 +91,7 @@ class UserServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(user);
         when(passwordEncoder.matches(credentials.getPassword(), user.getPassword())).thenReturn(false);
 
-        //TODO CHANGE EXCEPTION TYPE FOR ITERATION 3
-        assertThrows(ResponseStatusException.class, () -> userService.login(credentials));
+        assertThrows(IncorrectPasswordException.class, () -> userService.login(credentials));
     }
 
     @Test
@@ -133,7 +134,7 @@ class UserServiceTest {
 
         when(userService.readOneFromEmail(email)).thenReturn(oldUser);
 
-        assertThrows(ResponseStatusException.class, () -> userService.registerCustomer(credentials));
+        assertThrows(ConflictingStateException.class, () -> userService.registerCustomer(credentials));
     }
 
     @Test
@@ -264,7 +265,7 @@ class UserServiceTest {
 
         when(passwordEncoder.matches(badPassword, hashedPassword)).thenReturn(false);
 
-        assertThrows(ResponseStatusException.class, () -> userService.changePassword(details, user), "Mot de passe incorrect.");
+        assertThrows(IncorrectPasswordException.class, () -> userService.changePassword(details, user));
     }
 
     @Test

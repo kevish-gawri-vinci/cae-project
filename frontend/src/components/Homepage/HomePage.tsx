@@ -7,12 +7,12 @@ import {
   Stack,
   TextField,
   InputAdornment,
-  Grid,
   Card,
   CardHeader,
   CardContent,
   Typography,
   Box,
+  Grid,
 } from '@mui/material';
 import Carrousel from './Carrousel.tsx';
 import SearchIcon from '@mui/icons-material/Search';

@@ -1,7 +1,7 @@
 package be.vinci.ipl.cae.models.dtos;
 
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class ReservationProductLine {
-  @NotBlank(message = "Champs ID invalide")
+  @NotNull(message = "Champs ID invalide")
   private Long id;
-  @NotBlank(message = "Quantité invalide.")
+  @NotNull(message = "Quantité invalide.")
   @Min(value = 1, message = "Quantité ne peut pas être inférieur à 1")
   private int quantity;
 }

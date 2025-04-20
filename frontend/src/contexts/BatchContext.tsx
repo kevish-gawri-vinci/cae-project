@@ -10,6 +10,10 @@ import {
   uploadNewImageService,
   updateImageService,
   getAllbatchesService,
+  refuseOrAcceptBatchService,
+  getProposedBatchesService,
+  getAcceptedBatchesService,
+  deliveredBatchesService,
 } from '../models/batchService';
 
 import {
@@ -26,6 +30,10 @@ const defaultBatchContext: BatchContextType = {
   uploadNewImage: async () => Promise.resolve(),
   updateImage: () => {},
   getAllbatches: async () => Promise.resolve([]),
+  refuseOrAcceptBatch: async () => {},
+  getProposedBatches: async () => Promise.resolve([]),
+  getAcceptedBatches: async () => Promise.resolve([]),
+  deliveredBatch: async () => {},
 };
 
 const BatchContext = createContext<BatchContextType>(defaultBatchContext);
@@ -109,7 +117,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
     return images;
   };
-
   const uploadNewImage = async (name: number, file: File) => {
     if (!authenticatedUser) {
       console.error('Utilisateur non authentifié');
@@ -140,7 +147,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       );
       return;
     }
-
     try {
       await updateImageService(name, pictureUrl, authenticatedUser.token);
       alert('Image mise à jour avec succès !');
@@ -162,6 +168,89 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     return batches;
   };
 
+  const refuseOrAcceptBatch = async (
+    id: number,
+    decision: 'refuse' | 'accept',
+    raison?: string,
+  ) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (authenticatedUser.role != 'manager')
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    if ((decision === 'refuse' && !raison) || raison?.trim() === '')
+      throw new Error('Veuillez fournir une raison pour le refus du lot.');
+    try {
+      await refuseOrAcceptBatchService(
+        id,
+        authenticatedUser.token,
+        decision,
+        raison || undefined,
+      );
+      alert(
+        `Lot ${decision === 'accept' ? 'accepté' : 'refusé'} avec succès !`,
+      );
+    } catch (error) {
+      alert(
+        `Erreur lors de ${decision === 'accept' ? "l'acceptation" : 'du refus'} du lot.` +
+          error,
+      );
+    }
+  };
+
+  const getProposedBatches = async () => {
+    if (!authenticatedUser) {
+      console.error('Utilisateur non authentifié');
+      return [];
+    }
+    if (authenticatedUser.role != 'manager') {
+      alert(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+      return [];
+    }
+    const batches = await getProposedBatchesService(authenticatedUser.token);
+    return batches;
+  };
+
+  const getAcceptedBatches = async () => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (
+      authenticatedUser.role != 'manager' &&
+      authenticatedUser.role != 'volunteer'
+    ) {
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    }
+    try {
+      const batches = await getAcceptedBatchesService(authenticatedUser.token);
+      return batches;
+    } catch (error) {
+      throw new Error('Erreur lors de la récupération des lots acceptés.');
+    }
+  };
+
+  const deliveredBatch = async (id: number) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (
+      authenticatedUser.role != 'manager' &&
+      authenticatedUser.role != 'volunteer'
+    ) {
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    }
+    try {
+      await deliveredBatchesService(id, authenticatedUser.token);
+      alert('Lot livré avec succès !');
+    } catch (error) {
+      alert(
+        'Erreur lors de enregistrement de la livraison du lot. Veuillez réessayer.',
+      );
+    }
+  };
+
   const myContext: BatchContextType = {
     createbatch,
     fetchProductsByName,
@@ -170,6 +259,10 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     uploadNewImage,
     updateImage,
     getAllbatches,
+    getProposedBatches,
+    refuseOrAcceptBatch,
+    getAcceptedBatches,
+    deliveredBatch,
   };
 
   return (

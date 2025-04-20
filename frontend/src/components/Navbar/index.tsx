@@ -10,6 +10,7 @@ import ManagerNavbar from './manager';
 import CustomerNavbar from './customer';
 import ProducerNavbar from './producer';
 import AuthenticatedUserButtons from './AuthenticatedUserButtons';
+import VolunteerNavbar from './Volunteer';
 
 const NavBar = () => {
   const { authenticatedUser, clearUser } =
@@ -39,6 +40,11 @@ const NavBar = () => {
           ) : role === 'producer' ? (
             <>
               <ProducerNavbar />
+              <AuthenticatedUserButtons clearUser={clearUser} />
+            </>
+          ) : role === 'volunteer' ? (
+            <>
+              <VolunteerNavbar />
               <AuthenticatedUserButtons clearUser={clearUser} />
             </>
           ) : null
