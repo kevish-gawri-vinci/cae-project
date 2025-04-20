@@ -1,5 +1,5 @@
 @BASE_URL = http://localhost:3000
-@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDUwNzE2MDEsImV4cCI6MTc0NTE1ODAwMX0.iq8jNV30qt_2Vkkgin9T9sxGAX24zmfcXG4lmHLw6LQ
+@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDUxNjQwMzcsImV4cCI6MTc0NTI1MDQzN30.plrL1Izm7v9uD4n01Rm2Wg-hSCAzdtPb4vZJm87rSTU
 
 ### Login of a customer to get a valid token [Expected 200]
 POST {{BASE_URL}}/auths/login
@@ -26,7 +26,26 @@ Authorization: Bearer {{CustomerToken}}
     },
     {
       "id": 10,
-      "quantity": 4
+      "quantity": 0
+    }
+  ]
+}
+
+### Finalise a reservation with 0 as quantity [Expected 400]
+POST {{BASE_URL}}/reservations/finalize
+Content-Type: application/json
+Authorization: Bearer {{CustomerToken}}
+
+{
+  "retrievalDate": "2025-06-03",
+  "products": [
+    {
+      "id": "3",
+      "quantity": "1"
+    },
+    {
+      "id": 10,
+      "quantity": 1
     }
   ]
 }
@@ -36,7 +55,7 @@ GET {{BASE_URL}}/reservations
 Authorization: Bearer {{CustomerToken}}
 
 ### Gets the infos of one reservation [Expected 200]
-GET {{BASE_URL}}/reservations/1
+GET {{BASE_URL}}/reservations/20
 Authorization: Bearer {{CustomerToken}}
 
 ### Cancels a reservation [Expected 200]

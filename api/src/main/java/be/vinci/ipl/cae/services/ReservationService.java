@@ -1,5 +1,9 @@
 package be.vinci.ipl.cae.services;
 
+import be.vinci.ipl.cae.exceptions.ConflictingStateException;
+import be.vinci.ipl.cae.exceptions.InvalidStatusException;
+import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
+import be.vinci.ipl.cae.exceptions.UnauthorizedActionException;
 import be.vinci.ipl.cae.models.dtos.OneReservationDto;
 import be.vinci.ipl.cae.models.dtos.ProductInReservationDto;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
@@ -20,9 +24,7 @@ import be.vinci.ipl.cae.repositories.UserRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Reservation service.
@@ -77,19 +79,15 @@ public class ReservationService {
       Batch batch = getBatchById(product.getId(), reservation);
       // Check if batch is in sale
       if (!checkIfBatchInSale(batch)) {
-        //TODO THROW EXCEPTION ITERATION 3
         reservationRepository.delete(reservation);
-        throw new ResponseStatusException(HttpStatus.CONFLICT, "Le produit n'est pas en vente");
+        throw new InvalidStatusException();
       }
 
       //Validate Quantity
       int lineQuantity = getAndCheckQuantity(product.getQuantity(), batch);
       if (lineQuantity == -1) {
-        //todo ITERATION 3 EXCEPTION
         reservationRepository.delete(reservation);
-        throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST,
-        "Quantité invalide");
+        throw new ConflictingStateException("Quantité invalide");
       }
       // Insert ProductReservation
       ProductReservation productReservation = createProductReservation(
@@ -159,18 +157,11 @@ public class ReservationService {
         .orElseThrow(() -> {
           reservationRepository.delete(reservation);
           //TODO CHANGE FOR ITERATION 3
-          return new ResponseStatusException(
-              HttpStatus.NOT_FOUND,
-              "Le produit ou lot n'existe pas.");
+          return new ResourceNotFoundException();
         });
   }
 
   private int getAndCheckQuantity(int quantity, Batch batch) {
-    if (quantity <= 0) {
-      return -1;
-      //TODO CHANGE FOR ITERATION 3
-
-    }
 
     if (quantity > batch.getAvailableQuantity()) {
       return -1;
@@ -255,10 +246,10 @@ public class ReservationService {
       Long reservationId
   ) {
     Reservation reservation = reservationRepository.findById(reservationId)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        .orElseThrow(() -> new ResourceNotFoundException("La réservation n'existe pas"));
 
     if (!reservation.getCustomer().equals(customer)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT);
+      throw new UnauthorizedActionException();
     }
 
     List<ProductReservation> productReservationList =
@@ -290,13 +281,13 @@ public class ReservationService {
    */
   public void cancelOneReservation(Long id, User customer) {
     Reservation r = reservationRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        .orElseThrow(() -> new ResourceNotFoundException());
 
     if (!r.getCustomer().equals(customer)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT);
+      throw new UnauthorizedActionException();
     }
     if (!"created".equals(r.getStatus().getStatus())) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT);
+      throw new InvalidStatusException();
     }
     ReservationStatus status = getReservationStatus("canceled");
     r.setStatus(status);

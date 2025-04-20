@@ -59,7 +59,6 @@ public class PhotoService {
   }
 
   private List<String> buildUrlList(List<Product> products) {
-    //TODO NE PAS ENVOYER DEUX FOIS LE MEME LIEN 0
     List<String> imageList = new ArrayList<>();
     for (Product product : products) {
       List<Photo> photos = searchPhotosByProduct(product);

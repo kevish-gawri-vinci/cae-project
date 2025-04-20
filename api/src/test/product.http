@@ -23,12 +23,12 @@ Authorization: Bearer {{ProducerToken}}
   "unit": "kg"
 }
 
-### Search a exitsting product
+### Search a exitsting product [Expected 200]
 GET {{BASE_URL}}/products/search?name=a
 Content-Type: application/json
 Authorization: Bearer {{ProducerToken}}
 
-### Search a non exitsting product
+### Search a non exitsting product [Expected 200, empty resp]
 GET {{BASE_URL}}/products/search?name=banane
 Content-Type: application/json
 Authorization: Bearer {{ProducerToken}}

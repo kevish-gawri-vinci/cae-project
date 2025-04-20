@@ -2,6 +2,8 @@
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import be.vinci.ipl.cae.exceptions.ConflictingStateException;
+import be.vinci.ipl.cae.exceptions.InvalidStatusException;
 import be.vinci.ipl.cae.models.dtos.OneReservationDto;
 import be.vinci.ipl.cae.models.dtos.ProductInReservationDto;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
@@ -95,27 +97,10 @@ class ReservationServiceTest {
         when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
         when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
 
-        ResponseStatusException exception = assertThrows(
-            ResponseStatusException.class,
+        assertThrows(
+            InvalidStatusException.class,
             () -> reservationService.finalizeReservation(details, client)
         );
-
-        assertEquals("Le produit n'est pas en vente", exception.getReason());
-
-        verify(reservationRepository, times(1)).save(any(Reservation.class));
-        verify(reservationRepository, times(1)).delete(any(Reservation.class));
-    }
-
-    @Test
-    void finalizeReservation_ShouldThrowException_WhenQuantityLessThanZero() {
-        Reservation reservation = new Reservation();
-        reservation.setCustomer(client);
-        details.getProducts().getFirst().setQuantity(-1);
-
-        when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
-        when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
-
-        assertThrows(ResponseStatusException.class, () -> reservationService.finalizeReservation(details, client), "Quantité invalide");
 
         verify(reservationRepository, times(1)).save(any(Reservation.class));
         verify(reservationRepository, times(1)).delete(any(Reservation.class));
@@ -130,12 +115,10 @@ class ReservationServiceTest {
         when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
         when(batchRepository.findById(3L)).thenReturn(Optional.of(batch));
 
-        ResponseStatusException exception = assertThrows(
-            ResponseStatusException.class,
+        assertThrows(
+            ConflictingStateException.class,
             () -> reservationService.finalizeReservation(details, client)
         );
-
-        assertEquals("Quantité invalide", exception.getReason());
 
         verify(reservationRepository, times(1)).save(any(Reservation.class));
         verify(reservationRepository, times(1)).delete(any(Reservation.class));

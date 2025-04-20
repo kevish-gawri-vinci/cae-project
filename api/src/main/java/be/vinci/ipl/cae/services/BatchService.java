@@ -1,6 +1,9 @@
 package be.vinci.ipl.cae.services;
 
 
+import be.vinci.ipl.cae.exceptions.InvalidStatusException;
+import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
+import be.vinci.ipl.cae.exceptions.UnauthorizedActionException;
 import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
@@ -28,10 +31,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 
 /**
@@ -214,9 +215,8 @@ public class BatchService {
   }
 
   private Producer searchProducer(User user) {
-    // TODO CHANGE FOR ITERATION 3
     return producerRepository.getProducerById(user.getId())
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Accès interdit."));
+        .orElseThrow(() -> new UnauthorizedActionException());
   }
 
   private void createBatch(
@@ -283,10 +283,9 @@ public class BatchService {
 
   private void updateBatchStatus(Long id, Long userId, String newStatus, String reason) {
     Batch batch = batchRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pas trouver."));
-    // TODO edit for iteration3
+        .orElseThrow(() -> new ResourceNotFoundException());
     if (!checkIfBatchIsProposed(batch)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "le batch n'est pas proposed");
+      throw new InvalidStatusException();
     }
     BatchStatus status = getStatus(newStatus);
     Manager manager = managerRepository.findManagerById(userId);
@@ -363,10 +362,10 @@ public class BatchService {
    */
   public void deliveredBatch(Long id, Long requesterId) {
     Batch batch = batchRepository.findById(id)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pas trouver."));
+        .orElseThrow(() -> new ResourceNotFoundException());
     // TODO edit for iteration3
     if (!checkIfBatchIsAccepted(batch)) {
-      throw new ResponseStatusException(HttpStatus.CONFLICT, "le batch n'est pas accepted");
+      throw new InvalidStatusException();
     }
     batch.setStatus(getStatus("available"));
     batch.setDeliveryDate(LocalDate.now());
@@ -421,10 +420,7 @@ public class BatchService {
   private void checkIfProducerIsOwner(Batch batch, User producer) {
     if (!batch.getProducer().getId().equals(producer.getId())) {
       //TODO UPDATE FOR ITERATION 3
-      throw new ResponseStatusException(
-          HttpStatus.CONFLICT,
-          "Le lot n'appartient pas à l'utilisateur"
-      );
+      throw new UnauthorizedActionException();
     }
   }
 
@@ -432,20 +428,14 @@ public class BatchService {
     String status = batch.getStatus().getStatus();
     //TODO UPDATE FOR ITERATION 3
     if ("refused".equals(status) || "sold_out".equals(status)) {
-      throw new ResponseStatusException(
-          HttpStatus.CONFLICT,
-          "Le lot n'est pas actif"
-      );
+      throw new InvalidStatusException();
     }
   }
 
   private Batch getBatchByIdIfExists(Long batchId) {
     //TODO UPDATE FOR ITERATION 3
     return batchRepository.findById(batchId)
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND,
-            "Le batch n'existe pas"
-        ));
+        .orElseThrow(() -> new ResourceNotFoundException());
   }
 
 }
