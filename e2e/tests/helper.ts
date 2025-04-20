@@ -91,6 +91,13 @@ const goToProfilePage = async (page: Page) => {
   await expect(page).toHaveURL("/profile"); 
 };
 
+const goToMyReservationPage = async (page: Page) => {
+  await page.getByTestId('profile-menu-button').click();
+  await page.getByText("Mes réservations").click();
+  await expect(page).toHaveURL("/reservation"); 
+};
+
+
 const goToResgiterManagerPage = async (page: Page) => {
   await page.getByText('Nouveau gestionnaire').click();
   await expect(page).toHaveURL("/register/manager"); 
@@ -130,4 +137,4 @@ const Changebatchpicture = async (page: Page, searchQuery: string) => {
 };
 
 
-export { selectImageFromGallery, Changebatchpicture, registerWith,goToAddBatchPage,goToResgiterManagerPage, disconnect, goToRegisterProducerPage, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };
+export { selectImageFromGallery, goToMyReservationPage, Changebatchpicture, registerWith,goToAddBatchPage,goToResgiterManagerPage, disconnect, goToRegisterProducerPage, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };

@@ -231,6 +231,7 @@ const ManagerBatchPage = () => {
                   aria-label="Raison du refus"
                   minRows={3}
                   placeholder="Maximum 300 mots"
+                  data-testid="reason-textarea"
                   style={{
                     width: '400px',
                     minWidth: '200px',

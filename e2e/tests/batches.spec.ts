@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { faker } from "@faker-js/faker";
-import { goFromHomePageToLoginPage, goToAddBatchPage, loginWith, selectImageFromGallery, Changebatchpicture} from "./helper";
+import { goFromHomePageToLoginPage, goToAddBatchPage, loginWith, disconnect, selectImageFromGallery, Changebatchpicture} from "./helper";
 
 
-test.describe("AddProductBatchPage", () => {
+test.describe("Batches", () => {
   let productData: {
     productName: string;
     description: string;
@@ -101,5 +101,44 @@ test.describe("AddProductBatchPage", () => {
     await page.getByText("Soumettre").click();
     await expect(page).toHaveURL('/productPage');
   });
+
+  test("should accept a batch", async ({ page }) => {
+    await page.getByTestId("logo").click();
+    await disconnect(page);
+    await goFromHomePageToLoginPage(page);
+    await loginWith(page, "manager@terroir.com", "Mdp.1234");
+    await page.getByText("Nouveau lot").click();
+    const batchName = await page.getByTestId("product-name").first().innerText();
+    await page.getByText("accepter").first().click();
+    await page.getByText("Réception de lot").click();
+    await expect(page.getByText(batchName).first()).toBeVisible();
+  });
+
+  test("should refuse a batch", async ({ page }) => {
+    await page.getByTestId("logo").click();
+    await disconnect(page);
+    await goFromHomePageToLoginPage(page);
+    await loginWith(page, "manager@terroir.com", "Mdp.1234");
+    await page.getByText("Nouveau lot").click();
+    const batchName = await page.getByTestId("product-name").first().innerText();
+    await page.getByText("refuser").first().click();
+    await page.getByTestId("reason-textarea").fill("Pas de raison");
+    await page.getByText("Valider").click();
+    await expect(page.getByText(batchName)).toBeVisible();
+  });
+
+  test("should receive a batch", async ({ page }) => {
+    await page.getByTestId("logo").click();
+    await disconnect(page);
+    await goFromHomePageToLoginPage(page);
+    await loginWith(page, "manager@terroir.com", "Mdp.1234");
+    await page.getByText("Réception de lot").click();
+    const batchDescription = await page.getByTestId("description").first().innerText();
+    await page.getByText("Confirmer la livraison").first().click();
+    await page.getByTestId("logo").click();
+    await expect(page.getByText(batchDescription)).toBeVisible();
+
+  });
+
 
 });
