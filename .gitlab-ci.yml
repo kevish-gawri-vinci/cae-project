@@ -28,8 +28,7 @@ variables:
   VERSION: $CI_PIPELINE_IID
   REGISTRY: $CI_REGISTRY 
   REGISTRY_IMAGE_BASE_PATH: $REGISTRY/$CI_PROJECT_PATH
-  AZURE_WEBAPP_RESOURCE_GROUP: cae-group04-staging-app # Remplacer par le nom de votre Resource Group Azure
-  NODE_ENV: staging
+   # Remplacer par le nom de votre Resource Group Azure
 
 api test:
   stage: test
@@ -111,10 +110,11 @@ build:
 
 deploy to staging:
   stage: staging
-  environment: taging
+  environment: staging
   variables:
     AZURE_WEBAPP_NAME: cae-group04-staging-app # Remplacer par le nom de votre Web App Azure
     BASE_URL: https://cae-group04-staging-app-habmhwbcfyd2dvbk.centralus-01.azurewebsites.net
+    AZURE_WEBAPP_RESOURCE_GROUP: cae-group04-staging-app
   extends: .deploy
 
 e2e tests:
@@ -138,8 +138,9 @@ deploy to production:
   stage: production
   environment: production
   variables:
-    AZURE_WEBAPP_NAME: production-pizzeria
-    BASE_URL: https://production-pizzeria-frd5dugfffgtarf6.centralus-01.azurewebsites.net/
+    AZURE_WEBAPP_NAME: cae-group04-prod-app
+    BASE_URL: cae-group04-prod-app-hma3anaqapfsejb0.centralus-01.azurewebsites.net
+    AZURE_WEBAPP_RESOURCE_GROUP: cae-prod
     NODE_ENV: production
   extends: .deploy
   when: manual
