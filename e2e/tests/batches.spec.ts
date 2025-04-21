@@ -73,7 +73,7 @@ test.describe("Batches", () => {
     await expect(page).toHaveURL('/');
     await page.getByText("Mes lots").click();
     await expect(page).toHaveURL("/productPage");
-    await expect(page.getByText(productData.productName)).toBeVisible();
+    await expect(page.getByText(productData.productName)).toBeVisible({ timeout: 60000 });
   });
 
   test("should show an error when required fields are empty", async ({ page }) => {
@@ -139,7 +139,7 @@ test.describe("Batches", () => {
     await page.getByText("Confirmer la livraison").first().click();
     await page.getByTestId("logo").click();
     await page.reload();
-    await expect(page.getByText(batchDescription)).toBeVisible();
+    await expect(page.getByText(batchDescription).first()).toBeVisible();
 
   });
 

@@ -32,7 +32,7 @@ test.describe("Login", () => {
   });
 
   test("TC1.1 : should login a user when valid data", async ({ page }) => {
-    await loginWith(page, email, password);
+    await loginWith(page, "customer@terroir.com", "Mdp.1234");
     await expect(page).toHaveURL("/");
   });
 
