@@ -120,6 +120,9 @@ deploy to staging:
 e2e tests:
   stage: e2e
   environment: staging
+  variables:
+    BASE_URL: https://cae-group04-staging-app-habmhwbcfyd2dvbk.centralus-01.azurewebsites.net
+    NODE_ENV: staging
   image: mcr.microsoft.com/playwright:v1.51.1-jammy
   rules:       
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
