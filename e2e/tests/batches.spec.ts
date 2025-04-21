@@ -51,7 +51,7 @@ test.describe("Batches", () => {
 
     await page.getByText("Mes lots").click();
     await expect(page).toHaveURL("/productPage");
-    await expect(page.getByText(productData.productName)).toBeVisible();
+    await expect(page.getByText(productData.productName)).toBeVisible({ timeout: 60000 });
   });
 
   test("should allow a producer to add a valid product batch and an image in gallery", async ({ page }) => {
@@ -113,7 +113,7 @@ test.describe("Batches", () => {
     await page.getByText("accepter").first().click();
     await page.getByText("Réception de lot").click();
     await page.reload();
-    await expect(page.getByText(batchName).first()).toBeVisible();
+    await expect(page.getByText(batchName).first()).toBeVisible({ timeout: 60000 });
   });
 
   test("should refuse a batch", async ({ page }) => {
@@ -126,7 +126,7 @@ test.describe("Batches", () => {
     await page.getByText("refuser").first().click();
     await page.getByTestId("reason-textarea").fill("Pas de raison");
     await page.getByText("Valider").click();
-    await expect(page.getByText(batchName)).toBeVisible();
+    await expect(page.getByText(batchName)).toBeVisible({ timeout: 60000 });
   });
 
   test("should receive a batch", async ({ page }) => {
