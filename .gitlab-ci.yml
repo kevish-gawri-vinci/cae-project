@@ -21,16 +21,14 @@ stages:
   - build
   - staging
   - e2e
+  - production
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
   VERSION: $CI_PIPELINE_IID
   REGISTRY: $CI_REGISTRY 
   REGISTRY_IMAGE_BASE_PATH: $REGISTRY/$CI_PROJECT_PATH
-  AZURE_WEBAPP_NAME: cae-group04-staging-app # Remplacer par le nom de votre Web App Azure
-  AZURE_WEBAPP_RESOURCE_GROUP: cae-group04-staging-app # Remplacer par le nom de votre Resource Group Azure
-  BASE_URL: https://cae-group04-staging-app-habmhwbcfyd2dvbk.centralus-01.azurewebsites.net
-  NODE_ENV: staging
+   # Remplacer par le nom de votre Resource Group Azure
 
 api test:
   stage: test
@@ -86,11 +84,8 @@ build:
   rules:       
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
 
-deploy:
-  stage: staging
+.deploy:
   image: mcr.microsoft.com/azure-cli
-  rules:       
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH  
   script:
     - az login --service-principal --username $AZURE_CLIENT_ID --password $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
     - az webapp stop --name $AZURE_WEBAPP_NAME --resource-group $AZURE_WEBAPP_RESOURCE_GROUP
@@ -110,9 +105,24 @@ deploy:
         echo "Azure Web App failed to become functional."
         exit 1
       fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
+
+deploy to staging:
+  stage: staging
+  environment: staging
+  variables:
+    AZURE_WEBAPP_NAME: cae-group04-staging-app # Remplacer par le nom de votre Web App Azure
+    BASE_URL: https://cae-group04-staging-app-habmhwbcfyd2dvbk.centralus-01.azurewebsites.net
+    AZURE_WEBAPP_RESOURCE_GROUP: cae-group04-staging-app
+  extends: .deploy
 
 e2e tests:
   stage: e2e
+  environment: staging
+  variables:
+    BASE_URL: https://cae-group04-staging-app-habmhwbcfyd2dvbk.centralus-01.azurewebsites.net
+    NODE_ENV: staging
   image: mcr.microsoft.com/playwright:v1.51.1-jammy
   rules:       
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
@@ -126,3 +136,14 @@ e2e tests:
     paths:
       - e2e/playwright-report/
       - e2e/test-results/
+
+deploy to production:
+  stage: production
+  environment: production
+  variables:
+    AZURE_WEBAPP_NAME: cae-group04-prod-app
+    BASE_URL: cae-group04-prod-app-hma3anaqapfsejb0.centralus-01.azurewebsites.net
+    AZURE_WEBAPP_RESOURCE_GROUP: cae-prod
+    NODE_ENV: production
+  extends: .deploy
+  when: manual
