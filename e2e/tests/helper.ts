@@ -1,4 +1,4 @@
-import { Page, errors, expect, test } from "@playwright/test";
+import { Locator, Page, errors, expect, test } from "@playwright/test";
 
 const goFromHomePageToRegisterPage = async (page: Page) => {
   await page.goto("/");
@@ -91,6 +91,13 @@ const goToProfilePage = async (page: Page) => {
   await expect(page).toHaveURL("/profile"); 
 };
 
+const goToMyReservationPage = async (page: Page) => {
+  await page.getByTestId('profile-menu-button').click();
+  await page.getByText("Mes réservations").click();
+  await expect(page).toHaveURL("/reservation"); 
+};
+
+
 const goToResgiterManagerPage = async (page: Page) => {
   await page.getByText('Nouveau gestionnaire').click();
   await expect(page).toHaveURL("/register/manager"); 
@@ -110,8 +117,24 @@ const disconnect = async (page: Page) => {
 const goToAddBatchPage = async (page: Page) => {
   await page.getByTestId('add-batch').click();
   await expect(page).toHaveURL("/addBatch");
-}
+};
+
+const selectImageFromGallery = async (page: Page, searchQuery: string) => {
+  await page.getByText("Choisir une photo existante").click();
+  await page.locator('[data-testid="gallery-search"] input').fill(searchQuery);
+  await page.locator('[data-testid="gallery-search-button"]').click();
+  const firstPhoto: Locator = page.locator('[data-testid="photo-thumbnail"]').first();
+  await firstPhoto.waitFor({ state: 'visible' });
+  await firstPhoto.click();
+
+  await page.locator('[data-testid="confirm-photo"]').click();
+};
+
+const Changebatchpicture = async (page: Page, searchQuery: string) => {
+  await page.getByText("Modifier l'image").first().click();
+  selectImageFromGallery(page, searchQuery);
+  await page.getByText("Soumettre").click();
+};
 
 
-
-export { registerWith,goToAddBatchPage,goToResgiterManagerPage, disconnect, goToRegisterProducerPage, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };
+export { selectImageFromGallery, goToMyReservationPage, Changebatchpicture, registerWith,goToAddBatchPage,goToResgiterManagerPage, disconnect, goToRegisterProducerPage, goFromHomePageToRegisterPage, goToProfilePage, goFromHomePageToLoginPage, loginWith, openPasswordForm, changePassword };

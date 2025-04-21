@@ -150,6 +150,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
                   fontWeight: 'bold',
                 }}
                 aria-label="Augmenter la quantité"
+                data-testid="Augmenter la quantité"
               >
                 +
               </Button>
@@ -158,6 +159,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
             <Button
               variant="contained"
               color="primary"
+              data-testid="add-to-basket"
               fullWidth
               sx={{ mt: 1, textTransform: 'none', fontWeight: 'bold' }}
               onClick={() => handleAddToBasket()}

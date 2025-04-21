@@ -35,7 +35,7 @@ interface ProducerBatch {
 
 interface BatchProposal {
   product: Product;
-  photo?: string | undefined;
+  photoUrl?: string | undefined;
   photoFile?: File | undefined;
   unitPrice: string;
   availabilityDate: string;

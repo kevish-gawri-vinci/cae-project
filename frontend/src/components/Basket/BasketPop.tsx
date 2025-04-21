@@ -51,6 +51,7 @@ const BasketPopover = () => {
         color="inherit"
         onClick={handleOpenBasket}
         sx={{ marginLeft: 'auto' }}
+        data-testid="basket-icon"
       >
         <Badge badgeContent={basket?.length || 0} color="error">
           <ShoppingCartIcon fontSize="large" sx={{ color: 'green' }} />
@@ -117,6 +118,7 @@ const BasketPopover = () => {
                   <Button
                     size="small"
                     color="error"
+                    data-testid="remove-from-basket"
                     onClick={() => removeFromBasket(basketBatch.batch.id)}
                   >
                     <DeleteIcon />
@@ -130,6 +132,7 @@ const BasketPopover = () => {
             <Button
               variant="contained"
               color="primary"
+              data-testid="Finaliser la réservation"
               fullWidth
               sx={{ marginTop: 2 }}
               onClick={() => navigate('/booking')}

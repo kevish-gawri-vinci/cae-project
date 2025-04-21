@@ -240,6 +240,7 @@ export const ReservationPage = () => {
               <Box key={reservation.id}>
                 <ListItemButton
                   onClick={() => handleOpen(reservation)}
+                  data-testid="reservation-skeleton"
                   sx={{
                     transition: 'all 0.3s ease',
                     '&:hover': {
@@ -288,6 +289,7 @@ export const ReservationPage = () => {
                             <IconButton
                               edge="end"
                               aria-label="annuler"
+                              data-testid="cancel-reservation"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleCancelReservation(reservation.id);

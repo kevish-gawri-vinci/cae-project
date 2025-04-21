@@ -24,7 +24,12 @@ const NavBar = () => {
     >
       <Toolbar>
         <Button onClick={() => navigate('/')} sx={{ padding: 0 }}>
-          <img src={logo} alt="Logo" style={{ height: 120 }} />
+          <img
+            src={logo}
+            alt="Logo"
+            style={{ height: 120 }}
+            data-testid="logo"
+          />
         </Button>
         {authenticatedUser ? (
           role === 'manager' ? (

@@ -237,7 +237,7 @@ public class GlobalExceptionHandler {
 
     ErrorDetails errorDetails = new ErrorDetails(
         HttpStatus.BAD_REQUEST.value(),
-        ex.getBindingResult().getAllErrors().getFirst().getDefaultMessage(),
+        ex.getBindingResult().getAllErrors().get(0).getDefaultMessage(),
         request.getDescription(false)
     );
 

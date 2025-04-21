@@ -91,7 +91,6 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
       const token = authenticatedUser.token;
       const response = await postFinalizeService(reservation, token);
       if (response.ok) {
-        alert('Réservation finalisée avec succès !');
         clearBasket();
       } else {
         const errorText = await response.text();

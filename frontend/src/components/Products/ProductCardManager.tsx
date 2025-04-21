@@ -36,10 +36,14 @@ const ProductCardManager: React.FC<ProductCardProps> = ({ batch }) => {
       />
 
       <CardContent sx={{ flex: 1, paddingLeft: 2 }}>
-        <Typography variant="h6" component="div">
+        <Typography variant="h6" component="div" data-testid="product-name">
           {batch.name}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          data-testid="description"
+        >
           {batch.description}
         </Typography>
         <Typography variant="body1" sx={{ mt: 1 }}>

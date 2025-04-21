@@ -130,7 +130,7 @@ const AddProductBatch = () => {
         type: formData.productType,
         unit: formData.unit,
       },
-      photo: photoUrl,
+      photoUrl: photoUrl,
       photoFile: image,
       unitPrice: formData.price,
       availabilityDate: formData.availabilityDate,

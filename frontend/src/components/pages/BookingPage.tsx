@@ -112,6 +112,7 @@ const BookingPage: React.FC = () => {
           <TextField
             label="Date de récupération"
             type="date"
+            data-testid="date-picker"
             fullWidth
             sx={{ marginTop: 2, width: 150 }}
             InputLabelProps={{ shrink: true }}
@@ -126,6 +127,7 @@ const BookingPage: React.FC = () => {
           <Button
             variant="contained"
             color="primary"
+            data-testid="book-product"
             sx={{ marginTop: 2, display: 'block' }}
             onClick={handleConfirmReservation}
           >
