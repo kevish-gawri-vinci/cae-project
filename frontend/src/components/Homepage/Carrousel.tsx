@@ -7,44 +7,20 @@ import {
   CardMedia,
   CardContent,
   CardActions,
-  IconButton,
 } from '@mui/material';
 import { useContext, useEffect, useState } from 'react';
 import { UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
-import FavoriteIcon from '@mui/icons-material/Favorite';
 import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
-import tomate from '../../assets/images/tomato.jpg';
-import wagyu from '../../assets/images/wagyu.jpg';
-import lait from '../../assets/images/lait.png';
+import { Batch } from '../../types/batchTypes';
 
-const products = [
-  {
-    name: 'La tomate Fandango',
-    photo: tomate,
-    description:
-      'La tomate Fandango est une variété de tomate qui produit des fruits de taille moyenne à grande, de couleur rouge vif. Elle est très appréciée pour sa saveur sucrée et sa chair juteuse.',
-    unitPrice: '1,50 €',
-  },
-  {
-    name: 'Steak de Wagyu de la ferme Shepard',
-    photo: wagyu,
-    description:
-      'Le Wagyu est de la viande de boeuf japonaise réputée pour sa tendreté et son goût exceptionnel. Elle est riche en acides gras insaturés, ce qui lui confère une saveur unique et une texture fondante.',
-    unitPrice: '10€ / kg',
-  },
-  {
-    name: 'Le lait de la ferme de la Shepard',
-    photo: lait,
-    description:
-      'Le lait de la ferme de la Shepard est un lait entier, riche en protéines et en calcium. Il est produit à partir de vaches élevées en plein air et nourries avec des aliments naturels.',
-    unitPrice: '1,20 € / pièce',
-  },
-];
 
-const Body = () => {
+interface ProductCardProps {
+  batches: Batch[]; // Replace with the correct type if available
+}
+const Body: React.FC<ProductCardProps> = ({ batches }) => {
   const [connected, setConnected] = useState(false);
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
 
@@ -83,7 +59,7 @@ const Body = () => {
     >
       <div style={{ width: 700 }}>
         <Slider {...settings}>
-          {products.map((product, index) => (
+          {batches.map((batch, index) => (
             <Card
               key={index}
               sx={{
@@ -91,29 +67,26 @@ const Body = () => {
                 color: 'secondary',
               }}
             >
-              <CardHeader title={product.name} />
+              <CardHeader title={batch.name} />
               <CardMedia
                 component="img"
                 height="250"
-                image={product.photo}
-                alt={product.name}
+                image={batch.photoUrl}
+                alt={batch.name}
               />
               <CardContent>
                 <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-                  {product.description}
+                  {batch.description}
                 </Typography>
                 <br />
                 <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-                  Prix : {product.unitPrice}
+                  Prix : {batch.unitPrice}
                 </Typography>
               </CardContent>
               <CardActions disableSpacing>
-                <IconButton
-                  aria-label="add to favorites"
-                  sx={{ color: 'white' }}
-                >
-                  <FavoriteIcon color="secondary" />
-                </IconButton>
+              <Typography variant="body2" sx={{ color: 'secondary.main' }}>
+                new
+              </Typography>
               </CardActions>
             </Card>
           ))}

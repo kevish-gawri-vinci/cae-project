@@ -232,7 +232,8 @@ public class GlobalExceptionHandler {
    * @return the response entity.
    */
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<?> handleValidationExceptions(MethodArgumentNotValidException ex, WebRequest request) {
+  public ResponseEntity<?> handleValidationExceptions(
+      MethodArgumentNotValidException ex, WebRequest request) {
 
     ErrorDetails errorDetails = new ErrorDetails(
         HttpStatus.BAD_REQUEST.value(),

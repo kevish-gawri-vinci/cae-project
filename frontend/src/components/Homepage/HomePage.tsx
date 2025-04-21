@@ -29,11 +29,13 @@ const HomePage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('');
   const [allProducts, setAllProducts] = useState<Batch[]>([]);
+  const [recentBatchs, setRecentBatches] = useState<Batch[]>([]);
 
   useEffect(() => {
     getAllbatches().then((resp) => {
-      console.log(resp);
-      setAllProducts(resp);
+      const sorted = [...resp].sort((a, b) => b.id - a.id);
+      setRecentBatches(sorted.slice(0, 3));
+      setAllProducts(sorted);
     });
   }, [getAllbatches]);
   console.log('Batch récupéré ' + allProducts);
@@ -91,7 +93,7 @@ const HomePage = () => {
         />
       </Stack>
 
-      <Carrousel />
+      <Carrousel batches={recentBatchs} />
 
       <Grid container spacing={2} sx={{ marginTop: 2 }}>
         {filteredProducts.length > 0 ? (
