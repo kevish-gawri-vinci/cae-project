@@ -35,7 +35,7 @@ INSERT INTO reservation_status(status)
 VALUES ('created'),
     ('canceled'),
     ('retrieved'),
-    ('paid') ON CONFLICT DO NOTHING;
+    ('abandoned') ON CONFLICT DO NOTHING;
 
 -- Insert default users
 INSERT INTO users(address, email, first_name, inscription_date, last_name, password, phone_number, title, role)
