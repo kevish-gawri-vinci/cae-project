@@ -122,6 +122,7 @@ public class BatchService {
       product.setUnit(batch.getProduct().getUnit().getUnit());
       product.setType(batch.getProduct().getType().getType());
       res.setProduct(product);
+      res.setAvailabilityDate(batch.getAvailabilityDate());
       responses.add(res);
     });
     return responses;
