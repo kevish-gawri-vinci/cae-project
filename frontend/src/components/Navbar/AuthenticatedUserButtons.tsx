@@ -3,7 +3,13 @@ import { Button, Menu, MenuItem } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { Person2 } from '@mui/icons-material';
 
-const AuthenticatedUserButtons = ({ clearUser }: { clearUser: () => void }) => {
+const AuthenticatedUserButtons = ({
+  clearUser,
+  isCustomer = false,
+}: {
+  clearUser: () => void;
+  isCustomer?: boolean;
+}) => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -38,18 +44,20 @@ const AuthenticatedUserButtons = ({ clearUser }: { clearUser: () => void }) => {
         >
           Mon profil
         </MenuItem>
-        <MenuItem
-          data-testid="go-to-reservation"
-          onClick={() => {
-            handleClose();
-            navigate('/reservation');
-          }}
-          sx={{
-            fontSize: '1.15rem',
-          }}
-        >
-          Mes réservations
-        </MenuItem>
+        {isCustomer ?? (
+          <MenuItem
+            data-testid="go-to-reservation"
+            onClick={() => {
+              handleClose();
+              navigate('/reservation');
+            }}
+            sx={{
+              fontSize: '1.15rem',
+            }}
+          >
+            Mes réservations
+          </MenuItem>
+        )}
         <MenuItem
           data-testid="disconnect"
           onClick={() => {

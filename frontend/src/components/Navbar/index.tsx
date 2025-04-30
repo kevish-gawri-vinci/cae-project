@@ -40,7 +40,10 @@ const NavBar = () => {
           ) : role === 'customer' ? (
             <>
               <CustomerNavbar firstname={authenticatedUser?.firstName || ''} />
-              <AuthenticatedUserButtons clearUser={clearUser} />
+              <AuthenticatedUserButtons
+                isCustomer={true}
+                clearUser={clearUser}
+              />
             </>
           ) : role === 'producer' ? (
             <>
