@@ -1,5 +1,6 @@
 package be.vinci.ipl.cae.models.dtos;
 
+import java.time.LocalDate;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -17,4 +18,5 @@ public class BatchResponse {
   private int soldQuantity;
   private int reservedQuantity;
   private String status;
+  private LocalDate availabilityDate;
 }

@@ -1,10 +1,23 @@
 import ProductList from '../Products/ProductListProducer';
 import { useState, useEffect, useContext } from 'react';
-import { Box, Tabs, Tab, Container, CircularProgress } from '@mui/material';
+import {
+  Box,
+  Tabs,
+  Tab,
+  Container,
+  CircularProgress,
+  Select,
+  MenuItem,
+  Typography,
+  Button,
+  SelectChangeEvent,
+} from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
 import { BatchContextType, ProducerBatch } from '../../types/batchTypes';
+import SwapVertOutlinedIcon from '@mui/icons-material/SwapVertOutlined';
+import FilterListIcon from '@mui/icons-material/FilterList';
 
 const ProductPage = () => {
   const { isReady } = useContext<UserContextType>(UserContext);
@@ -15,6 +28,12 @@ const ProductPage = () => {
   const [batches, setbatches] = useState<ProducerBatch[]>([]);
   const { getMybatches } = useContext<BatchContextType>(BatchContext);
   const [loading, setLoading] = useState(true);
+  const [isSortByAsc, setIsSortByAsc] = useState(false);
+  const [order, setOrder] = useState('date');
+
+  const handleOrderChange = (event: SelectChangeEvent) => {
+    setOrder(event.target.value as string);
+  };
 
   useEffect(() => {
     if (!isReady) {
@@ -81,10 +100,62 @@ const ProductPage = () => {
         <Tab label="Passés" />
         <Tab label="En cours de vente" />
       </Tabs>
+      <Box
+        sx={{
+          position: 'absolute',
+          marginRight: 0,
+          marginLeft: 'auto',
+          right: 10,
+          top: 150,
+        }}
+        id="sorting-section"
+      >
+        <Select
+          value={order}
+          onChange={handleOrderChange}
+          IconComponent={() => <FilterListIcon sx={{ width: 30 }} />}
+          sx={{ paddingRight: 1, width: 200 }}
+        >
+          <MenuItem value="date">Date de dispo</MenuItem>
+          <MenuItem value="available">Q. disponible</MenuItem>
+          <MenuItem value="reserved">Q. réservée</MenuItem>
+          <MenuItem value="sold">Q. vendue</MenuItem>
+          <MenuItem value="price">Prix</MenuItem>
+        </Select>
+        <Button
+          sx={{
+            border: '2px solid black',
+            height: 55,
+            borderRadius: 1,
+            marginLeft: 2,
+          }}
+          onClick={() => setIsSortByAsc(!isSortByAsc)}
+        >
+          <SwapVertOutlinedIcon sx={{ color: 'black' }} />
+        </Button>
+      </Box>
       <Box sx={{ padding: 2 }}>
-        {tabIndex === 0 && <ProductList batches={batches} />}
-        {tabIndex === 1 && <ProductList batches={soldOutbatches} />}
-        {tabIndex === 2 && <ProductList batches={availablebatches} />}
+        {tabIndex === 0 && (
+          <ProductList
+            batches={batches}
+            isSortByAsc={isSortByAsc}
+            sortingParam={order}
+          />
+        )}
+        {tabIndex === 1 && (
+          <ProductList
+            batches={soldOutbatches}
+            isSortByAsc={isSortByAsc}
+            sortingParam={order}
+          />
+        )}
+        {tabIndex === 2 && (
+          <ProductList
+            batches={availablebatches}
+            isSortByAsc={isSortByAsc}
+            sortingParam={order}
+          />
+        )}
       </Box>
     </Box>
   );

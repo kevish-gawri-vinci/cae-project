@@ -31,6 +31,7 @@ interface ProducerBatch {
   reservedQuantity: number;
   status: string;
   photo: Photo;
+  availabilityDate: string;
 }
 
 interface BatchProposal {

@@ -113,8 +113,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
         width: '80%',
         maxWidth: 1000,
         margin: 'auto',
-        overflow: 'visible', // Permet au menu de dépasser
-        position: 'relative', // Assure que le menu est bien relatif au Card
+        overflow: 'visible',
+        position: 'relative',
         height: 200,
       }}
     >
@@ -328,6 +328,12 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
               Modifier l'image
             </Button>
           )}
+          <Typography
+            sx={{ position: 'absolute', top: 5, right: 5, fontStyle: 'italic' }}
+            variant="caption"
+          >
+            Disponible depuis: {batch.availabilityDate}
+          </Typography>
         </Box>
 
         <Box
