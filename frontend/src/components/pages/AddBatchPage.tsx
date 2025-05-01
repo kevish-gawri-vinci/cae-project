@@ -27,6 +27,11 @@ import { BatchContext } from '../../contexts/BatchContext';
 import { PhotoInputProvider } from '../../contexts/PhotoInputContext';
 import PhotoSection from '../Photo/PhotoSection';
 
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs, { Dayjs } from 'dayjs';
+
 const productTypes = [
   ['Fruit', 'fruit'],
   ['Légume', 'vegetable'],
@@ -41,6 +46,7 @@ const units = [
   ['Litre', 'l'],
   ['Unité', 'pc'],
 ];
+const defaultDate = dayjs().add(3, 'day').startOf('day');
 
 const AddProductBatch = () => {
   const { fetchProductsByName, createbatch } =
@@ -55,7 +61,7 @@ const AddProductBatch = () => {
     productName: '',
     description: '',
     unit: '',
-    availabilityDate: '',
+    availabilityDate: defaultDate,
     quantity: '',
     price: '',
     picture: '',
@@ -112,6 +118,17 @@ const AddProductBatch = () => {
     }
   };
 
+  const shouldDisableDate = (date: Dayjs) => {
+    return date.isBefore(defaultDate, 'day');
+  };
+
+  const handleDateChange = (newValue: Dayjs | null) => {
+    setFormData((prev) => ({
+      ...prev,
+      availabilityDate: newValue || defaultDate,
+    }));
+  };
+
   const handleSelectChange = (event: SelectChangeEvent<string>) => {
     const { name, value } = event.target;
     setFormData((prev) => ({
@@ -133,7 +150,7 @@ const AddProductBatch = () => {
       photoUrl: photoUrl,
       photoFile: image,
       unitPrice: formData.price,
-      availabilityDate: formData.availabilityDate,
+      availabilityDate: formData.availabilityDate.format('YYYY-MM-DD'),
       quantity: formData.quantity,
     };
 
@@ -196,195 +213,208 @@ const AddProductBatch = () => {
     );
   } else {
     return (
-      <Box
-        sx={{
-          margin: 'auto',
-          maxWidth: '75%',
-          padding: 3,
-          backgroundColor: 'primary.light',
-          boxShadow: 2,
-          borderRadius: 2,
-          borderColor: 'black',
-        }}
-      >
-        <Typography variant="h5" fontWeight="bold" gutterBottom align="center">
-          Ajouter un lot
-        </Typography>
-        <form onSubmit={handleSubmit}>
-          <Stack spacing={2}>
-            {/* Type de produit */}
-            <Stack direction="row" spacing={2}>
-              <Autocomplete
-                options={products}
-                sx={{
-                  width: '58%',
-                  ...FieldStyle,
-                }}
-                freeSolo
-                renderInput={(product) => <TextField {...product} />}
-                getOptionLabel={(option) => {
-                  return typeof option === 'string'
-                    ? option
-                    : (option as { name: string }).name;
-                }}
-                onInputChange={(_event, newInputValue) => {
-                  setFormData((prev) => ({
-                    ...prev,
-                    productName: newInputValue,
-                  }));
-                  setTimeout(async () => {
-                    const response = await fetchProductsByName(
-                      formData.productName,
-                    );
-                    console.log(products);
-                    setProducts(response);
-                  }, 1000);
-                }}
-                onChange={(
-                  _event,
-                  value:
-                    | string
-                    | {
-                        name: string;
-                        description: string;
-                        type: string;
-                        unit: string;
-                      }
-                    | null,
-                ) => {
-                  console.log(value);
-                  if (typeof value === 'string') {
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <Box
+          sx={{
+            margin: 'auto',
+            maxWidth: '75%',
+            padding: 3,
+            backgroundColor: 'primary.light',
+            boxShadow: 2,
+            borderRadius: 2,
+            borderColor: 'black',
+          }}
+        >
+          <Typography
+            variant="h5"
+            fontWeight="bold"
+            gutterBottom
+            align="center"
+          >
+            Ajouter un lot
+          </Typography>
+          <form onSubmit={handleSubmit}>
+            <Stack spacing={2}>
+              {/* Type de produit */}
+              <Stack direction="row" spacing={2}>
+                <Autocomplete
+                  options={products}
+                  sx={{
+                    width: '58%',
+                    ...FieldStyle,
+                  }}
+                  freeSolo
+                  renderInput={(product) => <TextField {...product} />}
+                  getOptionLabel={(option) => {
+                    return typeof option === 'string'
+                      ? option
+                      : (option as { name: string }).name;
+                  }}
+                  onInputChange={(_event, newInputValue) => {
                     setFormData((prev) => ({
                       ...prev,
-                      productName: value,
+                      productName: newInputValue,
                     }));
-                  } else if (value) {
-                    setFormData((prev) => ({
-                      ...prev,
-                      productName: value.name,
-                      description: value.description,
-                      productType: value.type,
-                      unit: value.unit,
-                    }));
-                  }
-                }}
-                data-testid="product-name"
+                    setTimeout(async () => {
+                      const response = await fetchProductsByName(
+                        formData.productName,
+                      );
+                      console.log(products);
+                      setProducts(response);
+                    }, 1000);
+                  }}
+                  onChange={(
+                    _event,
+                    value:
+                      | string
+                      | {
+                          name: string;
+                          description: string;
+                          type: string;
+                          unit: string;
+                        }
+                      | null,
+                  ) => {
+                    console.log(value);
+                    if (typeof value === 'string') {
+                      setFormData((prev) => ({
+                        ...prev,
+                        productName: value,
+                      }));
+                    } else if (value) {
+                      setFormData((prev) => ({
+                        ...prev,
+                        productName: value.name,
+                        description: value.description,
+                        productType: value.type,
+                        unit: value.unit,
+                      }));
+                    }
+                  }}
+                  data-testid="product-name"
+                />
+                <FormControl fullWidth sx={{ ...FieldStyle, width: '40%' }}>
+                  <InputLabel>Type de produit</InputLabel>
+                  <Select
+                    name="productType"
+                    defaultValue="Type du produit"
+                    data-testid="product-type-select"
+                    value={formData.productType}
+                    onChange={handleSelectChange}
+                  >
+                    {productTypes.map((type) => (
+                      <MenuItem key={type[1]} value={type[1]}>
+                        {type[0]}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Stack>
+              {/* Description */}
+              <TextField
+                fullWidth
+                multiline
+                rows={3}
+                label="Description du produit"
+                name="description"
+                defaultValue={'Description du produit'}
+                value={formData.description}
+                onChange={handleTextFieldChange}
+                sx={{ ...FieldStyle }}
               />
-              <FormControl fullWidth sx={{ ...FieldStyle, width: '40%' }}>
-                <InputLabel>Type de produit</InputLabel>
+              {/* Unité et Date */}
+              <FormControl fullWidth sx={{ ...FieldStyle }}>
+                <InputLabel>Unité</InputLabel>
                 <Select
-                  name="productType"
-                  defaultValue="Type du produit"
-                  data-testid="product-type-select"
-                  value={formData.productType}
+                  name="unit"
+                  defaultValue="Unité"
+                  data-testid="unit-select"
+                  value={formData.unit}
                   onChange={handleSelectChange}
                 >
-                  {productTypes.map((type) => (
-                    <MenuItem key={type[1]} value={type[1]}>
-                      {type[0]}
+                  {units.map((unit) => (
+                    <MenuItem key={unit[1]} value={unit[1]}>
+                      {unit[0]}
                     </MenuItem>
                   ))}
                 </Select>
               </FormControl>
-            </Stack>
-            {/* Description */}
-            <TextField
-              fullWidth
-              multiline
-              rows={3}
-              label="Description du produit"
-              name="description"
-              defaultValue={'Description du produit'}
-              value={formData.description}
-              onChange={handleTextFieldChange}
-              sx={{ ...FieldStyle }}
-            />
-            {/* Unité et Date */}
-            <FormControl fullWidth sx={{ ...FieldStyle }}>
-              <InputLabel>Unité</InputLabel>
-              <Select
-                name="unit"
-                defaultValue="Unité"
-                data-testid="unit-select"
-                value={formData.unit}
-                onChange={handleSelectChange}
+              <Divider variant="middle" />
+              <DatePicker
+                label="Disponibilité"
+                name="availabilityDate"
+                value={formData.availabilityDate}
+                onChange={handleDateChange}
+                minDate={defaultDate}
+                format="YYYY-MM-DD"
+                shouldDisableDate={shouldDisableDate}
+                sx={{ marginTop: 2, width: 150 }}
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    inputProps: { 'data-testid': 'date-picker' },
+                  },
+                }}
+              />
+
+              {/* Quantité et Prix */}
+              <Stack direction="row" spacing={2}>
+                <TextField
+                  fullWidth
+                  label="Quantité"
+                  type="number"
+                  name="quantity"
+                  value={formData.quantity}
+                  onChange={handleNumberFieldChange}
+                  inputProps={{ min: 0 }}
+                  sx={{ ...FieldStyle }}
+                />
+                <TextField
+                  fullWidth
+                  label="Prix unitaire demandé"
+                  type="number"
+                  name="price"
+                  value={formData.price}
+                  onChange={handleNumberFieldChange}
+                  inputProps={{ min: 0 }}
+                  sx={{ ...FieldStyle }}
+                />
+              </Stack>
+              <Typography
+                variant="body2"
+                color="textSecondary"
+                sx={{ textAlign: 'center' }}
               >
-                {units.map((unit) => (
-                  <MenuItem key={unit[1]} value={unit[1]}>
-                    {unit[0]}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Divider variant="middle" />
-            <TextField
-              fullWidth
-              type="date"
-              label="Disponibilité"
-              InputLabelProps={{ shrink: true }}
-              name="availabilityDate"
-              value={formData.availabilityDate}
-              onChange={handleTextFieldChange}
-              sx={{ ...FieldStyle }}
-            />
-
-            {/* Quantité et Prix */}
-            <Stack direction="row" spacing={2}>
-              <TextField
-                fullWidth
-                label="Quantité"
-                type="number"
-                name="quantity"
-                value={formData.quantity}
-                onChange={handleNumberFieldChange}
-                inputProps={{ min: 0 }}
-                sx={{ ...FieldStyle }}
-              />
-              <TextField
-                fullWidth
-                label="Prix unitaire demandé"
-                type="number"
-                name="price"
-                value={formData.price}
-                onChange={handleNumberFieldChange}
-                inputProps={{ min: 0 }}
-                sx={{ ...FieldStyle }}
-              />
-            </Stack>
-            <Typography
-              variant="body2"
-              color="textSecondary"
-              sx={{ textAlign: 'center' }}
-            >
-              Veuillez ajouter une photo de votre produit ou en choisir une
-            </Typography>
-            {/* Ajouter une photo */}
-            <PhotoInputProvider
-              photoFile={image}
-              photoUrl={photoUrl}
-              setPhotoFile={setImage}
-              setPhotoUrl={setPhotoUrl}
-            >
-              <PhotoSection />
-            </PhotoInputProvider>
-
-            {/* Bouton de soumission */}
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              fullWidth
-              onSubmit={handleSubmit}
-              sx={{ backgroundColor: 'black' }}
-            >
-              <Typography color="white" fontWeight="bold">
-                Proposer à la vente
+                Veuillez ajouter une photo de votre produit ou en choisir une
               </Typography>
-            </Button>
-            {error.length > 0 && <Typography color="red">{error}</Typography>}
-          </Stack>
-        </form>
-      </Box>
+              {/* Ajouter une photo */}
+              <PhotoInputProvider
+                photoFile={image}
+                photoUrl={photoUrl}
+                setPhotoFile={setImage}
+                setPhotoUrl={setPhotoUrl}
+              >
+                <PhotoSection />
+              </PhotoInputProvider>
+
+              {/* Bouton de soumission */}
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                fullWidth
+                onSubmit={handleSubmit}
+                sx={{ backgroundColor: 'black' }}
+              >
+                <Typography color="white" fontWeight="bold">
+                  Proposer à la vente
+                </Typography>
+              </Button>
+              {error.length > 0 && <Typography color="red">{error}</Typography>}
+            </Stack>
+          </form>
+        </Box>
+      </LocalizationProvider>
     );
   }
 };

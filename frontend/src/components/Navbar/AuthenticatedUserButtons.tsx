@@ -55,6 +55,7 @@ const AuthenticatedUserButtons = ({ clearUser }: { clearUser: () => void }) => {
           onClick={() => {
             handleClose();
             clearUser();
+            navigate('/');
           }}
           sx={{
             fontSize: '1.15rem',

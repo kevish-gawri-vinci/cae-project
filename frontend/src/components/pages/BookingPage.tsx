@@ -3,9 +3,12 @@ import {
   Container,
   Typography,
   Button,
-  TextField,
   CircularProgress,
 } from '@mui/material';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import OneProduit from '../BookProduit/OneProduit';
 import { useNavigate } from 'react-router-dom';
 import { Reservation } from '../../types/basketTypes';
@@ -13,13 +16,27 @@ import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { BasketContextType } from '../../types/basketTypes.ts';
-import { formatDate } from 'date-fns';
 
+
+const getNextTuesdayOrThursday = (): Dayjs => {
+  const today = dayjs();
+  let nextDate = today;
+  
+  while (true) {
+    nextDate = nextDate.add(1, 'day');
+    const dayOfWeek = nextDate.day();
+    if (dayOfWeek === 2 || dayOfWeek === 4) {
+      return nextDate.startOf('day');
+    }
+  }
+};
+  
 const BookingPage: React.FC = () => {
   const { basket, clearBasket, finalizeBasket } =
     useContext<BasketContextType>(BasketContext);
   const navigate = useNavigate();
-  const [pickupDate, setPickupDate] = useState<string>('');
+  const defaultDate = getNextTuesdayOrThursday();
+  const [pickupDate, setPickupDate] = useState<Dayjs>(defaultDate);
   const { authenticatedUser, isReady } =
     useContext<UserContextType>(UserContext);
   const [loading, setLoading] = useState(true);
@@ -32,30 +49,16 @@ const BookingPage: React.FC = () => {
     }
   }, [isReady]);
 
-  const verifieReservationDate = () => {
-    if (!pickupDate) {
-      alert('Veuillez sélectionner une date valide.');
-      return false;
-    }
-    const date = new Date(pickupDate);
-    const dayOfWeek = date.getDay();
+  const shouldDisableDate = (date: Dayjs) => {
+    const dayOfWeek = date.day();
+    return (dayOfWeek !== 2 && dayOfWeek !== 4) || date.isBefore(dayjs(), 'day');
+  };
 
-    if (dayOfWeek != 2 && dayOfWeek != 4) {
-      alert('La date de réservation doit être un mardi ou jeudi.');
-      setPickupDate('');
-      return false;
-    } else if (date.getTime() < Date.now()) {
-      alert('La date de réservation doit être dans le futur.');
-      setPickupDate('');
-      return false;
-    }
-    return true;
+  const handleDateChange = (newValue: Dayjs | null) => {
+    setPickupDate(newValue || defaultDate);
   };
 
   const handleConfirmReservation = async () => {
-    if (!verifieReservationDate()) {
-      return;
-    }
     if (!basket) {
       alert('Le panier est vide');
       return;
@@ -65,7 +68,7 @@ const BookingPage: React.FC = () => {
         id: basketBatch.batch.id.toString(),
         quantity: basketBatch.quantity.toString(),
       })),
-      retrievalDate: pickupDate,
+      retrievalDate: pickupDate.format('YYYY-MM-DD'),
     };
     console.log(reservation);
     if (!authenticatedUser?.token) {
@@ -94,6 +97,7 @@ const BookingPage: React.FC = () => {
   }
 
   return (
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
     <Container sx={{ marginTop: 4 }}>
       <Typography variant="h4" gutterBottom>
         Résumé de votre réservation
@@ -109,19 +113,20 @@ const BookingPage: React.FC = () => {
 
       {basket && basket.length > 0 && (
         <>
-          <TextField
-            label="Date de récupération"
-            type="date"
-            data-testid="date-picker"
-            fullWidth
-            sx={{ marginTop: 2, width: 150 }}
-            InputLabelProps={{ shrink: true }}
-            value={pickupDate}
-            onChange={(e) => setPickupDate(e.target.value)}
-            onBlur={verifieReservationDate}
-            inputProps={{
-              min: formatDate(new Date(), 'yyyy-MM-dd'),
-            }}
+          <DatePicker
+              label="Date de récupération"
+              value={pickupDate}
+              onChange={handleDateChange}
+              minDate={defaultDate}
+              format="YYYY-MM-DD"
+              shouldDisableDate={shouldDisableDate}
+              sx={{ marginTop: 2, width: 150 }}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  inputProps: { 'data-testid': 'date-picker' },
+                },
+              }}
           />
 
           <Button
@@ -136,6 +141,7 @@ const BookingPage: React.FC = () => {
         </>
       )}
     </Container>
+    </LocalizationProvider>
   );
 };
 
