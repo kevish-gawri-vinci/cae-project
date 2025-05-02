@@ -188,7 +188,9 @@ const ProductModalReservation: React.FC<ProductModalProps> = ({
                   {reservationInfo.map((prod, i) => (
                     <TableRow key={`${i}`} hover>
                       <TableCell>{prod.productName}</TableCell>
-                      <TableCell align="right">{prod.quantity}</TableCell>
+                      <TableCell align="right">
+                        {prod.quantity} {prod.unit}
+                      </TableCell>
                       <TableCell align="right">
                         {prod.unitPrice.toFixed(2)} €
                       </TableCell>

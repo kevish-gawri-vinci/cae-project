@@ -267,7 +267,9 @@ public class ReservationService {
       dto.setUnitPrice(batch.getUnitPrice());
       dto.setLinePrice(batch.getUnitPrice() * pr.getQuantity());
       String productName = batch.getProduct().getName();
+      String unit = batch.getProduct().getUnit().getUnit();
       dto.setProductName(productName);
+      dto.setUnit(unit);
       list.add(dto);
     });
     return list;

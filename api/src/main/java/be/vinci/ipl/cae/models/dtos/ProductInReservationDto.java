@@ -13,4 +13,5 @@ public class ProductInReservationDto {
   private String productName;
   private double unitPrice;
   private double linePrice;
+  private String unit;
 }

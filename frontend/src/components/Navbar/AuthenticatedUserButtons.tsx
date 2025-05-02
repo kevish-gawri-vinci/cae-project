@@ -5,7 +5,7 @@ import { Person2 } from '@mui/icons-material';
 
 const AuthenticatedUserButtons = ({
   clearUser,
-  isCustomer = false,
+  isCustomer,
 }: {
   clearUser: () => void;
   isCustomer?: boolean;
@@ -44,7 +44,7 @@ const AuthenticatedUserButtons = ({
         >
           Mon profil
         </MenuItem>
-        {isCustomer ?? (
+        {isCustomer && (
           <MenuItem
             data-testid="go-to-reservation"
             onClick={() => {
