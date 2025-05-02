@@ -11,6 +11,7 @@ import {
   Button,
   ButtonGroup,
   TextField,
+  Alert,
 } from '@mui/material';
 import { Batch } from '../../types/batchTypes';
 
@@ -22,6 +23,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
   const [quantity, setQuantity] = useState(1);
+  const [error, setError] = useState('');
 
   const setAndUpdateQuantity = (newQuantity: number) => {
     if (newQuantity < 1) {
@@ -49,8 +51,15 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
     }
   };
   const handleAddToBasket = () => {
+    setError('');
     if (quantity > 0 && quantity <= batch.availableQuantity) {
-      addToBasket(batch, quantity);
+      try {
+        addToBasket(batch, quantity);
+      } catch (e) {
+        console.error(e);
+        setError(e instanceof Error ? e.message : String(e));
+        return;
+      }
       setQuantity(1);
     }
   };
@@ -166,6 +175,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
             >
               Ajouter au panier
             </Button>
+            {error.length == 0 ? <></> : <Alert severity='error'>{error}</Alert>}
           </>
         )}
       </CardContent>

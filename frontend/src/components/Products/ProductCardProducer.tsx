@@ -38,7 +38,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
         updateImage(batch.id, photoUrl);
         setDipslayedImage(photoUrl);
       } catch (e) {
-        alert(e);
+        setError(e instanceof Error ? e.message : String(e));
       }
     } else if (photoUrl.length == 0 && photoFile) {
       try {

@@ -49,14 +49,13 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
   }, [basket, authenticatedUser]);
 
   const addToBasket = (newBatch: Batch, quantity: number) => {
+    const exists = basket.some(
+      (basketBatch) => basketBatch.batch.id === newBatch.id,
+    );
+    if (exists) {
+      throw new Error('Ce produit est déjà dans le panier !');
+    }
     setBasket((prev) => {
-      const exists = prev.some(
-        (basketBatch) => basketBatch.batch.id === newBatch.id,
-      );
-      if (exists) {
-        alert('Ce produit est déjà dans le panier !');
-        return prev;
-      }
       return [...prev, { batch: newBatch, quantity: quantity }];
     });
   };
@@ -84,7 +83,9 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
 
   const finalizeBasket = async (reservation: Reservation) => {
     if (!authenticatedUser) {
-      alert('Vous devez être connecté pour finaliser votre réservation.');
+      throw new Error(
+        'Vous devez être connecté pour finaliser votre réservation.',
+      );
       return;
     }
     try {
@@ -94,11 +95,12 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
         clearBasket();
       } else {
         const errorText = await response.text();
-        alert(`Erreur lors de la finalisa réservation: ${errorText}`);
+        console.error(errorText)
+        throw new Error(errorText);
       }
     } catch (error) {
       console.error('Erreur lors de la réservation:', error);
-      alert('Une erreur est survenue lors de la réservation.');
+      throw new Error();
     }
   };
 

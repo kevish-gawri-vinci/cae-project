@@ -72,15 +72,15 @@ const ProfilePage = () => {
     );
   }
 
-  if (error) {
-    return (
-      <Container maxWidth="sm">
-        <Typography color="error" align="center">
-          {error}
-        </Typography>
-      </Container>
-    );
-  }
+  // if (error) {
+  //   return (
+  //     <Container maxWidth="sm">
+  //       <Typography color="error" align="center">
+  //         {error}
+  //       </Typography>
+  //     </Container>
+  //   );
+  // }
 
   const handleChangePassword = async (
     currentPassword: string,
@@ -95,8 +95,13 @@ const ProfilePage = () => {
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (error) {
       console.error('Erreur lors du changement de mot de passe:', error);
-      alert(
-        'echec lors du changement de mot de passe: ' + (error as Error).message,
+      setError(
+        'Echec lors du changement de mot de passe : ' +
+          JSON.stringify(
+            JSON.parse((error as Error).message)
+              .message.split(': ')[1]
+              .replace('. Cause', '') || '',
+          ),
       );
     }
   };
@@ -160,6 +165,7 @@ const ProfilePage = () => {
           {authenticatedUser && (
             <PasswordForm onSubmit={handleChangePassword} />
           )}
+          {error.length == 0 ? <></> : <Alert severity='error'>{error}</Alert>}
         </Paper>
       )}
     </Container>

@@ -10,6 +10,8 @@ import {
   MenuItem,
   Button,
   SelectChangeEvent,
+  Paper,
+  Typography,
 } from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
@@ -17,6 +19,7 @@ import { BatchContext } from '../../contexts/BatchContext';
 import { BatchContextType, ProducerBatch } from '../../types/batchTypes';
 import SwapVertOutlinedIcon from '@mui/icons-material/SwapVertOutlined';
 import FilterListIcon from '@mui/icons-material/FilterList';
+import InventoryIcon from '@mui/icons-material/Inventory';
 
 const ProductPage = () => {
   const { isReady } = useContext<UserContextType>(UserContext);
@@ -29,6 +32,7 @@ const ProductPage = () => {
   const [loading, setLoading] = useState(true);
   const [isSortByAsc, setIsSortByAsc] = useState(false);
   const [order, setOrder] = useState('date');
+  const [error, setError] = useState('');
 
   const handleOrderChange = (event: SelectChangeEvent) => {
     setOrder(event.target.value as string);
@@ -43,32 +47,36 @@ const ProductPage = () => {
   }, [isReady]);
 
   useEffect(() => {
+    setError('');
     getMybatches('past')
       .then((data) => {
         setSoldOutbatches(data);
       })
-      .catch((error) => {
-        console.error('Error fetching batches:', error);
+      .catch((e) => {
+        console.error(e);
+        setError(e instanceof Error ? e.message : 'An unknown error occurred');
       });
   }, [getMybatches]);
 
   useEffect(() => {
+    setError('');
     getMybatches('active')
       .then((data) => {
         setAvailablebatches(data);
       })
-      .catch((error) => {
-        console.error('Error fetching batches:', error);
+      .catch((e) => {
+        setError(e instanceof Error ? e.message : 'An unknown error occurred');
       });
   }, [getMybatches]);
 
   useEffect(() => {
+    setError('');
     getMybatches('all')
       .then((data) => {
         setbatches(data);
       })
-      .catch((error) => {
-        console.error('Error fetching batches:', error);
+      .catch((e) => {
+        setError(e instanceof Error ? e.message : 'An unknown error occurred');
       });
   }, [getMybatches]);
 
@@ -90,6 +98,22 @@ const ProductPage = () => {
         <CircularProgress />
       </Container>
     );
+  }
+
+  if (error.length > 0) {
+    return (
+      <Container maxWidth="sm" sx={{ mt: 4 }}>
+        <Paper elevation={3} sx={{ p: 3, textAlign: 'center' }}>
+          <InventoryIcon color="disabled" sx={{ fontSize: 60, mb: 2 }} />
+          <Typography variant="h6" gutterBottom>
+            Une erreur est survenue !
+          </Typography>
+          <Typography color="text.secondary" paragraph>
+            {error}
+          </Typography>
+        </Paper>
+      </Container>
+    )
   }
 
   return (

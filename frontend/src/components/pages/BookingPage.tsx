@@ -4,6 +4,7 @@ import {
   Typography,
   Button,
   CircularProgress,
+  Alert,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -17,15 +18,15 @@ import { UserContextType } from '../../types/types';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { BasketContextType } from '../../types/basketTypes.ts';
 
-  
 const BookingPage: React.FC = () => {
   const { basket, clearBasket, finalizeBasket } =
     useContext<BasketContextType>(BasketContext);
   const navigate = useNavigate();
+  const [errorMessage, setErrorMessage] = useState('');
   const getNextTuesdayOrThursday = (): Dayjs => {
     const today = dayjs();
     let nextDate = today;
-    
+
     while (true) {
       nextDate = nextDate.add(1, 'day');
       const dayOfWeek = nextDate.day();
@@ -48,10 +49,11 @@ const BookingPage: React.FC = () => {
     }
   }, [isReady]);
 
-
   const shouldDisableDate = (date: Dayjs) => {
     const dayOfWeek = date.day();
-    return (dayOfWeek !== 2 && dayOfWeek !== 4) || date.isBefore(dayjs(), 'day');
+    return (
+      (dayOfWeek !== 2 && dayOfWeek !== 4) || date.isBefore(dayjs(), 'day')
+    );
   };
 
   const handleDateChange = (newValue: Dayjs | null) => {
@@ -60,9 +62,10 @@ const BookingPage: React.FC = () => {
 
   const handleConfirmReservation = async () => {
     if (!basket) {
-      alert('Le panier est vide');
+      setErrorMessage('Le panier est vide');
       return;
     }
+    setErrorMessage('');
     const reservation: Reservation = {
       products: basket.map((basketBatch) => ({
         id: basketBatch.batch.id.toString(),
@@ -72,13 +75,23 @@ const BookingPage: React.FC = () => {
     };
     console.log(reservation);
     if (!authenticatedUser?.token) {
-      alert('Une erreur est survenue. Veuillez vous reconnecter.');
-      navigate('/login');
+      setErrorMessage(
+        'Une erreur est survenue. Vous allez être rediriger vers notre formulaire de connexion',
+      );
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
       return;
     }
-    await finalizeBasket(reservation);
-    clearBasket();
-    navigate('/');
+    try {
+      await finalizeBasket(reservation);
+      clearBasket();
+      navigate('/');
+    } catch (error) {
+      setErrorMessage(
+        'Une erreur est survenue lors de la finalisation de la réservation, veuillez reéssayer',
+      );
+    }
   };
   if (loading) {
     return (
@@ -98,22 +111,22 @@ const BookingPage: React.FC = () => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-    <Container sx={{ marginTop: 4 }}>
-      <Typography variant="h4" gutterBottom>
-        Résumé de votre réservation
-      </Typography>
+      <Container sx={{ marginTop: 4 }}>
+        <Typography variant="h4" gutterBottom>
+          Résumé de votre réservation
+        </Typography>
 
-      {basket && basket.length === 0 ? (
-        <Typography variant="body1">Votre panier est vide.</Typography>
-      ) : (
-        basket?.map((basketBatch) => (
-          <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
-        ))
-      )}
+        {basket && basket.length === 0 ? (
+          <Typography variant="body1">Votre panier est vide.</Typography>
+        ) : (
+          basket?.map((basketBatch) => (
+            <OneProduit key={basketBatch.batch.id} batch={basketBatch.batch} />
+          ))
+        )}
 
-      {basket && basket.length > 0 && (
-        <>
-          <DatePicker
+        {basket && basket.length > 0 && (
+          <>
+            <DatePicker
               label="Date de récupération"
               value={pickupDate}
               onChange={handleDateChange}
@@ -127,20 +140,25 @@ const BookingPage: React.FC = () => {
                   inputProps: { 'data-testid': 'date-picker' },
                 },
               }}
-          />
+            />
 
-          <Button
-            variant="contained"
-            color="primary"
-            data-testid="book-product"
-            sx={{ marginTop: 2, display: 'block' }}
-            onClick={handleConfirmReservation}
-          >
-            Confirmer la réservation
-          </Button>
-        </>
-      )}
-    </Container>
+            <Button
+              variant="contained"
+              color="primary"
+              data-testid="book-product"
+              sx={{ marginTop: 2, display: 'block' }}
+              onClick={handleConfirmReservation}
+            >
+              Confirmer la réservation
+            </Button>
+            {errorMessage.length == 0 ? (
+              <></>
+            ) : (
+              <Alert severity="error">{errorMessage}</Alert>
+            )}
+          </>
+        )}
+      </Container>
     </LocalizationProvider>
   );
 };

@@ -1,4 +1,4 @@
-import { Button, Typography, Box, ImageListItem, Stack } from '@mui/material';
+import { Button, Typography, Box, ImageListItem, Stack, Alert } from '@mui/material';
 import { useContext, useState } from 'react';
 import PreviewIcon from '@mui/icons-material/Preview';
 import PhotoInputs from './PhotoInputs';
@@ -7,11 +7,12 @@ import { PhotoInputContext } from '../../contexts/PhotoInputContext';
 
 const SelectedPhoto = () => {
   const { photoUrl, photoFile } = useContext(PhotoInputContext);
+  const [errorMessage, setErrorMessage] = useState('');
   if (!photoUrl && !photoFile) {
     console.error("SelectedPhoto component: il manque l'image");
   }
   if (photoUrl && photoFile) {
-    alert(
+    setErrorMessage(
       'Vous ne pouvez pas uploader une nouvelle image et choisir une existante en même temps',
     );
   }
@@ -58,6 +59,11 @@ const SelectedPhoto = () => {
               Voulez-vous changer la photo ?
             </Typography>
             <PhotoInputs />
+            {errorMessage.length == 0 ? (
+              <></>
+            ) : (
+              <Alert severity="error">{errorMessage}</Alert>
+            )}
           </Stack>
         </Box>
       ) : (
