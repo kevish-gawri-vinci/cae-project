@@ -1,9 +1,8 @@
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { Button, Menu, MenuItem } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { Person2 } from '@mui/icons-material';
-import { UserContext } from '../../contexts/UserContext';
-import { UserContextType } from '../../types/types';
+
 
 const AuthenticatedUserButtons = ({
   clearUser,
