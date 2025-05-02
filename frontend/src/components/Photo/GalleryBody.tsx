@@ -20,20 +20,24 @@ const GalleryBody = ({
 }: {
   handleGalleryClose: () => void;
 }) => {
-  const { setPhotoUrl, setPhotoFile } = useContext(PhotoInputContext);
+  const { setPhotoUrl, setPhotoFile, defaultSearchParam } = useContext(PhotoInputContext);
   const [photos, setPhotos] = useState<string[]>([]);
   const [emptyBodyText, setEmptyBodyText] = useState(
     'Veuillez rechercher une image',
   );
-  const [searchParam, setSearchParam] = useState('');
+  const [searchInput, setSearchInput] = useState(defaultSearchParam ?? '');
   const [canSelect, setCanSelect] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState('');
 
   const { getAllImages } = useContext(BatchContext);
 
+  const isSearchDisabled = !defaultSearchParam
+    ? false
+    : defaultSearchParam?.length > 0;
+
   const handleSearchClick = async () => {
     setEmptyBodyText('Aucune image trouvée');
-    const response = await getAllImages(searchParam);
+    const response = await getAllImages(searchInput);
     setPhotos(response);
   };
 
@@ -75,17 +79,23 @@ const GalleryBody = ({
       >
         <TextField
           variant="outlined"
-          value={searchParam}
+          value={
+            (defaultSearchParam ?? '').length > 0
+              ? defaultSearchParam
+              : searchInput
+          }
           data-testid="gallery-search"
-          onChange={(e) => setSearchParam(e.target.value)}
+          onChange={(e) => setSearchInput(e.target.value)}
           sx={{
             flexGrow: 1,
+            cursor: isSearchDisabled ? 'not-allowed' : 'default',
           }}
+          disabled={isSearchDisabled}
         ></TextField>
         <Button
           onClick={handleSearchClick}
           data-testid="gallery-search-button"
-          disabled={searchParam.length == 0}
+          disabled={searchInput.length == 0}
           sx={{
             // backgroundColor: searchParam.length == 0 ? 'gray' : 'green',
             marginLeft: 2,
@@ -99,7 +109,7 @@ const GalleryBody = ({
             marginRight: 0,
           }}
         >
-          {searchParam.length == 0 ? <SearchOffIcon /> : <SearchIcon />}
+          {searchInput.length == 0 ? <SearchOffIcon /> : <SearchIcon />}
         </Button>
       </Box>
       <Box

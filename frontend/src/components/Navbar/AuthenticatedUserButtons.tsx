@@ -5,9 +5,13 @@ import { Person2 } from '@mui/icons-material';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 
-const AuthenticatedUserButtons = ({ clearUser }: { clearUser: () => void }) => {
-  const { authenticatedUser } =
-      useContext<UserContextType>(UserContext);
+const AuthenticatedUserButtons = ({
+  clearUser,
+  isCustomer,
+}: {
+  clearUser: () => void;
+  isCustomer?: boolean;
+}) => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -42,7 +46,7 @@ const AuthenticatedUserButtons = ({ clearUser }: { clearUser: () => void }) => {
         >
           Mon profil
         </MenuItem>
-        {authenticatedUser?.role === 'customer' && (
+        {isCustomer && (
           <MenuItem
             data-testid="go-to-reservation"
             onClick={() => {

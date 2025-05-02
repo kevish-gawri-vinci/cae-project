@@ -39,6 +39,7 @@ const sampleProductReservation: ProductReservation = {
   productName: 'Test Product',
   unitPrice: 50,
   linePrice: 100,
+  unit: 'kg'
 };
 
 const sampleUserContext: UserContextType = {

@@ -69,6 +69,7 @@ const AddProductBatch = () => {
   const [error, setError] = useState('');
   const [image, setImage] = useState<File | undefined>(undefined);
   const [photoUrl, setPhotoUrl] = useState('');
+  const [isProductFieldsDisabled, setIsProductFieldsDisabled] = useState(false);
 
   console.log(authenticatedUser);
 
@@ -255,12 +256,23 @@ const AddProductBatch = () => {
                       ...prev,
                       productName: newInputValue,
                     }));
+                    setIsProductFieldsDisabled(false);
                     setTimeout(async () => {
                       const response = await fetchProductsByName(
                         formData.productName,
                       );
                       console.log(products);
                       setProducts(response);
+                      if (products[0].name === newInputValue) {
+                        setIsProductFieldsDisabled(true);
+                        setFormData((prev) => ({
+                          ...prev,
+                          productName: products[0].name,
+                          description: products[0].description,
+                          productType: products[0].type,
+                          unit: products[0].unit,
+                        }));
+                      }
                     }, 1000);
                   }}
                   onChange={(
@@ -282,6 +294,7 @@ const AddProductBatch = () => {
                         productName: value,
                       }));
                     } else if (value) {
+                      setIsProductFieldsDisabled(true);
                       setFormData((prev) => ({
                         ...prev,
                         productName: value.name,
@@ -301,6 +314,7 @@ const AddProductBatch = () => {
                     data-testid="product-type-select"
                     value={formData.productType}
                     onChange={handleSelectChange}
+                    disabled={isProductFieldsDisabled}
                   >
                     {productTypes.map((type) => (
                       <MenuItem key={type[1]} value={type[1]}>
@@ -320,7 +334,11 @@ const AddProductBatch = () => {
                 defaultValue={'Description du produit'}
                 value={formData.description}
                 onChange={handleTextFieldChange}
-                sx={{ ...FieldStyle }}
+                sx={{
+                  ...FieldStyle,
+                  cursor: isProductFieldsDisabled ? 'not-allowed' : 'default',
+                }}
+                disabled={isProductFieldsDisabled}
               />
               {/* Unité et Date */}
               <FormControl fullWidth sx={{ ...FieldStyle }}>
@@ -331,6 +349,7 @@ const AddProductBatch = () => {
                   data-testid="unit-select"
                   value={formData.unit}
                   onChange={handleSelectChange}
+                  disabled={isProductFieldsDisabled}
                 >
                   {units.map((unit) => (
                     <MenuItem key={unit[1]} value={unit[1]}>

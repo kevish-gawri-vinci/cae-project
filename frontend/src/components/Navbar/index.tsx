@@ -77,11 +77,11 @@ const NavBar = () => {
               {role === 'producer' && <ProducerNavbar />}
               {role === 'volunteer' && <VolunteerNavbar />}
               
-              <AuthenticatedUserButtons clearUser={clearUser} />
+              <AuthenticatedUserButtons isCustomer={role==='customer'} clearUser={clearUser} />
             </>
           ) : (
-            <AnonymousNavBar />
-          )}
+          <AnonymousNavBar />
+        )}
         </Box>
       </Toolbar>
     </AppBar>

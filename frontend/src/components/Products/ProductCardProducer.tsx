@@ -22,26 +22,9 @@ interface ProductCardProps {
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
-  // const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const { updateImage, uploadNewImage } =
     useContext<BatchContextType>(BatchContext);
 
-  // const handleUploadImage = () => {
-  //   if (batch && newImage) {
-  //     uploadNewImage(batch.id, newImage).then(() => {
-  //       setNewImage(null);
-  //       setOpenMenu(false);
-  //     });
-  //   }
-  // };
-  // const handleUpdateImage = () => {
-  //   if (batch && selectedImage) {
-  //     if (selectedImage) {
-  //       updateImage(batch.id, selectedImage);
-  //       setSelectedImage(null);
-  //     }
-  //   }
-  // };
   const [showImage, setShowImage] = useState(false);
   const [photoUrl, setPhotoUrl] = useState('');
   const [photoFile, setPhotoFile] = useState<File | undefined>(undefined);
@@ -243,6 +226,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
                   photoUrl={photoUrl}
                   setPhotoUrl={setPhotoUrl}
                   setPhotoFile={setPhotoFile}
+                  defaultSearchParam={batch.product.name}
                 >
                   <PhotoInputs />
                 </PhotoInputProvider>

@@ -38,10 +38,9 @@ const LoginPage = () => {
       if (authenticatedUser?.role === 'volunteer') {
         console.log('volunteer');
         navigate('/volunteer');
-      } else if (authenticatedUser.role === 'producer') {
+      } else if (authenticatedUser?.role === 'producer') {
         navigate('/productPage');
-      }
-      {
+      } else {
         navigate('/');
       }
     } catch (err) {

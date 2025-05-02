@@ -11,6 +11,7 @@ interface ProductReservation {
   productName: string;
   unitPrice: number;
   linePrice: number;
+  unit: string;
 }
 
 interface ReservationContextType {
