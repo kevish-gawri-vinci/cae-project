@@ -242,6 +242,13 @@ const AddProductBatch = () => {
                     setProducts(response);
                     if (products[0].name === newInputValue) {
                       setIsProductFieldsDisabled(true);
+                      setFormData((prev) => ({
+                        ...prev,
+                        productName: products[0].name,
+                        description: products[0].description,
+                        productType: products[0].type,
+                        unit: products[0].unit,
+                      }));
                     }
                   }, 1000);
                 }}
