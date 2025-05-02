@@ -17,24 +17,23 @@ import { UserContextType } from '../../types/types';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { BasketContextType } from '../../types/basketTypes.ts';
 
-
-const getNextTuesdayOrThursday = (): Dayjs => {
-  const today = dayjs();
-  let nextDate = today;
-  
-  while (true) {
-    nextDate = nextDate.add(1, 'day');
-    const dayOfWeek = nextDate.day();
-    if (dayOfWeek === 2 || dayOfWeek === 4) {
-      return nextDate.startOf('day');
-    }
-  }
-};
   
 const BookingPage: React.FC = () => {
   const { basket, clearBasket, finalizeBasket } =
     useContext<BasketContextType>(BasketContext);
   const navigate = useNavigate();
+  const getNextTuesdayOrThursday = (): Dayjs => {
+    const today = dayjs();
+    let nextDate = today;
+    
+    while (true) {
+      nextDate = nextDate.add(1, 'day');
+      const dayOfWeek = nextDate.day();
+      if (dayOfWeek === 2 || dayOfWeek === 4) {
+        return nextDate.startOf('day');
+      }
+    }
+  };
   const defaultDate = getNextTuesdayOrThursday();
   const [pickupDate, setPickupDate] = useState<Dayjs>(defaultDate);
   const { authenticatedUser, isReady } =
@@ -48,6 +47,7 @@ const BookingPage: React.FC = () => {
       setLoading(false);
     }
   }, [isReady]);
+
 
   const shouldDisableDate = (date: Dayjs) => {
     const dayOfWeek = date.day();

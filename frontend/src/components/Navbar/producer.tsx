@@ -1,5 +1,9 @@
 import { Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import {
+  Inventory as InventoryIcon,
+  AddCircleOutline as AddCircleOutlineIcon,
+} from '@mui/icons-material';
 
 const ProducerNavbar = () => {
   const navigate = useNavigate();
@@ -8,15 +12,29 @@ const ProducerNavbar = () => {
       <Button
         color="inherit"
         onClick={() => navigate('/addBatch')}
+        startIcon={<AddCircleOutlineIcon />}
+        sx={{
+          fontSize: '1rem',
+          textTransform: 'none',
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          },
+        }}
         data-testid="add-batch"
-        sx={{ marginLeft: 'auto', fontSize: '1.1rem' }}
       >
         Ajouter un lot
       </Button>
       <Button
         color="inherit"
         onClick={() => navigate('/productPage')}
-        sx={{ marginRight: 'auto', marginLeft: 2, fontSize: '1.1rem' }}
+        startIcon={<InventoryIcon />}
+        sx={{
+          fontSize: '1rem',
+          textTransform: 'none',
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          },
+        }}
       >
         Mes lots
       </Button>

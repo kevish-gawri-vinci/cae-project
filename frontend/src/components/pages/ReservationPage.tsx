@@ -17,17 +17,23 @@ import {
   CircularProgress,
   Stack,
   IconButton,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  SelectChangeEvent,
 } from '@mui/material';
 import {
   Receipt,
   ShoppingBasket,
   ErrorOutline,
-  Paid,
   Cancel,
   CheckCircle,
   Pending,
   DeleteOutline,
+  FilterList,
 } from '@mui/icons-material';
+import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined';
 import { ReservationContext } from '../../contexts/ReservationContext';
 import { UserContext } from '../../contexts/UserContext';
 import ProductModalReservation from '../Products/ProductModalReservation';
@@ -45,6 +51,7 @@ export const ReservationPage = () => {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [reservations, setReservations] = useState<ReservationBatch[]>([]);
   const [cancelingId, setCancelingId] = useState<number | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
 
   useEffect(() => {
     const loadData = async () => {
@@ -80,6 +87,16 @@ export const ReservationPage = () => {
 
     loadData();
   }, [isReady, authenticatedUser, getReservations]);
+
+  
+  const handleFilterChange = (event: SelectChangeEvent) => {
+    setStatusFilter(event.target.value);
+  };
+
+  const filteredReservations = reservations.filter((reservation) => {
+    if (statusFilter === 'all') return true;
+    return reservation.status.toLowerCase() === statusFilter.toLowerCase();
+  });
 
   const handleOpen = (reservation: ReservationBatch) => {
     setSelectedReservation(reservation);
@@ -120,11 +137,11 @@ export const ReservationPage = () => {
           icon: <Cancel fontSize="small" />,
           label: 'Annulée',
         };
-      case 'paid':
+      case 'abandoned':
         return {
-          color: 'success' as const,
-          icon: <Paid fontSize="small" />,
-          label: 'Payée',
+          color: 'error' as const,
+          icon: <EventBusyOutlinedIcon fontSize="small" />,
+          label: 'Abandonnée',
         };
       case 'retrieved':
         return {
@@ -222,18 +239,41 @@ export const ReservationPage = () => {
           <Receipt sx={{ mr: 2, color: 'primary.main' }} />
           Mes réservations
         </Typography>
-        <Badge
-          badgeContent={reservations.length}
-          color="primary"
-          sx={{
-            '& .MuiBadge-badge': { fontSize: '1rem', height: 28, minWidth: 28 },
-          }}
-        />
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {/* Nouveau filtre par statut */}
+          <FormControl variant="outlined" size="small" sx={{ minWidth: 180 }}>
+            <InputLabel id="status-filter-label">
+              <FilterList fontSize="small" sx={{ mr: 1 }} />
+              Filtrer par statut
+            </InputLabel>
+            <Select
+              labelId="status-filter-label"
+              value={statusFilter}
+              onChange={handleFilterChange}
+              label="Filtrer par statut"
+            >
+              <MenuItem value="all">Tous les statuts</MenuItem>
+              <MenuItem value="created">En attente</MenuItem>
+              <MenuItem value="abandoned">Abandonnée</MenuItem>
+              <MenuItem value="retrieved">Récupérée</MenuItem>
+              <MenuItem value="canceled">Annulée</MenuItem>
+            </Select>
+          </FormControl>
+          
+          {/* Badge existant - maintenant avec le compteur filtré */}
+          <Badge
+            badgeContent={filteredReservations.length}
+            color="primary"
+            sx={{
+              '& .MuiBadge-badge': { fontSize: '1rem', height: 28, minWidth: 28 },
+            }}
+          />
+        </Box>
       </Box>
 
       <Paper elevation={2} sx={{ borderRadius: 2, overflow: 'hidden' }}>
         <List disablePadding>
-          {reservations.map((reservation, index) => {
+          {filteredReservations.map((reservation, index) => {
             const statusConfig = getStatusConfig(reservation.status);
 
             return (

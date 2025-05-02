@@ -13,7 +13,8 @@ import {
   Chip,
   CircularProgress,
 } from '@mui/material';
-import { Cancel, CheckCircle, Paid, Pending } from '@mui/icons-material';
+import { Cancel, CheckCircle, Pending } from '@mui/icons-material';
+import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined';
 import {
   ReservationBatch,
   ProductReservation,
@@ -50,11 +51,11 @@ const getStatusConfig = (status: string) => {
         icon: <Cancel fontSize="small" />,
         label: 'Annulée',
       };
-    case 'paid':
+    case 'abandoned':
       return {
-        color: 'success' as const,
-        icon: <Paid fontSize="small" />,
-        label: 'Payée',
+        color: 'error' as const,
+        icon: <EventBusyOutlinedIcon fontSize="small" />,
+        label: 'Abandonnée',
       };
     case 'retrieved':
       return {

@@ -1,4 +1,4 @@
-import { backdropClasses, Box } from '@mui/material';
+import { Box } from '@mui/material';
 import ProductCard from './ProductCardProducer';
 import { ProducerBatch } from '../../types/batchTypes';
 import { useEffect, useState } from 'react';
