@@ -7,6 +7,7 @@ import {
   CardMedia,
   CardContent,
   CardActions,
+  Alert,
 } from '@mui/material';
 import { useContext, useEffect, useState } from 'react';
 import { UserContextType } from '../../types/types';
@@ -96,12 +97,16 @@ const Body: React.FC<ProductCardProps> = ({ batches }) => {
       <br></br>
       <br />
 
-      <Snackbar
+      {/* <Snackbar
         open={connected}
         autoHideDuration={2500}
         message="Vous êtes connectés"
         onClose={handleSnackbarClose}
-      />
+      >
+        <Alert severity='error' sx={{ width: '100%' }}>
+          message
+        </Alert>
+      </Snackbar> */}
     </Container>
   );
 };

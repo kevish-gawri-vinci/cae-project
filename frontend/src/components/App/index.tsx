@@ -7,6 +7,7 @@ import { UserContextProvider } from '../../contexts/UserContext';
 import { BasketContextProvider } from '../../contexts/BasketContext';
 import { BatchContextProvider } from '../../contexts/BatchContext';
 import { ReservationContextProvider } from '../../contexts/ReservationContext';
+import { AlertProvider } from '../../contexts/AlertContext';
 
 const App = () => {
   return (
@@ -14,26 +15,28 @@ const App = () => {
       <BatchContextProvider>
         <BasketContextProvider>
           <ReservationContextProvider>
-            <Box
+            <AlertProvider>
+              <Box
                 sx={{
                   display: 'flex',
                   flexDirection: 'column',
-                  minHeight: '100vh', // ✅ important
+                  minHeight: '100vh',
                 }}
-            >
-              <Container
-                component="main"
-                sx={{
-                  flex: '1',
-                }}
-                disableGutters
-                maxWidth={false}
               >
-                <NavBar />
-                <Outlet /> {}
-              </Container>
-              <Footer />
-            </Box>
+                <Container
+                  component="main"
+                  sx={{
+                    flex: '1',
+                  }}
+                  disableGutters
+                  maxWidth={false}
+                >
+                  <NavBar />
+                  <Outlet /> {}
+                </Container>
+                <Footer />
+              </Box>
+            </AlertProvider>
           </ReservationContextProvider>
         </BasketContextProvider>
       </BatchContextProvider>

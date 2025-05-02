@@ -11,6 +11,7 @@ import { AuthenticatedUser, UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
 import './index.css';
 import { getAuthenticatedUser } from '../../utils/session';
+import { AlertContext } from '../../contexts/AlertContext';
 
 const LoginPage = () => {
   const { loginUser }: UserContextType = useContext(UserContext);
@@ -19,6 +20,7 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const { showSuccessMessage } = useContext(AlertContext);
 
   useEffect(() => {
     const savedUser = getAuthenticatedUser();
@@ -35,8 +37,8 @@ const LoginPage = () => {
         { email, password },
         rememberMe,
       );
+      showSuccessMessage('Vous êtes connectés');
       if (authenticatedUser?.role === 'volunteer') {
-        console.log('volunteer');
         navigate('/volunteer');
       } else if (authenticatedUser?.role === 'producer') {
         navigate('/productPage');
