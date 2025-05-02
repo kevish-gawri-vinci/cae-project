@@ -22,6 +22,11 @@ import {
   MenuItem,
   Select,
   SelectChangeEvent,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
 } from '@mui/material';
 import {
   Receipt,
@@ -52,6 +57,10 @@ export const ReservationPage = () => {
   const [reservations, setReservations] = useState<ReservationBatch[]>([]);
   const [cancelingId, setCancelingId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [openDialog, setOpenDialog] = useState(false);
+  const [reservationToCancel, setReservationToCancel] = useState<number | null>(
+    null,
+  );
 
   useEffect(() => {
     const loadData = async () => {
@@ -88,7 +97,6 @@ export const ReservationPage = () => {
     loadData();
   }, [isReady, authenticatedUser, getReservations]);
 
-  
   const handleFilterChange = (event: SelectChangeEvent) => {
     setStatusFilter(event.target.value);
   };
@@ -106,6 +114,14 @@ export const ReservationPage = () => {
   const handleClose = () => {
     setModalOpen(false);
     setSelectedReservation(null);
+  };
+
+  const handleOpenDialog = () => {
+    setOpenDialog(true);
+  };
+
+  const handleCloseDialog = () => {
+    setOpenDialog(false);
   };
 
   const handleCancelReservation = async (reservationId: number) => {
@@ -259,13 +275,17 @@ export const ReservationPage = () => {
               <MenuItem value="canceled">Annulée</MenuItem>
             </Select>
           </FormControl>
-          
+
           {/* Badge existant - maintenant avec le compteur filtré */}
           <Badge
             badgeContent={filteredReservations.length}
             color="primary"
             sx={{
-              '& .MuiBadge-badge': { fontSize: '1rem', height: 28, minWidth: 28 },
+              '& .MuiBadge-badge': {
+                fontSize: '1rem',
+                height: 28,
+                minWidth: 28,
+              },
             }}
           />
         </Box>
@@ -332,7 +352,8 @@ export const ReservationPage = () => {
                               data-testid="cancel-reservation"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleCancelReservation(reservation.id);
+                                setReservationToCancel(reservation.id);
+                                handleOpenDialog();
                               }}
                               disabled={cancelingId === reservation.id}
                               color="error"
@@ -385,6 +406,50 @@ export const ReservationPage = () => {
           })}
         </List>
       </Paper>
+      <Dialog open={openDialog} onClose={() => {
+        handleCloseDialog();
+        setReservationToCancel(null);
+      }
+        }>
+        <DialogTitle>{"Annulation d'une réservation"}</DialogTitle>
+        <DialogContent>
+          <DialogContentText id="reservation-cancel-dialog-description">
+            Êtes-vous sûr de vouloir annuler cette réservation ? Cette action
+            est irréversible et vous ne pourrez pas récupérer la réservation une
+            fois annulée.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => {
+              setOpenDialog(false);
+              setReservationToCancel(null);             
+            }}
+            color="secondary"
+          >
+            Non, garder
+          </Button>
+          <Button
+            onClick={() => {
+              if (reservationToCancel) {
+                handleCancelReservation(reservationToCancel);
+              }
+              setOpenDialog(false);
+            }}
+            color="error"
+            disabled={cancelingId === reservationToCancel}
+            startIcon={
+              cancelingId === reservationToCancel ? (
+                <CircularProgress size={20} />
+              ) : (
+                <DeleteOutline />
+              )
+            }
+          >
+            Oui, annuler
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {selectedReservation && (
         <ProductModalReservation
