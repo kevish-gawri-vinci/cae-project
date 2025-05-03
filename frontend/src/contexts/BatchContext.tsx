@@ -78,18 +78,15 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   const getMybatches = async (filtre: batchestatus) => {
     if (!authenticatedUser) {
       throw new Error('Utilisateur non authentifié');
-      return [];
     }
     if (authenticatedUser.role != 'producer') {
       throw new Error(
         "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
       );
-      return [];
     }
     const batches = await getMybatchesService(authenticatedUser.token, filtre);
     if (!batches) {
       throw new Error('Erreur lors de la récupération des lots');
-      return [];
     }
     return batches;
   };
@@ -204,7 +201,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       throw new Error(
         "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
       );
-      return [];
     }
     const batches = await getProposedBatchesService(authenticatedUser.token);
     return batches;
