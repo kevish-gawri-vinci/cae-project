@@ -11,12 +11,15 @@ import {
   Typography,
 } from '@mui/material';
 import ProductCardManager from '../Products/ProductCardManager';
+import { AlertContext } from '../../contexts/AlertContext';
 
 const ReceptionBatchPage = () => {
   const { isReady, authenticatedUser } =
     useContext<UserContextType>(UserContext);
   const { getAcceptedBatches, deliveredBatch } =
     useContext<BatchContextType>(BatchContext);
+  const { showSuccessMessage } = useContext(AlertContext);
+
   const [batches, setBatches] = useState<Batch[]>([]);
   const [error, setError] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
@@ -28,6 +31,12 @@ const ReceptionBatchPage = () => {
   const handleDeliverBatch = (id: number) => {
     try {
       deliveredBatch(id);
+      const productName = batches.find((b) => b.id == id)?.name;
+      showSuccessMessage(
+        productName
+          ? `Lot de ${productName} livré avec succès !`
+          : 'Lot livré avec succès !',
+      );
     } catch (error) {
       console.error('Error delivering batch:', error);
       setError((prev) => ({

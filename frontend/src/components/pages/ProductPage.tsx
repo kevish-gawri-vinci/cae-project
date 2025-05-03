@@ -113,7 +113,7 @@ const ProductPage = () => {
           </Typography>
         </Paper>
       </Container>
-    )
+    );
   }
 
   return (

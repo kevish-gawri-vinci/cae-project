@@ -31,6 +31,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
+import { AlertContext } from '../../contexts/AlertContext';
 
 const productTypes = [
   ['Fruit', 'fruit'],
@@ -53,6 +54,7 @@ const AddProductBatch = () => {
     useContext<BatchContextType>(BatchContext);
   const { isReady, authenticatedUser } =
     useContext<UserContextType>(UserContext);
+  const { showSuccessMessage } = useContext(AlertContext);
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
   const navigate = useNavigate();
@@ -170,7 +172,8 @@ const AddProductBatch = () => {
     try {
       await createbatch(reqBody);
       setError('');
-      navigate('/');
+      showSuccessMessage('Lot crée avec succès !');
+      navigate('/productPage');
     } catch (e) {
       setError(String(e).replace('Error:', ''));
     }
@@ -377,7 +380,7 @@ const AddProductBatch = () => {
               />
 
               {/* Quantité et Prix */}
-              <Stack direction="row" spacing={2}>
+                <Stack direction="row" spacing={2}>
                 <TextField
                   fullWidth
                   label="Quantité"
@@ -395,10 +398,10 @@ const AddProductBatch = () => {
                   name="price"
                   value={formData.price}
                   onChange={handleNumberFieldChange}
-                  inputProps={{ min: 0 }}
+                  inputProps={{ min: 0, step: "0.01" }}
                   sx={{ ...FieldStyle }}
                 />
-              </Stack>
+                </Stack>
               <Typography
                 variant="body2"
                 color="textSecondary"

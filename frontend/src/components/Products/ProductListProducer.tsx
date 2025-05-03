@@ -1,7 +1,8 @@
-import { Box } from '@mui/material';
+import { Box, Container, Paper, Typography } from '@mui/material';
 import ProductCard from './ProductCardProducer';
 import { ProducerBatch } from '../../types/batchTypes';
 import { useEffect, useState } from 'react';
+import InventoryIcon from '@mui/icons-material/Inventory';
 
 interface ProductListProps {
   batches: ProducerBatch[];
@@ -19,6 +20,21 @@ const ProductList: React.FC<ProductListProps> = ({
   useEffect(() => {
     setSortedBatches(sortBatches(batches, sortingParam, isSortByAsc));
   }, [sortingParam, isSortByAsc, batches]);
+
+  if (batches.length == 0) {
+    return (
+      <Container maxWidth="sm" sx={{ mt: 4 }}>
+        <Paper elevation={3} sx={{ p: 3, textAlign: 'center' }}>
+          <InventoryIcon color="disabled" sx={{ fontSize: 60, mb: 2 }} />
+          <Typography variant="h6" gutterBottom>
+            Aucun lot trouvé
+          </Typography>
+        </Paper>
+      </Container>
+    );
+  }
+
+
   return (
     <Box
       sx={{

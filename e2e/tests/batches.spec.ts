@@ -47,7 +47,7 @@ test.describe("Batches", () => {
     await page.setInputFiles('input[type="file"]', productData.image);
     await page.getByText("Voir l'image").click();
     await page.click('button[type="submit"]');
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/productPage');
 
     await page.getByText("Mes lots").click();
     await expect(page).toHaveURL("/productPage");
@@ -66,11 +66,11 @@ test.describe("Batches", () => {
     await page.fill('input[name="quantity"]', productData.quantity);
     await page.fill('input[name="price"]', productData.price);
   
-    await selectImageFromGallery(page, "Pomme");
+    await selectImageFromGallery(page, "Pomme", false);
     await page.getByText("Voir l'image").click();
   
     await page.click('button[type="submit"]');
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/productPage');
     await page.getByText("Mes lots").click();
     await expect(page).toHaveURL("/productPage");
     await expect(page.getByText(productData.productName)).toBeVisible({ timeout: 60000 });
@@ -91,7 +91,7 @@ test.describe("Batches", () => {
   test("should change batch picture from Gallery", async ({ page }) => {
     await page.getByText("Mes lots").click();
     await expect(page).toHaveURL("/productPage");
-    await Changebatchpicture(page,"pomme");	
+    await Changebatchpicture(page,"Haricot Mistik");	
   });
 
   test("should change batch picture with new picture", async ({ page }) => {

@@ -1,40 +1,21 @@
 import {
   Container,
-  Snackbar,
   Typography,
   Card,
   CardHeader,
   CardMedia,
   CardContent,
   CardActions,
-  Alert,
 } from '@mui/material';
-import { useContext, useEffect, useState } from 'react';
-import { UserContextType } from '../../types/types';
-import { UserContext } from '../../contexts/UserContext';
 import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { Batch } from '../../types/batchTypes';
 
-
 interface ProductCardProps {
   batches: Batch[]; // Replace with the correct type if available
 }
 const Body: React.FC<ProductCardProps> = ({ batches }) => {
-  const [connected, setConnected] = useState(false);
-  const { authenticatedUser } = useContext<UserContextType>(UserContext);
-
-  useEffect(() => {
-    if (authenticatedUser != null) {
-      setConnected(true);
-    }
-  }, [authenticatedUser]);
-
-  const handleSnackbarClose = () => {
-    setConnected(false);
-  };
-
   const settings = {
     dots: true,
     infinite: true,

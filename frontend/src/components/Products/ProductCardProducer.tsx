@@ -16,6 +16,7 @@ import CameraswitchIcon from '@mui/icons-material/Cameraswitch';
 import PhotoInputs from '../Photo/PhotoInputs';
 import { PhotoInputProvider } from '../../contexts/PhotoInputContext';
 import { BatchContext } from '../../contexts/BatchContext';
+import { AlertContext } from '../../contexts/AlertContext';
 
 interface ProductCardProps {
   batch: ProducerBatch;
@@ -24,6 +25,7 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
   const { updateImage, uploadNewImage } =
     useContext<BatchContextType>(BatchContext);
+  const { showSuccessMessage } = useContext(AlertContext);
 
   const [showImage, setShowImage] = useState(false);
   const [photoUrl, setPhotoUrl] = useState('');
@@ -37,6 +39,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
       try {
         updateImage(batch.id, photoUrl);
         setDipslayedImage(photoUrl);
+        showSuccessMessage('Image mise à jour avec succès !');
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }
@@ -44,6 +47,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
       try {
         uploadNewImage(batch.id, photoFile);
         setDipslayedImage(photoFile);
+        showSuccessMessage('Image mise à jour avec succès !');
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }

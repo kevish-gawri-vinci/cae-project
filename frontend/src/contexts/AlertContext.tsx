@@ -24,7 +24,17 @@ const AlertProvider = ({ children }: { children: ReactNode }) => {
   return (
     <AlertContext.Provider value={{ showSuccessMessage }}>
       {children}
-      <Snackbar open={open} autoHideDuration={3000} onClose={handleClose}>
+      <Snackbar
+        open={open}
+        autoHideDuration={5000}
+        onClose={handleClose}
+        slotProps={{
+          clickAwayListener: {
+            mouseEvent: false,
+            touchEvent: false,
+          },
+        }}
+      >
         <Alert severity="success" onClose={handleClose} sx={{ width: '100%' }}>
           {message}
         </Alert>

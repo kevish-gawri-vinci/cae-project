@@ -124,7 +124,7 @@ VALUES
     ( 20, 2, 3, 'available', 1.0, '2025-04-09', NULL, 300, 20, 15),
     ( 6, 2, 2, 'accepted', 5.4, '2025-04-11', '2025-04-13', 50, 0, 0),
     ( 17, 2, 1, 'proposed', 0.6, '2025-04-20', NULL, 400, 0, 0),
-    ( 22, 2, 4, 'refused', 0.9, '2025-04-14', NULL, 120, 0, 0),
+    ( 22, 2, 4, 'sold_out', 0.9, '2025-04-14', NULL, 0, 120, 4),
     -- chou fleur
     ( 25, 2, 7, 'available', 2.2, '2025-04-08', '2025-04-13', 100, 40, 10),
     -- haricot
@@ -137,7 +137,8 @@ VALUES
     (1, 'canceled', '2025-04-17', '2025-04-21', 12.0),
     (1, 'retrieved', '2025-04-16', '2025-04-20', 22.0),
     (1, 'abandoned', '2025-04-15', '2025-04-19', 30.0),
-    (1, 'created', '2025-04-15', '2025-04-19', 2.2);
+    (1, 'created', '2025-04-15', '2025-04-19', 2.2),
+    (1, 'created', '2025-05-01', '2025-05-20', 3.6);
 
 -- INSERT product_reservation
 -- Reservation 1 (created) : 3.0 + 2.2 = 5.2
@@ -165,3 +166,8 @@ VALUES
 INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
 VALUES
     (5, 5, 2, 2.2);
+
+INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
+VALUES
+    (6, 9, 4, 3.6);
+

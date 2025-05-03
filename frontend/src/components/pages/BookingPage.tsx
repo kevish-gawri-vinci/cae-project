@@ -17,10 +17,13 @@ import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import { BasketContext } from '../../contexts/BasketContext.tsx';
 import { BasketContextType } from '../../types/basketTypes.ts';
+import { AlertContext } from '../../contexts/AlertContext.tsx';
 
 const BookingPage: React.FC = () => {
   const { basket, clearBasket, finalizeBasket } =
     useContext<BasketContextType>(BasketContext);
+  const { showSuccessMessage } = useContext(AlertContext);
+
   const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = useState('');
   const getNextTuesdayOrThursday = (): Dayjs => {
@@ -85,6 +88,7 @@ const BookingPage: React.FC = () => {
     }
     try {
       await finalizeBasket(reservation);
+      showSuccessMessage('Panier finalisé avec succès !');
       clearBasket();
       navigate('/');
     } catch (error) {

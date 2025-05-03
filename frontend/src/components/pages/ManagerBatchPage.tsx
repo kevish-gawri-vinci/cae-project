@@ -12,6 +12,7 @@ import { useContext, useEffect, useState } from 'react';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
+import { AlertContext } from '../../contexts/AlertContext';
 
 const MAX_WORDS = 200;
 
@@ -22,9 +23,10 @@ const countWords = (text: string) => {
 const ManagerBatchPage = () => {
   const { isReady, authenticatedUser } =
     useContext<UserContextType>(UserContext);
-  const { getProposedBatches } = useContext<BatchContextType>(BatchContext);
+  const { getProposedBatches, refuseOrAcceptBatch } = useContext<BatchContextType>(BatchContext);
+  const { showSuccessMessage } = useContext(AlertContext);
+  
   const [batches, setBatches] = useState<Batch[]>([]);
-  const { refuseOrAcceptBatch } = useContext<BatchContextType>(BatchContext);
   const [reason, setReason] = useState<Record<number, string>>({});
   const [error, setError] = useState<Record<number, string>>({});
   const [showTextareaId, setShowTextareaId] = useState<number | null>(null);
@@ -51,6 +53,12 @@ const ManagerBatchPage = () => {
     try {
       await refuseOrAcceptBatch(id, 'accept');
       handleRemoveBatch(id);
+      const productName = batches.find((b) => b.id == id)?.name;
+      showSuccessMessage(
+        productName
+          ? `Lot de ${productName} accepté avec succès`
+          : 'Lot accepté avec succès !',
+      );
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : 'Erreur inconnue';
@@ -66,6 +74,12 @@ const ManagerBatchPage = () => {
 
     try {
       await refuseOrAcceptBatch(id, 'refuse', text);
+      const productName = batches.find((b) => b.id == id)?.name;
+      showSuccessMessage(
+        productName
+          ? `Lot de ${productName} refusé avec succès`
+          : 'Lot refusé avec succès !',
+      );
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : 'Erreur inconnue';

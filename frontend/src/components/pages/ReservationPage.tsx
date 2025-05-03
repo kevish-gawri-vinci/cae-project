@@ -44,11 +44,14 @@ import { UserContext } from '../../contexts/UserContext';
 import ProductModalReservation from '../Products/ProductModalReservation';
 import { ReservationBatch } from '../../types/reservationTypes';
 import { UserContextType } from '../../types/types';
+import { AlertContext } from '../../contexts/AlertContext';
 
 export const ReservationPage = () => {
   const { authenticatedUser, isReady } =
     useContext<UserContextType>(UserContext);
   const { getReservations, cancelReservation } = useContext(ReservationContext);
+  const { showSuccessMessage } = useContext(AlertContext);
+
   const [selectedReservation, setSelectedReservation] =
     useState<ReservationBatch | null>(null);
   const [error, setError] = useState<string>('');
@@ -135,6 +138,7 @@ export const ReservationPage = () => {
           res.id === reservationId ? { ...res, status: 'canceled' } : res,
         ),
       );
+      showSuccessMessage('La réservation a bien été annulée');
     } catch (err) {
       console.error("Erreur lors de l'annulation:", err);
       setError(

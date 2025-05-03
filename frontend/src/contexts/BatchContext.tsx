@@ -91,10 +91,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       throw new Error('Erreur lors de la récupération des lots');
       return [];
     }
-    if (batches.length === 0) {
-      throw new Error("Vous n'avez aucun lot");
-      return [];
-    }
     return batches;
   };
 

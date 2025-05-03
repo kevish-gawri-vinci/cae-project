@@ -119,9 +119,11 @@ const goToAddBatchPage = async (page: Page) => {
   await expect(page).toHaveURL("/addBatch");
 };
 
-const selectImageFromGallery = async (page: Page, searchQuery: string) => {
+const selectImageFromGallery = async (page: Page, searchQuery: string, isSearchDisabled?: boolean) => {
   await page.getByText("Choisir une photo existante").click();
-  await page.locator('[data-testid="gallery-search"] input').fill(searchQuery);
+  if (!isSearchDisabled) {
+    await page.locator('[data-testid="gallery-search"] input').fill(searchQuery);
+  }
   await page.locator('[data-testid="gallery-search-button"]').click();
   const firstPhoto: Locator = page.locator('[data-testid="photo-thumbnail"]').first();
   await firstPhoto.waitFor({ state: 'visible' });
@@ -132,7 +134,7 @@ const selectImageFromGallery = async (page: Page, searchQuery: string) => {
 
 const Changebatchpicture = async (page: Page, searchQuery: string) => {
   await page.getByText("Modifier l'image").first().click();
-  selectImageFromGallery(page, searchQuery);
+  await selectImageFromGallery(page, searchQuery, true);
   await page.getByText("Soumettre").click();
 };
 
