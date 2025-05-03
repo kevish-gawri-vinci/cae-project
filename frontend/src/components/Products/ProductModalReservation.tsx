@@ -66,7 +66,7 @@ const getStatusConfig = (status: string) => {
     case 'created':
     default:
       return {
-        color: 'info' as const,
+        color: 'primary' as const,
         icon: <Pending fontSize="small" />,
         label: 'En attente',
       };
