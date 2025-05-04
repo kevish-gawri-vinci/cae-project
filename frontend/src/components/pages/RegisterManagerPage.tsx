@@ -14,9 +14,6 @@ import { UserContext } from '../../contexts/UserContext';
 const RegisterManagerPage = () => {
   const navigate = useNavigate();
   const { authenticatedUser, registerNewManager } = useContext(UserContext);
-  if (authenticatedUser?.role != 'manager') {
-    navigate('/login');
-  }
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isSuccessful, setIsSuccessful] = useState(false);

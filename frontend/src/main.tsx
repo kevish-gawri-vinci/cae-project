@@ -22,6 +22,7 @@ import { VolunteerPage } from './components/pages/VolunteerPage.tsx';
 import ManagerBatchPage from './components/pages/ManagerBatchPage.tsx';
 import ReceptionBatchPage from './components/pages/ReceptionBatch.tsx';
 import { ReservationPage } from './components/pages/ReservationPage.tsx';
+import { ProtectedRoute } from './utils/ProtectedRoute.tsx';
 
 const router = createBrowserRouter([
   {
@@ -42,47 +43,93 @@ const router = createBrowserRouter([
       },
       {
         path: 'profile',
-        element: <ProfilePage />,
+        element: (
+          <ProtectedRoute
+            allowedRoles={['customer', 'manager', 'volunteer', 'producer']}
+          >
+            <ProfilePage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'booking',
-        element: <BookingPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['customer']}>
+            <BookingPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'productPage',
-        element: <ProductPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['producer']}>
+            <ProductPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'addBatch',
-        element: <AddBatchPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['producer']}>
+            <AddBatchPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'register/manager',
-        element: <RegisterManagerPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['manager']}>
+            <RegisterManagerPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'register/producer',
-        element: <RegisterProducerPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['manager']}>
+            <RegisterProducerPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'volunteer',
-        element: <VolunteerPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['volunteer', 'manager']}>
+            <VolunteerPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'dashboard',
-        element: <DashBoardPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['manager']}>
+            <DashBoardPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'reservation',
-        element: <ReservationPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['customer']}>
+            <ReservationPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'managerBatch',
-        element: <ManagerBatchPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['manager']}>
+            <ManagerBatchPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'receptionBatch',
-        element: <ReceptionBatchPage />,
+        element: (
+          <ProtectedRoute allowedRoles={['manager']}>
+            <ReceptionBatchPage />
+          </ProtectedRoute>
+        ),
       },
     ],
   },

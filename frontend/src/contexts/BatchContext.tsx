@@ -184,9 +184,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
         decision,
         raison || undefined,
       );
-      alert(
-        `Lot ${decision === 'accept' ? 'accepté' : 'refusé'} avec succès !`,
-      );
     } catch (error) {
       throw new Error(
         `Erreur lors de ${decision === 'accept' ? "l'acceptation" : 'du refus'} du lot.` +

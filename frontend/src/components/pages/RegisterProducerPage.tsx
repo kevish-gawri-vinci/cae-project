@@ -13,10 +13,7 @@ import { UserContext } from '../../contexts/UserContext';
 
 const RegisterProducerPage = () => {
   const navigate = useNavigate();
-  const { authenticatedUser, registerNewProducer } = useContext(UserContext);
-  if (authenticatedUser?.role != 'manager') {
-    navigate('/login');
-  }
+  const { registerNewProducer } = useContext(UserContext);
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isSuccessful, setIsSuccessful] = useState(false);

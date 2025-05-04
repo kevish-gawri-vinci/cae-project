@@ -23,9 +23,10 @@ const countWords = (text: string) => {
 const ManagerBatchPage = () => {
   const { isReady, authenticatedUser } =
     useContext<UserContextType>(UserContext);
-  const { getProposedBatches, refuseOrAcceptBatch } = useContext<BatchContextType>(BatchContext);
+  const { getProposedBatches, refuseOrAcceptBatch } =
+    useContext<BatchContextType>(BatchContext);
   const { showSuccessMessage } = useContext(AlertContext);
-  
+
   const [batches, setBatches] = useState<Batch[]>([]);
   const [reason, setReason] = useState<Record<number, string>>({});
   const [error, setError] = useState<Record<number, string>>({});
@@ -143,22 +144,6 @@ const ManagerBatchPage = () => {
         }}
       >
         <h1>Vous n'êtes pas connecté</h1>
-      </Container>
-    );
-  }
-
-  if (authenticatedUser?.role !== 'manager') {
-    return (
-      <Container
-        maxWidth="sm"
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '300px',
-        }}
-      >
-        <h1>Accès refusé</h1>
       </Container>
     );
   }

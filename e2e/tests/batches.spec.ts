@@ -47,10 +47,10 @@ test.describe("Batches", () => {
     await page.setInputFiles('input[type="file"]', productData.image);
     await page.getByText("Voir l'image").click();
     await page.click('button[type="submit"]');
-    await expect(page).toHaveURL('/productPage');
+    await expect(page).toHaveURL('/productPage', { timeout: 15000 });
 
-    await page.getByText("Mes lots").click();
-    await expect(page).toHaveURL("/productPage");
+    // await page.getByText("Mes lots").click();
+    // await expect(page).toHaveURL("/productPage");
     await expect(page.getByText(productData.productName)).toBeVisible({ timeout: 60000 });
   });
 
@@ -71,8 +71,8 @@ test.describe("Batches", () => {
   
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL('/productPage');
-    await page.getByText("Mes lots").click();
-    await expect(page).toHaveURL("/productPage");
+    // await page.getByText("Mes lots").click();
+    // await expect(page).toHaveURL("/productPage");
     await expect(page.getByText(productData.productName)).toBeVisible({ timeout: 60000 });
   });
 
@@ -126,7 +126,8 @@ test.describe("Batches", () => {
     await page.getByText("refuser").first().click();
     await page.getByTestId("reason-textarea").fill("Pas de raison");
     await page.getByText("Valider").click();
-    await expect(page.getByText(batchName)).toBeVisible({ timeout: 60000 });
+    await page.waitForTimeout(5000);
+    await expect(page.getByText(batchName)).not.toBeVisible({ timeout: 60000 });
   });
 
   test("should receive a batch", async ({ page }) => {

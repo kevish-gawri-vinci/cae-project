@@ -134,6 +134,7 @@ const BookingPage: React.FC = () => {
               label="Date de récupération"
               value={pickupDate}
               onChange={handleDateChange}
+              name="retrievalDate"
               minDate={defaultDate}
               format="YYYY-MM-DD"
               shouldDisableDate={shouldDisableDate}
@@ -141,7 +142,7 @@ const BookingPage: React.FC = () => {
               slotProps={{
                 textField: {
                   fullWidth: true,
-                  inputProps: { 'data-testid': 'date-picker' },
+                  // inputProps: { 'data-testid': 'date-picker' },
                 },
               }}
             />
