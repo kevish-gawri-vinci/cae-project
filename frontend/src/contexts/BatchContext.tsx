@@ -43,7 +43,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
 
   const createbatch = async (data: BatchProposal) => {
     if (!authenticatedUser) {
-      console.error('Utilisateur non authentifié');
       throw new Error('Utilisateur non authentifié');
     }
     if (authenticatedUser.role != 'producer') {
@@ -60,10 +59,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const fetchProductsByName = async (name: string) => {
-    if (!authenticatedUser) {
-      console.error('Utilisateur non authentifié');
-      return;
-    }
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
     const products = await fetchProductsByNameService(
       name,
       authenticatedUser.token,
@@ -78,43 +74,34 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   const getMybatches = async (filtre: batchestatus) => {
     if (!authenticatedUser) {
       throw new Error('Utilisateur non authentifié');
-      return [];
     }
     if (authenticatedUser.role != 'producer') {
       throw new Error(
         "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
       );
-      return [];
     }
     const batches = await getMybatchesService(authenticatedUser.token, filtre);
     if (!batches) {
       throw new Error('Erreur lors de la récupération des lots');
-      return [];
     }
     return batches;
   };
 
   const getAllImages = async (name: string) => {
-    if (!authenticatedUser) {
-      console.error('Utilisateur non authentifié');
-      return;
-    }
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
     if (authenticatedUser.role != 'producer') {
-      console.error(
+      throw new Error(
         "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
       );
-      return;
     }
     const images = await getAllImagesService(name, authenticatedUser.token);
     if (!images) {
-      console.error('Erreur lors de la récupération des images');
-      return;
+      throw new Error('Erreur lors de la récupération des images');
     }
     return images;
   };
   const uploadNewImage = async (name: number, file: File) => {
     if (!authenticatedUser) {
-      console.error('Utilisateur non authentifié');
       throw new Error('Utilisateur non authentifié');
     }
     if (authenticatedUser.role != 'producer') {
@@ -134,17 +121,14 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   const updateImage = async (name: number, pictureUrl: string) => {
     if (!authenticatedUser) {
       throw new Error('Utilisateur non authentifié');
-      return;
     }
     if (authenticatedUser.role != 'producer') {
       throw new Error(
         "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
       );
-      return;
     }
     try {
       await updateImageService(name, pictureUrl, authenticatedUser.token);
-      alert('Image mise à jour avec succès !');
     } catch (error) {
       throw new Error(
         "Erreur lors de la mise à jour de l'image. Veuillez réessayer.",
@@ -155,11 +139,9 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   const getAllbatches = async () => {
     const batches = await getAllbatchesService();
     if (!batches) {
-      console.error('Erreur lors de la récupération des lots');
       return [];
     }
     if (batches.length === 0) {
-      console.log('Aucun lot trouvé');
       return [];
     }
     return batches;
@@ -193,15 +175,11 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const getProposedBatches = async () => {
-    if (!authenticatedUser) {
-      console.error('Utilisateur non authentifié');
-      return [];
-    }
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
     if (authenticatedUser.role != 'manager') {
       throw new Error(
         "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
       );
-      return [];
     }
     const batches = await getProposedBatchesService(authenticatedUser.token);
     return batches;
@@ -237,7 +215,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       await deliveredBatchesService(id, authenticatedUser.token);
-      alert('Lot livré avec succès !');
     } catch (error) {
       throw new Error(
         'Erreur lors de enregistrement de la livraison du lot. Veuillez réessayer.',

@@ -21,8 +21,7 @@ const countWords = (text: string) => {
 };
 
 const ManagerBatchPage = () => {
-  const { isReady, authenticatedUser } =
-    useContext<UserContextType>(UserContext);
+  const { isReady } = useContext<UserContextType>(UserContext);
   const { getProposedBatches, refuseOrAcceptBatch } =
     useContext<BatchContextType>(BatchContext);
   const { showSuccessMessage } = useContext(AlertContext);
@@ -121,32 +120,6 @@ const ManagerBatchPage = () => {
     };
     fetchBatches();
   }, [isReady, getProposedBatches]);
-
-  useEffect(() => {
-    const fetchBatches = async () => {
-      const allBatches = await getProposedBatches();
-      if (allBatches) {
-        setBatches(allBatches);
-      }
-    };
-    fetchBatches();
-  }, [isReady, getProposedBatches]);
-
-  if (!authenticatedUser) {
-    return (
-      <Container
-        maxWidth="sm"
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '300px',
-        }}
-      >
-        <h1>Vous n'êtes pas connecté</h1>
-      </Container>
-    );
-  }
 
   if (loading) {
     return (

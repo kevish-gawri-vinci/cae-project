@@ -32,12 +32,17 @@ const HomePage = () => {
   const [recentBatchs, setRecentBatches] = useState<Batch[]>([]);
 
   useEffect(() => {
-    getAllbatches().then((resp) => {
-      const sorted = [...resp].sort((a, b) => b.id - a.id);
-      setRecentBatches(sorted.slice(0, 3));
-      setAllProducts(sorted);
-    });
+    const fetchBatches = async () => {
+      const allBatches = await getAllbatches();
+      if (allBatches) {
+        const sorted = [...allBatches].sort((a, b) => b.id - a.id);
+        setRecentBatches(sorted.slice(0, 3));
+        setAllProducts(sorted);
+      }
+    };
+    fetchBatches();
   }, [getAllbatches]);
+
   console.log('Batch récupéré ' + allProducts);
   const filteredProducts = allProducts.filter((batch) => {
     console.log('Batch analysé ' + batch);

@@ -14,8 +14,7 @@ import ProductCardManager from '../Products/ProductCardManager';
 import { AlertContext } from '../../contexts/AlertContext';
 
 const ReceptionBatchPage = () => {
-  const { isReady, authenticatedUser } =
-    useContext<UserContextType>(UserContext);
+  const { isReady } = useContext<UserContextType>(UserContext);
   const { getAcceptedBatches, deliveredBatch } =
     useContext<BatchContextType>(BatchContext);
   const { showSuccessMessage } = useContext(AlertContext);
@@ -28,9 +27,9 @@ const ReceptionBatchPage = () => {
     setBatches((prevBatches) => prevBatches.filter((batch) => batch.id !== id));
   };
 
-  const handleDeliverBatch = (id: number) => {
+  const handleDeliverBatch = async (id: number) => {
     try {
-      deliveredBatch(id);
+      await deliveredBatch(id);
       const productName = batches.find((b) => b.id == id)?.name;
       showSuccessMessage(
         productName
@@ -64,25 +63,6 @@ const ReceptionBatchPage = () => {
     };
     fetchBatches();
   }, [isReady, getAcceptedBatches]);
-
-  if (
-    authenticatedUser?.role !== 'manager' &&
-    authenticatedUser?.role !== 'volunteer'
-  ) {
-    return (
-      <Container
-        maxWidth="sm"
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '300px',
-        }}
-      >
-        <h1>Acces refucer</h1>
-      </Container>
-    );
-  }
 
   if (loading) {
     return (

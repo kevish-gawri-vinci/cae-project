@@ -48,36 +48,29 @@ const ProductPage = () => {
 
   useEffect(() => {
     setError('');
-    getMybatches('past')
-      .then((data) => {
-        setSoldOutbatches(data);
-      })
-      .catch((e) => {
-        console.error(e);
-        setError(e instanceof Error ? e.message : 'An unknown error occurred');
-      });
+    const fetchBatches = async () => {
+      const allBatches = await getMybatches('past');
+      setSoldOutbatches(allBatches);
+    }
+    fetchBatches()
   }, [getMybatches]);
 
   useEffect(() => {
     setError('');
-    getMybatches('active')
-      .then((data) => {
-        setAvailablebatches(data);
-      })
-      .catch((e) => {
-        setError(e instanceof Error ? e.message : 'An unknown error occurred');
-      });
+    const fetchBatches = async () => {
+      const allBatches = await getMybatches('active');
+      setAvailablebatches(allBatches);
+    }
+    fetchBatches()
   }, [getMybatches]);
 
   useEffect(() => {
     setError('');
-    getMybatches('all')
-      .then((data) => {
-        setbatches(data);
-      })
-      .catch((e) => {
-        setError(e instanceof Error ? e.message : 'An unknown error occurred');
-      });
+    const fetchBatches = async () => {
+      const allBatches = await getMybatches('all');
+      setbatches(allBatches);
+    }
+    fetchBatches()
   }, [getMybatches]);
 
   const handleTabChange = (_event: React.SyntheticEvent, newIndex: number) => {

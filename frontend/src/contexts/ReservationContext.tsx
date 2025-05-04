@@ -25,10 +25,8 @@ const ReservationContextProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
-  console.log('ReservationProvider - authenticatedUser:', authenticatedUser);
 
   const getReservations = async () => {
-    console.log('context appeller');
 
     if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
     try {
