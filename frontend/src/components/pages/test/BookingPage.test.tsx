@@ -104,9 +104,7 @@ describe('BookingPage', () => {
     });
 
     expect(screen.getByText(/Confirmer la réservation/i)).toBeInTheDocument();
-  }
-);
-
+  });
 
   test('affiicher le datepicker avec la date par defaut', () => {
     renderPage({
@@ -115,19 +113,18 @@ describe('BookingPage', () => {
     });
 
     const getNextTuesdayOrThursday = (): string => {
-      let date = dayjs().startOf("day"); 
-        while (true) {
-          date = date.add(1, 'day');
-          const dayOfWeek = date.day();
-          if (dayOfWeek === 2 || dayOfWeek === 4) {
-            return date.format("YYYY-MM-DD");
-          }
+      let date = dayjs().startOf('day');
+      while (true) {
+        date = date.add(1, 'day');
+        const dayOfWeek = date.day();
+        if (dayOfWeek === 2 || dayOfWeek === 4) {
+          return date.format('YYYY-MM-DD');
         }
-      };
-      
-    const datePicker = screen.getByTestId("date-picker") as HTMLInputElement;
+      }
+    };
+
+    const datePicker = screen.getByTestId('date-picker') as HTMLInputElement;
     expect(datePicker).toBeInTheDocument();
     expect(datePicker).toHaveValue(getNextTuesdayOrThursday());
-  }
-);
+  });
 });

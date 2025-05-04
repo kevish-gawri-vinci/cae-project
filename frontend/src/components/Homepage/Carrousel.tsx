@@ -66,9 +66,9 @@ const Body: React.FC<ProductCardProps> = ({ batches }) => {
                 </Typography>
               </CardContent>
               <CardActions disableSpacing>
-              <Typography variant="body2" sx={{ color: 'secondary.main' }}>
-                new
-              </Typography>
+                <Typography variant="body2" sx={{ color: 'secondary.main' }}>
+                  new
+                </Typography>
               </CardActions>
             </Card>
           ))}

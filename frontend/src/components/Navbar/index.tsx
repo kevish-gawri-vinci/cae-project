@@ -1,7 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
 
-import { AppBar, Toolbar, Button, Box, Typography, Avatar } from '@mui/material';
+import {
+  AppBar,
+  Toolbar,
+  Button,
+  Box,
+  Typography,
+  Avatar,
+} from '@mui/material';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import logo from '../../assets/images/logo.png';
@@ -21,22 +28,22 @@ const NavBar = () => {
   return (
     <AppBar
       position="sticky"
-      sx={{ marginBottom: 2,
-         padding: 1, width: '100%', display: 'grid' }}
+      sx={{ marginBottom: 2, padding: 1, width: '100%', display: 'grid' }}
     >
       <Toolbar
-      sx={{ 
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '0 24px'
-        }}  >
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '0 24px',
+        }}
+      >
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <Button 
-            onClick={() => navigate('/')} 
-            sx={{ 
+          <Button
+            onClick={() => navigate('/')}
+            sx={{
               padding: 0,
-              '&:hover': { backgroundColor: 'transparent' }
+              '&:hover': { backgroundColor: 'transparent' },
             }}
           >
             <img
@@ -47,20 +54,22 @@ const NavBar = () => {
             />
           </Button>
         </Box>
-        <Box sx={{ 
-          display: 'flex', 
-          alignItems: 'center',
-          gap: 2
-        }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+          }}
+        >
           {authenticatedUser ? (
             <>
               <Box sx={{ display: 'flex', alignItems: 'center', mr: 2 }}>
-                <Avatar 
-                  sx={{ 
-                    width: 40, 
-                    height: 40, 
+                <Avatar
+                  sx={{
+                    width: 40,
+                    height: 40,
                     bgcolor: theme.palette.secondary.main,
-                    mr: 1
+                    mr: 1,
                   }}
                 >
                   {authenticatedUser.firstName.charAt(0)}
@@ -71,17 +80,18 @@ const NavBar = () => {
               </Box>
 
               {role === 'manager' && <ManagerNavbar />}
-              {role === 'customer' && (
-                <CustomerNavbar />
-              )}
+              {role === 'customer' && <CustomerNavbar />}
               {role === 'producer' && <ProducerNavbar />}
               {role === 'volunteer' && <VolunteerNavbar />}
-              
-              <AuthenticatedUserButtons isCustomer={role==='customer'} clearUser={clearUser} />
+
+              <AuthenticatedUserButtons
+                isCustomer={role === 'customer'}
+                clearUser={clearUser}
+              />
             </>
           ) : (
-          <AnonymousNavBar />
-        )}
+            <AnonymousNavBar />
+          )}
         </Box>
       </Toolbar>
     </AppBar>

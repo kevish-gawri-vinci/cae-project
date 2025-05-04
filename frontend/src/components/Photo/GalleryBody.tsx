@@ -20,7 +20,8 @@ const GalleryBody = ({
 }: {
   handleGalleryClose: () => void;
 }) => {
-  const { setPhotoUrl, setPhotoFile, defaultSearchParam } = useContext(PhotoInputContext);
+  const { setPhotoUrl, setPhotoFile, defaultSearchParam } =
+    useContext(PhotoInputContext);
   const [photos, setPhotos] = useState<string[]>([]);
   const [emptyBodyText, setEmptyBodyText] = useState(
     'Veuillez rechercher une image',
