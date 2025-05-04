@@ -29,14 +29,16 @@ const BookingPage: React.FC = () => {
   const getNextTuesdayOrThursday = (): Dayjs => {
     const today = dayjs();
     let nextDate = today;
-
-    while (true) {
+    let x = 0;
+    while (x < 7) {
       nextDate = nextDate.add(1, 'day');
       const dayOfWeek = nextDate.day();
       if (dayOfWeek === 2 || dayOfWeek === 4) {
         return nextDate.startOf('day');
       }
+      x++;
     }
+    return today.startOf('day');
   };
   const defaultDate = getNextTuesdayOrThursday();
   const [pickupDate, setPickupDate] = useState<Dayjs>(defaultDate);
