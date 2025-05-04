@@ -113,6 +113,7 @@ test.describe("Batches", () => {
     await page.getByText("accepter").first().click();
     await page.getByText("Réception de lot").click();
     await page.reload();
+    await page.getByText(batchName).first().scrollIntoViewIfNeeded();
     await expect(page.getByText(batchName).first()).toBeVisible({ timeout: 60000 });
   });
 
