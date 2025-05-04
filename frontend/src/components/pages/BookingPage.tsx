@@ -144,7 +144,7 @@ const BookingPage: React.FC = () => {
               slotProps={{
                 textField: {
                   fullWidth: true,
-                  // inputProps: { 'data-testid': 'date-picker' },
+                  inputProps: { 'data-testid': 'date-picker' },
                 },
               }}
             />

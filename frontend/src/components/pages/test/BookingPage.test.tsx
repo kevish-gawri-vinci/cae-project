@@ -1,11 +1,11 @@
 import { describe, beforeEach, test, vi, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import BookingPage from '../BookingPage';
 import '@testing-library/jest-dom';
 import { BasketContext } from '../../../contexts/BasketContext.tsx';
 import { MemoryRouter } from 'react-router-dom';
 import { UserContext } from '../../../contexts/UserContext';
-import dayjs, { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 
 const mockFinalizeBasket = vi.fn().mockImplementation(async () => {
   return { success: true };
