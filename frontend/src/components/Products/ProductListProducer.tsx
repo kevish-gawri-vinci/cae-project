@@ -34,7 +34,6 @@ const ProductList: React.FC<ProductListProps> = ({
     );
   }
 
-
   return (
     <Box
       sx={{

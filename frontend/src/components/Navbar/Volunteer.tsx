@@ -1,10 +1,6 @@
 import { Box, Button, Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import {
-  Inventory as InventoryIcon
-} from '@mui/icons-material';
-
-
+import { Inventory as InventoryIcon } from '@mui/icons-material';
 
 const VolunteerNavbar = () => {
   const navigate = useNavigate();
@@ -13,17 +9,19 @@ const VolunteerNavbar = () => {
       label: 'Réception de lot',
       path: '/receptionBatch',
       icon: <InventoryIcon />,
-      testId: 'reception-batch'
-    }
+      testId: 'reception-batch',
+    },
   ];
 
   return (
-    <Box sx={{ 
-      display: 'flex',
-      alignItems: 'center',
-      gap: 1,
-      marginLeft: 'auto'
-    }}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1,
+        marginLeft: 'auto',
+      }}
+    >
       {navItems.map((item) => (
         <Tooltip key={item.path} title={item.label} arrow>
           <Button
@@ -38,9 +36,9 @@ const VolunteerNavbar = () => {
               borderRadius: '4px',
               '&:hover': {
                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                transform: 'translateY(-1px)'
+                transform: 'translateY(-1px)',
               },
-              transition: 'all 0.2s ease-in-out'
+              transition: 'all 0.2s ease-in-out',
             }}
             data-testid={item.testId}
           >

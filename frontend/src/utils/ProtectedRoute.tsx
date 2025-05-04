@@ -16,7 +16,7 @@ export const ProtectedRoute = ({
   const navigate = useNavigate();
   const { showErrorMessage } = useContext(AlertContext);
 
-  if (!authenticatedUser){
+  if (!authenticatedUser) {
     showErrorMessage('Vous devez vous connecter pour accéder cette page');
     navigate('/login');
     return;

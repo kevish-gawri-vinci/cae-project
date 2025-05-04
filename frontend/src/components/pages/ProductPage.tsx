@@ -51,8 +51,8 @@ const ProductPage = () => {
     const fetchBatches = async () => {
       const allBatches = await getMybatches('past');
       setSoldOutbatches(allBatches);
-    }
-    fetchBatches()
+    };
+    fetchBatches();
   }, [getMybatches]);
 
   useEffect(() => {
@@ -60,8 +60,8 @@ const ProductPage = () => {
     const fetchBatches = async () => {
       const allBatches = await getMybatches('active');
       setAvailablebatches(allBatches);
-    }
-    fetchBatches()
+    };
+    fetchBatches();
   }, [getMybatches]);
 
   useEffect(() => {
@@ -69,8 +69,8 @@ const ProductPage = () => {
     const fetchBatches = async () => {
       const allBatches = await getMybatches('all');
       setbatches(allBatches);
-    }
-    fetchBatches()
+    };
+    fetchBatches();
   }, [getMybatches]);
 
   const handleTabChange = (_event: React.SyntheticEvent, newIndex: number) => {

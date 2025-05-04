@@ -3,7 +3,6 @@ import { Button, Menu, MenuItem } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { Person2 } from '@mui/icons-material';
 
-
 const AuthenticatedUserButtons = ({
   clearUser,
   isCustomer,

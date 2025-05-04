@@ -1,5 +1,5 @@
 import { UserContext } from '../UserContext';
-import { UserContextType} from '../../types/types';
+import { UserContextType } from '../../types/types';
 import {
   ReservationBatch,
   ProductReservation,
@@ -39,7 +39,7 @@ const sampleProductReservation: ProductReservation = {
   productName: 'Test Product',
   unitPrice: 50,
   linePrice: 100,
-  unit: 'kg'
+  unit: 'kg',
 };
 
 const sampleUserContext: UserContextType = {
@@ -210,7 +210,9 @@ describe('getReservation', () => {
 
     await waitFor(() => {
       expect(getReservationsService).toHaveBeenCalledWith('fake-token');
-      expect(screen.getByText('Erreur lors de la récupération des réservations'));
+      expect(
+        screen.getByText('Erreur lors de la récupération des réservations'),
+      );
     });
   });
 });
@@ -288,7 +290,7 @@ describe('getReservationInfo', () => {
       );
       expect(
         screen.getByText(
-          'Erreur lors de la récupération des informations de réservation'
+          'Erreur lors de la récupération des informations de réservation',
         ),
       );
     });

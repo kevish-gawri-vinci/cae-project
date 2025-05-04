@@ -385,7 +385,7 @@ export const ReservationPage = () => {
                             weekday: 'long',
                             year: 'numeric',
                             month: 'long',
-                            day: 'numeric'
+                            day: 'numeric',
                           })}
                         </Typography>
                         <Typography
@@ -408,11 +408,13 @@ export const ReservationPage = () => {
           })}
         </List>
       </Paper>
-      <Dialog open={openDialog} onClose={() => {
-        handleCloseDialog();
-        setReservationToCancel(null);
-      }
-        }>
+      <Dialog
+        open={openDialog}
+        onClose={() => {
+          handleCloseDialog();
+          setReservationToCancel(null);
+        }}
+      >
         <DialogTitle>{"Annulation d'une réservation"}</DialogTitle>
         <DialogContent>
           <DialogContentText id="reservation-cancel-dialog-description">
@@ -425,7 +427,7 @@ export const ReservationPage = () => {
           <Button
             onClick={() => {
               setOpenDialog(false);
-              setReservationToCancel(null);             
+              setReservationToCancel(null);
             }}
             color="secondary"
           >

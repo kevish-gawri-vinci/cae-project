@@ -95,7 +95,7 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
         clearBasket();
       } else {
         const errorText = await response.text();
-        console.error(errorText)
+        console.error(errorText);
         throw new Error(errorText);
       }
     } catch (error) {
