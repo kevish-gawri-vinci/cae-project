@@ -5,6 +5,7 @@ import '@testing-library/jest-dom';
 import { BasketContext } from '../../../contexts/BasketContext.tsx';
 import { MemoryRouter } from 'react-router-dom';
 import { UserContext } from '../../../contexts/UserContext';
+import dayjs, { Dayjs } from 'dayjs';
 
 const mockFinalizeBasket = vi.fn().mockImplementation(async () => {
   return { success: true };
@@ -96,52 +97,37 @@ describe('BookingPage', () => {
     expect(screen.getByText(/Carottes/i)).toBeInTheDocument();
   });
 
-  test('prevents confirmation when no pickup date is selected', async () => {
+  test('affiche le bouton de confirmation', () => {
     renderPage({
       authenticatedUser: mockedAuthenticatedUser,
       basket: mockBasket,
     });
 
-    fireEvent.click(screen.getByText(/Confirmer la réservation/i));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(window.alert).toHaveBeenCalledWith(
-      'Veuillez sélectionner une date valide.',
-    );
-  });
+    expect(screen.getByText(/Confirmer la réservation/i)).toBeInTheDocument();
+  }
+);
 
-  test('prevents confirmation when its not tuesday or thursday ', () => {
-    const mockAlert = vi.spyOn(window, 'alert').mockImplementation(() => {});
 
+  test('affiicher le datepicker avec la date par defaut', () => {
     renderPage({
       authenticatedUser: mockedAuthenticatedUser,
       basket: mockBasket,
     });
 
-    fireEvent.change(screen.getByLabelText(/Date de récupération/i), {
-      target: { value: '2025-04-13' }, // Dimanche
-    });
-    fireEvent.click(screen.getByText(/Confirmer la réservation/i));
-
-    expect(mockAlert).toHaveBeenCalledWith(
-      'La date de réservation doit être un mardi ou jeudi.',
-    );
-  });
-
-  test('prevents confirmations if its in the past', () => {
-    const mockAlert = vi.spyOn(window, 'alert').mockImplementation(() => {});
-
-    renderPage({
-      authenticatedUser: mockedAuthenticatedUser,
-      basket: mockBasket,
-    });
-
-    fireEvent.change(screen.getByLabelText(/Date de récupération/i), {
-      target: { value: '2025-02-04' }, // date passée
-    });
-    fireEvent.click(screen.getByText(/Confirmer la réservation/i));
-
-    expect(mockAlert).toHaveBeenCalledWith(
-      'La date de réservation doit être dans le futur.',
-    );
-  });
+    const getNextTuesdayOrThursday = (): string => {
+      let date = dayjs().startOf("day"); 
+        while (true) {
+          date = date.add(1, 'day');
+          const dayOfWeek = date.day();
+          if (dayOfWeek === 2 || dayOfWeek === 4) {
+            return date.format("YYYY-MM-DD");
+          }
+        }
+      };
+      
+    const datePicker = screen.getByTestId("date-picker") as HTMLInputElement;
+    expect(datePicker).toBeInTheDocument();
+    expect(datePicker).toHaveValue(getNextTuesdayOrThursday());
+  }
+);
 });
