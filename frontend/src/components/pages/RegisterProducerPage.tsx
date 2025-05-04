@@ -10,16 +10,14 @@ import {
 } from '@mui/material';
 import './index.css';
 import { UserContext } from '../../contexts/UserContext';
+import { AlertContext } from '../../contexts/AlertContext';
 
 const RegisterProducerPage = () => {
   const navigate = useNavigate();
-  const { authenticatedUser, registerNewProducer } = useContext(UserContext);
-  if (authenticatedUser?.role != 'manager') {
-    navigate('/login');
-  }
+  const { registerNewProducer } = useContext(UserContext);
+  const { showSuccessMessage } = useContext(AlertContext);
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [isSuccessful, setIsSuccessful] = useState(false);
   const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
     {},
   );
@@ -164,7 +162,7 @@ const RegisterProducerPage = () => {
     console.log('Utilisateur enregistré:', userData);
     try {
       await registerNewProducer(userData);
-      setIsSuccessful(true);
+      showSuccessMessage('Producteur crée avec succès');
       setTimeout(() => {
         navigate('/');
       }, 2000);
@@ -371,15 +369,6 @@ const RegisterProducerPage = () => {
               >
                 Créer le compte
               </Button>
-              {isSuccessful && (
-                <Alert
-                  severity="success"
-                  sx={{ mt: 2 }}
-                  data-testid="success-alert"
-                >
-                  Compte producteur créé avec succès !
-                </Alert>
-              )}
               {error && (
                 <Alert severity="error" sx={{ mt: 2 }}>
                   <Typography sx={{ whiteSpace: 'pre-line' }}>

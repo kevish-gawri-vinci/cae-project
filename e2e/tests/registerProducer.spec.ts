@@ -69,7 +69,7 @@ test.describe("RegisterProducerPage", () => {
     await disconnect(page);
     await goFromHomePageToLoginPage(page);
     await loginWith(page, userData.email, userData.password);
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/productPage");
   });
 
   test("TC2.1: Should NOT register with empty fields (except title & lastName)", async ({ page }) => {

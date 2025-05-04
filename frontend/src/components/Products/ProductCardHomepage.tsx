@@ -175,7 +175,11 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
             >
               Ajouter au panier
             </Button>
-            {error.length == 0 ? <></> : <Alert severity='error'>{error}</Alert>}
+            {error.length == 0 ? (
+              <></>
+            ) : (
+              <Alert severity="error">{error}</Alert>
+            )}
           </>
         )}
       </CardContent>

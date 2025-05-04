@@ -28,7 +28,7 @@ test.describe("bookProduct", () => {
       await page.getByTestId("basket-icon").click();
       await page.getByTestId("Finaliser la réservation").click();
       await expect(page).toHaveURL("/booking");
-      await page.fill('[data-testid="date-picker"] input', pickingDateTrue);
+      await page.fill('input[name="retrievalDate"]', pickingDateTrue);
       await page.mouse.click(0, 0);
       await page.getByText("Confirmer la réservation").click();
       await page.mouse.click(0, 0)
@@ -42,7 +42,7 @@ test.describe("bookProduct", () => {
       await page.getByTestId("Finaliser la réservation").click();
       await expect(page).toHaveURL("/booking");
   
-      await page.fill('[data-testid="date-picker"] input', pickingDateFalse);
+      await page.fill('input[name="retrievalDate"]', pickingDateFalse);
       await page.mouse.click(0, 0);
       await page.getByText("Confirmer la réservation").click();
   

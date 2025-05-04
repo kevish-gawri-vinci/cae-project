@@ -242,6 +242,9 @@ class ReservationServiceTest {
 
         Product product = new Product();
         product.setName(productName);
+        Unit unit = new Unit();
+        unit.setUnit("kg");
+        product.setUnit(unit);
         batch.setProduct(product);
 
         ProductReservation productReservation = new ProductReservation();
