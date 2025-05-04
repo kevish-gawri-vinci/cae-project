@@ -28,9 +28,9 @@ const ReceptionBatchPage = () => {
     setBatches((prevBatches) => prevBatches.filter((batch) => batch.id !== id));
   };
 
-  const handleDeliverBatch = (id: number) => {
+  const handleDeliverBatch = async (id: number)  => {
     try {
-      deliveredBatch(id);
+      await deliveredBatch(id);
       const productName = batches.find((b) => b.id == id)?.name;
       showSuccessMessage(
         productName

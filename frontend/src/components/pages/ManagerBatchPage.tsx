@@ -121,15 +121,6 @@ const ManagerBatchPage = () => {
     fetchBatches();
   }, [isReady, getProposedBatches]);
 
-  useEffect(() => {
-    const fetchBatches = async () => {
-      const allBatches = await getProposedBatches();
-      if (allBatches) {
-        setBatches(allBatches);
-      }
-    };
-    fetchBatches();
-  }, [isReady, getProposedBatches]);
 
   if (!authenticatedUser) {
     return (

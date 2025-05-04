@@ -33,11 +33,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
   const [displayedImage, setDipslayedImage] = useState<File | string>('');
   const [error, setError] = useState<string | null>(null);
 
-  const handleImageSubmit = () => {
+  const handleImageSubmit = async () => {
     setShowImage(false);
     if (photoUrl.length > 0 && !photoFile) {
       try {
-        updateImage(batch.id, photoUrl);
+        await updateImage(batch.id, photoUrl);
         setDipslayedImage(photoUrl);
         showSuccessMessage('Image mise à jour avec succès !');
       } catch (e) {
@@ -45,7 +45,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
       }
     } else if (photoUrl.length == 0 && photoFile) {
       try {
-        uploadNewImage(batch.id, photoFile);
+        await uploadNewImage(batch.id, photoFile);
         setDipslayedImage(photoFile);
         showSuccessMessage('Image mise à jour avec succès !');
       } catch (e) {
