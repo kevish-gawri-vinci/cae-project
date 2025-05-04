@@ -19,14 +19,16 @@ const AlertProvider = ({ children }: { children: ReactNode }) => {
   const [severity, setSeverity] = useState<AlertColor | undefined>(undefined);
 
   const showSuccessMessage = (msg: string) => {
+    setOpen(false);
     setMessage(msg);
-    setOpen(true);
+    setTimeout(() => setOpen(true), 100);
     setSeverity('success');
   };
 
   const showErrorMessage = (msg: string) => {
+    setOpen(false);
     setMessage(msg);
-    setOpen(true);
+    setTimeout(() => setOpen(true), 100);
     setSeverity('error');
   };
 
@@ -46,7 +48,12 @@ const AlertProvider = ({ children }: { children: ReactNode }) => {
           },
         }}
       >
-        <Alert severity={severity} onClose={handleClose} sx={{ width: '100%' }}>
+        <Alert
+          severity={severity}
+          onClose={handleClose}
+          sx={{ width: '100%' }}
+          data-testid="success-alert"
+        >
           {message}
         </Alert>
       </Snackbar>

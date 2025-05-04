@@ -11,13 +11,14 @@ import {
 import { UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
 import './index.css';
+import { AlertContext } from '../../contexts/AlertContext';
 
 const RegisterPage = () => {
   const { registerUser }: UserContextType = useContext(UserContext);
   const navigate = useNavigate();
+  const { showSuccessMessage } = useContext(AlertContext);
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [isSuccessful, setIsSuccessful] = useState(false);
   const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
     {},
   );
@@ -143,14 +144,13 @@ const RegisterPage = () => {
     console.log('Utilisateur enregistré:', userData);
     try {
       await registerUser(userData);
-      setIsSuccessful(true);
+      showSuccessMessage('Compte crée avec succès');
       setTimeout(() => {
         navigate('/login');
       }, 5000);
     } catch (error) {
       console.error("Erreur lors de l'inscription :", error);
       setError(true);
-      setIsSuccessful(false);
       setErrorMessage(String(error));
     }
   };
@@ -341,15 +341,6 @@ const RegisterPage = () => {
               >
                 Créer le compte
               </Button>
-              {isSuccessful && (
-                <Alert
-                  severity="success"
-                  sx={{ mt: 2 }}
-                  data-testid="success-alert"
-                >
-                  Compte créé avec succès !
-                </Alert>
-              )}
               {error && (
                 <Alert severity="error" sx={{ mt: 2 }}>
                   <Typography sx={{ whiteSpace: 'pre-line' }}>

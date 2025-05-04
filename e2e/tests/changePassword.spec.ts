@@ -70,6 +70,6 @@ test.describe("Formulaire de changement de mot de passe", () => {
 
   test("TC1.7 : L'utilisateur peut changer son mot de passe avec succès", async ({ page }) => {
     await changePassword(page, initialPassword, newPassword, newPassword);
-    await expect(page.getByTestId('success-alert')).toBeVisible();
+    await expect(page.getByTestId('success-alert')).toHaveText('Mot de passe changé avec succès');
   });
 });

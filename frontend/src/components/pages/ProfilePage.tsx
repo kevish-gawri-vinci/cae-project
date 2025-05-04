@@ -12,6 +12,7 @@ import {
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType, Profile } from '../../types/types';
 import PasswordForm from '../ProfilePage/PasswordForm';
+import { AlertContext } from '../../contexts/AlertContext';
 
 const OutlinedButton = styled(Button)(({ theme }) => ({
   borderRadius: 20,
@@ -24,11 +25,12 @@ const OutlinedButton = styled(Button)(({ theme }) => ({
 const ProfilePage = () => {
   const { authenticatedUser, changePassword, isReady, getProfile } =
     useContext<UserContextType>(UserContext);
+  const { showSuccessMessage } = useContext(AlertContext);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [user, setUser] = useState<Profile | null>(null);
-  const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     if (!isReady) {
@@ -91,8 +93,7 @@ const ProfilePage = () => {
     try {
       await changePassword(currentPassword, newPassword);
       setShowPasswordForm(false);
-      setSuccessMessage('Mot de passe changé avec succès');
-      setTimeout(() => setSuccessMessage(''), 3000);
+      showSuccessMessage('Mot de passe changé avec succès');
     } catch (error) {
       console.error('Erreur lors du changement de mot de passe:', error);
       setError(
@@ -105,16 +106,6 @@ const ProfilePage = () => {
       );
     }
   };
-
-  if (!authenticatedUser) {
-    return (
-      <Container maxWidth="sm">
-        <Typography align="center">
-          Vous devez être connecté pour accéder à cette page.
-        </Typography>
-      </Container>
-    );
-  }
 
   return (
     <Container maxWidth="sm">
@@ -154,18 +145,13 @@ const ProfilePage = () => {
           </Box>
         </Box>
       </Paper>
-      {successMessage && (
-        <Alert severity="success" sx={{ mt: 2 }} data-testid="success-alert">
-          {successMessage}
-        </Alert>
-      )}
 
       {showPasswordForm && (
         <Paper elevation={0} sx={{ p: 3, mt: 4 }}>
           {authenticatedUser && (
             <PasswordForm onSubmit={handleChangePassword} />
           )}
-          {error.length == 0 ? <></> : <Alert severity='error'>{error}</Alert>}
+          {error.length == 0 ? <></> : <Alert severity="error">{error}</Alert>}
         </Paper>
       )}
     </Container>

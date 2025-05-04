@@ -10,13 +10,15 @@ import {
 } from '@mui/material';
 import './index.css';
 import { UserContext } from '../../contexts/UserContext';
+import { AlertContext } from '../../contexts/AlertContext';
 
 const RegisterManagerPage = () => {
   const navigate = useNavigate();
   const { authenticatedUser, registerNewManager } = useContext(UserContext);
+  const { showSuccessMessage } = useContext(AlertContext);
+
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [isSuccessful, setIsSuccessful] = useState(false);
   const [errorFields, setErrorFields] = useState<{ [key: string]: boolean }>(
     {},
   );
@@ -153,14 +155,13 @@ const RegisterManagerPage = () => {
         throw new Error('User token is missing.');
       }
       await registerNewManager(userData);
-      setIsSuccessful(true);
+      showSuccessMessage('Gestionnaire crée avec succès !');
       setTimeout(() => {
         navigate('/');
       }, 2000);
     } catch (error) {
       console.error("Erreur lors de l'inscription :", error);
       setError(true);
-      setIsSuccessful(false);
       setErrorMessage(String(error));
     }
   };
@@ -350,15 +351,6 @@ const RegisterManagerPage = () => {
               >
                 Créer le compte
               </Button>
-              {isSuccessful && (
-                <Alert
-                  severity="success"
-                  sx={{ mt: 2 }}
-                  data-testid="success-alert"
-                >
-                  Compte gestionnaire créé avec succès !
-                </Alert>
-              )}
               {error && (
                 <Alert severity="error" sx={{ mt: 2 }}>
                   <Typography sx={{ whiteSpace: 'pre-line' }}>
