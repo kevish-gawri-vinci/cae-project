@@ -14,6 +14,8 @@ import be.vinci.ipl.cae.models.entities.ProductReservation;
 import be.vinci.ipl.cae.models.entities.ProductReservationId;
 import be.vinci.ipl.cae.models.entities.Reservation;
 import be.vinci.ipl.cae.models.entities.ReservationStatus;
+import be.vinci.ipl.cae.models.entities.Sale;
+import be.vinci.ipl.cae.models.entities.SaleLine;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.BatchStatusRepository;
@@ -38,6 +40,7 @@ public class ReservationService {
   private final UserRepository userRepository;
   private final ReservationStatusRepository reservationStatusRepository;
   private final BatchStatusRepository batchStatusRepository;
+  private final SaleService saleService;
 
   /**
    * Constructor of the service.
@@ -53,7 +56,7 @@ public class ReservationService {
                             BatchRepository batchRepository, BatchService batchService,
                             UserRepository userRepository,
                             ReservationStatusRepository reservationStatusRepository,
-                            BatchStatusRepository batchStatusRepository) {
+                            BatchStatusRepository batchStatusRepository, SaleService saleService) {
     this.reservationRepository = reservationRepository;
     this.productReservationRepository = productReservationRepository;
     this.batchRepository = batchRepository;
@@ -61,6 +64,7 @@ public class ReservationService {
     this.userRepository = userRepository;
     this.reservationStatusRepository = reservationStatusRepository;
     this.batchStatusRepository = batchStatusRepository;
+    this.saleService = saleService;
   }
 
   /**
@@ -75,7 +79,6 @@ public class ReservationService {
     // Total price calculation
     List<ReservationProductLine> products = details.getProducts();
     for (ReservationProductLine product : products) {
-
       Batch batch = getBatchById(product.getId(), reservation);
       // Check if batch is in sale
       if (!checkIfBatchInSale(batch)) {
@@ -98,7 +101,6 @@ public class ReservationService {
       productReservationRepository.save(productReservation);
       // Update quantities in batch
       batch = updateQuantities(lineQuantity, batch);
-
       batchRepository.save(batch);
     }
     reservation.setTotalPrice(totalPrice);
@@ -156,7 +158,6 @@ public class ReservationService {
     return batchRepository.findById(id)
         .orElseThrow(() -> {
           reservationRepository.delete(reservation);
-          //TODO CHANGE FOR ITERATION 3
           return new ResourceNotFoundException();
         });
   }
@@ -165,7 +166,6 @@ public class ReservationService {
 
     if (quantity > batch.getAvailableQuantity()) {
       return -1;
-      //throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant.");
     }
 
     return quantity;
@@ -281,7 +281,7 @@ public class ReservationService {
    * @param id id of the reservation
    * @param customer customer making the request
    */
-  public void cancelOneReservation(Long id, User customer) {
+  public void cancelMyReservation(Long id, User customer) {
     Reservation r = reservationRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException());
 
@@ -291,7 +291,12 @@ public class ReservationService {
     if (!"created".equals(r.getStatus().getStatus())) {
       throw new InvalidStatusException();
     }
-    ReservationStatus status = getReservationStatus("canceled");
+
+    cancelOrAbandonOneReservation(r, "canceled");
+  }
+
+  private void cancelOrAbandonOneReservation(Reservation r, String newStatus) {
+    ReservationStatus status = getReservationStatus(newStatus);
     r.setStatus(status);
 
     List<ProductReservation> productReservations =
@@ -306,5 +311,61 @@ public class ReservationService {
       batchRepository.save(b);
     });
     reservationRepository.save(r);
+  }
+
+
+  /**
+   * Marks a reservation as abandoned.
+   * @param resId said reservation
+   */
+  public void abandonReservation(Long resId) {
+    Reservation r = reservationRepository.findById(resId)
+        .orElseThrow(() -> new ResourceNotFoundException());
+    cancelOrAbandonOneReservation(r, "abandoned");
+  }
+
+  /**
+   * Marks a reservation as retrieved.
+   * @param resId reservation id
+   */
+  public void markReservationAsRetrieved(Long resId) {
+    Reservation r = reservationRepository.findById(resId)
+        .orElseThrow(() -> new ResourceNotFoundException());
+
+    String rawStatus = r.getStatus().getStatus();
+
+    if (!"created".equals(rawStatus)) {
+      throw new InvalidStatusException("La réservation ne peut pas être marquée comme récupérée.");
+    }
+
+    completeReservation(r);
+  }
+
+  private void completeReservation(Reservation reservation) {
+    // Save the sale
+    Sale sale = saleService.initiateSale();
+    // Get the products of the reservation
+    List<ProductReservation> products =
+        productReservationRepository.findAllByReservation(reservation);
+
+    if (products.isEmpty()) {
+      throw new ResourceNotFoundException("Aucun produit trouvé");
+    }
+
+    for (int x = 0; x < products.size(); x++) {
+      ProductReservation pr = products.get(x);
+      saleService.createSaleLine(pr.getBatch(), sale, pr.getQuantity(), pr.getPrice());
+      // Update batch quantities
+      Batch b = pr.getBatch();
+      b.setReservedQuantity(b.getReservedQuantity() - pr.getQuantity());
+      b.setSoldQuantity(b.getSoldQuantity() + pr.getQuantity());
+      batchRepository.save(b);
+    }
+
+    // Update the reservation status
+    reservation.setStatus(getReservationStatus("retrieved"));
+    reservationRepository.save(reservation);
+    // Save the sale total price
+    saleService.saveSale(reservation.getTotalPrice(), sale);
   }
 }

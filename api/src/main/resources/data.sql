@@ -108,7 +108,9 @@ VALUES
     -- carotte
     (24, 'https://projetcaegroup04.blob.core.windows.net/dev/carrot-1077298_640.jpg'),
     --chou-fleur
-    (25,'https://projetcaegroup04.blob.core.windows.net/dev/cauliflower-1465732_1280.jpg');
+    (25,'https://projetcaegroup04.blob.core.windows.net/dev/cauliflower-1465732_1280.jpg'),
+    --limonade
+    (18, 'https://projetcaegroup04.blob.core.windows.net/dev/8f465766-5d02-45ed-9c85-bfaa86358122');
 
 -- Insert batches
 --TODO UPDATE PHOTO ACCORDING TO THE BATCH
