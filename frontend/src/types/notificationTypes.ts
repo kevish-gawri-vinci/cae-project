@@ -6,7 +6,7 @@ interface Notification {
     message: string;
     reason: string;
     dateTime: string;
-    read: boolean;
+    isRead: boolean;
     }
 
 interface NotificationContextType {

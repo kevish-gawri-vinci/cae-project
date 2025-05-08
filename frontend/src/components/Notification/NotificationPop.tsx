@@ -18,13 +18,14 @@ import {
 } from '@mui/material';
 import CircleNotificationsIcon from '@mui/icons-material/CircleNotifications';
 
-const notificationPop = () => {
+const NotificationPop = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const { isReady } = useContext<UserContextType>(UserContext);
   const { getNotifications, markAsRead } =
     useContext<NotificationContextType>(NotificationContext);
   const navigate = useNavigate();
+  const [notificationLenght, setNotificationLength] = useState(0);
 
   useEffect(() => {
     if (!isReady) {
@@ -40,6 +41,9 @@ const notificationPop = () => {
         console.log('Fetching notifications...');
         const notificationsData = await getNotifications();
         setNotifications(notificationsData);
+        setNotificationLength(
+          notificationsData.filter((n) => !n.isRead).length,
+        );
       } catch (error) {
         console.error(
           'Erreur lors de la récupération des notifications:',
@@ -49,10 +53,6 @@ const notificationPop = () => {
     };
     fetchNotifications();
   }, [getNotifications]);
-
-  const unreadNotifications = notifications.filter(
-    (notification) => !notification.read,
-  ).length;
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
@@ -65,6 +65,10 @@ const notificationPop = () => {
 
   const handleNotificationClick = (notification: Notification) => {
     markAsRead(notification.id);
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === notification.id ? { ...n, read: true } : n)),
+    );
+    setNotificationLength((prev) => Math.max(prev - 1, 0));
     navigate('/notification');
     handleCloseNotification();
   };
@@ -77,7 +81,7 @@ const notificationPop = () => {
         sx={{ marginLeft: 'auto' }}
         data-testid="notification-icon"
       >
-        <Badge badgeContent={unreadNotifications} color="error">
+        <Badge badgeContent={notificationLenght} color="error">
           <CircleNotificationsIcon fontSize="large" sx={{ color: 'green' }} />
         </Badge>
       </IconButton>
@@ -122,7 +126,7 @@ const notificationPop = () => {
                   padding: 1.5,
                   borderBottom: '1px solid #f0f0f0',
                   cursor: 'pointer',
-                  backgroundColor: notification.read ? 'inherit' : '#f8f9fa',
+                  backgroundColor: notification.isRead ? 'inherit' : '#f8f9fa',
                   '&:hover': {
                     backgroundColor: '#f0f0f0',
                   },
@@ -139,15 +143,15 @@ const notificationPop = () => {
                   <Typography
                     variant="subtitle2"
                     sx={{
-                      fontWeight: notification.read ? 'normal' : 'bold',
-                      color: notification.read
+                      fontWeight: notification.isRead ? 'normal' : 'bold',
+                      color: notification.isRead
                         ? 'text.secondary'
                         : 'text.primary',
                     }}
                   >
                     {notification.reason}
                   </Typography>
-                  {!notification.read && (
+                  {!notification.isRead && (
                     <Box
                       sx={{
                         width: 8,
@@ -179,4 +183,4 @@ const notificationPop = () => {
     </>
   );
 };
-export default notificationPop;
+export default NotificationPop;

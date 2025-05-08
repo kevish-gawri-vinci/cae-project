@@ -7,7 +7,7 @@ interface NotificationProps {
 }
 const OneNotification: React.FC<NotificationProps> = ({ notification }) => {
   console.log('Notification:', notification);
-  
+
   return (
     <Paper sx={{ p: 3, height: '100%' }} elevation={3}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
