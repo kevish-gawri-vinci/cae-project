@@ -135,6 +135,9 @@ const HomePage = () => {
             </Typography>
           </CardContent>
         </Card>
+        <br />
+        <br />
+        <br />
       </Box>
     </Container>
   );
