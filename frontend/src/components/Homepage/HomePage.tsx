@@ -137,7 +137,6 @@ const HomePage = () => {
         </Card>
         <br />
         <br />
-        <br />
       </Box>
     </Container>
   );
