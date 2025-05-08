@@ -8,6 +8,7 @@ import { BasketContextProvider } from '../../contexts/BasketContext';
 import { BatchContextProvider } from '../../contexts/BatchContext';
 import { ReservationContextProvider } from '../../contexts/ReservationContext';
 import { AlertProvider } from '../../contexts/AlertContext';
+import { NotificationContextProvider } from '../../contexts/NotificationContext';
 
 const App = () => {
   return (
@@ -15,6 +16,7 @@ const App = () => {
       <BatchContextProvider>
         <BasketContextProvider>
           <ReservationContextProvider>
+          <NotificationContextProvider>
             <AlertProvider>
               <Box
                 sx={{
@@ -37,6 +39,7 @@ const App = () => {
                 <Footer />
               </Box>
             </AlertProvider>
+          </NotificationContextProvider>
           </ReservationContextProvider>
         </BasketContextProvider>
       </BatchContextProvider>

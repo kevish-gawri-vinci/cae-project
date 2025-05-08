@@ -170,4 +170,3 @@ VALUES
 INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
 VALUES
     (6, 9, 4, 3.6);
-

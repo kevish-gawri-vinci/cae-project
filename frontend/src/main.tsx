@@ -23,6 +23,7 @@ import ManagerBatchPage from './components/pages/ManagerBatchPage.tsx';
 import ReceptionBatchPage from './components/pages/ReceptionBatch.tsx';
 import { ReservationPage } from './components/pages/ReservationPage.tsx';
 import { ProtectedRoute } from './utils/ProtectedRoute.tsx';
+import NotificationPage from './components/pages/NotificationPage.tsx';
 
 const router = createBrowserRouter([
   {
@@ -131,6 +132,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: 'notification',
+        element: (
+          <ProtectedRoute allowedRoles={['producer']}>
+            <NotificationPage />
+          </ProtectedRoute>
+        ),
+      }
     ],
   },
 ]);

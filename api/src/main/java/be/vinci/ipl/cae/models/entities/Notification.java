@@ -7,6 +7,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+
+import java.time.LocalDate;
 import java.util.Date;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -35,7 +37,7 @@ public class Notification {
   private String reason;
 
   @Column(name = "date_time", nullable = false)
-  private Date dateTime;
+  private LocalDate dateTime;
 
   @Column(name = "is_read", nullable = false)
   private boolean isRead;

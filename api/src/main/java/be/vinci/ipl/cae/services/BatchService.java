@@ -12,25 +12,18 @@ import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.BatchStatus;
 import be.vinci.ipl.cae.models.entities.Manager;
-import be.vinci.ipl.cae.models.entities.Notification;
 import be.vinci.ipl.cae.models.entities.Photo;
 import be.vinci.ipl.cae.models.entities.Producer;
 import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.models.entities.ProductType;
 import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.repositories.BatchRepository;
-import be.vinci.ipl.cae.repositories.ManagerRepository;
-import be.vinci.ipl.cae.repositories.NotificationRepository;
-import be.vinci.ipl.cae.repositories.PhotoRepository;
-import be.vinci.ipl.cae.repositories.ProducerRepository;
-import be.vinci.ipl.cae.repositories.ProductRepository;
-import be.vinci.ipl.cae.repositories.ProductTypeRepository;
-import be.vinci.ipl.cae.repositories.UnitRepository;
+import be.vinci.ipl.cae.repositories.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -49,7 +42,7 @@ public class BatchService {
   private final PhotoRepository photoRepository;
   private final PhotoService photoService;
   private final ManagerRepository managerRepository;
-  private final NotificationRepository notificationRepository;
+  private final NotificationService notificationService;
 
   /**
    * Constructor of BatchService.
@@ -65,7 +58,7 @@ public class BatchService {
       PhotoRepository photoRepository,
       PhotoService photoService,
       ManagerRepository managerRepository,
-      NotificationRepository notificationRepository) {
+      NotificationService notificationService) {
     this.producerRepository = producerRepository;
     this.batchRepository = batchRepository;
     this.productRepository = productRepository;
@@ -74,7 +67,7 @@ public class BatchService {
     this.photoRepository = photoRepository;
     this.photoService = photoService;
     this.managerRepository = managerRepository;
-    this.notificationRepository = notificationRepository;
+    this.notificationService = notificationService;
   }
 
   /**
@@ -261,7 +254,13 @@ public class BatchService {
     return list;
   }
 
-  private InSaleBatchDto buildInSaleBatch(Batch batch) {
+  /**
+   * build a InSaleBatchDto of batch
+   *
+   * @param batch of inSaleBatchDto
+   * @return InSaleBatchDto
+   */
+  public InSaleBatchDto buildInSaleBatch(Batch batch) {
     InSaleBatchDto inSaleBatch = new InSaleBatchDto();
     inSaleBatch.setName(batch.getProduct().getName());
     inSaleBatch.setDescription(batch.getProduct().getDescription());
@@ -294,7 +293,7 @@ public class BatchService {
     batch.setApprovedBy(manager);
 
     if ("refused".equals(newStatus) && reason != null) {
-      createNotification(batch, reason);
+      notificationService.createNotification(batch,reason,"Batch refusé");
     }
     batchRepository.save(batch);
   }
@@ -321,16 +320,6 @@ public class BatchService {
    */
   public void refuseBatch(Long id, Long requesterId, String reason) {
     updateBatchStatus(id, requesterId, "refused", reason);
-  }
-
-  private void createNotification(Batch batch, String reason) {
-    Notification notification = new Notification();
-    notification.setBatch(batch);
-    notification.setMessage("batch refuser");
-    notification.setReason(reason);
-    notification.setDateTime(new Date());
-    notification.setRead(false);
-    notificationRepository.save(notification);
   }
 
   /**
