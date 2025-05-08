@@ -57,6 +57,8 @@ const HomePage = () => {
 
   return (
     <Container sx={{ marginTop: '20px' }}>
+      <Carrousel batches={recentBatchs} />
+
       <Stack direction="row" spacing={2} alignItems="center">
         <FormControl fullWidth>
           <InputLabel id="select-product-type" color="secondary">
@@ -97,8 +99,6 @@ const HomePage = () => {
           }}
         />
       </Stack>
-
-      <Carrousel batches={recentBatchs} />
 
       <Grid container spacing={2} sx={{ marginTop: 2 }}>
         {filteredProducts.length > 0 ? (
