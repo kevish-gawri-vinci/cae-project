@@ -4,7 +4,9 @@ import java.util.List;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
+/**
+ * DTO of ProductSale for dashboard sales.
+ */
 @Data
 @NoArgsConstructor
 public class ProductSale {

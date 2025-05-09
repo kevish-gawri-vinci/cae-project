@@ -1,7 +1,6 @@
 package be.vinci.ipl.cae.repositories;
 
 import be.vinci.ipl.cae.models.entities.Product;
-import be.vinci.ipl.cae.models.entities.Sale;
 import be.vinci.ipl.cae.models.entities.SaleLine;
 import java.util.Date;
 import java.util.List;
@@ -13,14 +12,27 @@ import org.springframework.stereotype.Repository;
  * Repository for the SaleLine entity.
  */
 @Repository
+@SuppressWarnings("PMD.MethodNamingConventions")
 public interface SaleLineRepository extends CrudRepository<SaleLine, Long> {
-  List<SaleLine> findAll();
 
-  List<SaleLine> findAllBySale(Sale sale);
-
+  /**
+   * Retrieves sale lines for a specific product via the batch.
+   *
+   * @param product the product to filter by
+   * @return list of sale lines linked to the product
+   */
   List<SaleLine> findSaleLinesByBatch_Product(Product product);
 
-  List<SaleLine> findSaleLinesBySale_DateTimeBetween(Date start, Date end);
-
-  List<SaleLine> findSaleLinesByBatch_ProductAndSale_DateTimeBetween(Product product, Date start, Date end);
+  /**
+   * Retrieves sale lines for a given product and date range.
+   *
+   * @param product the product to filter by
+   * @param start   start date (inclusive)
+   * @param end     end date (inclusive)
+   * @return list of sale lines matching the product and date range
+   */
+  List<SaleLine> findSaleLinesByBatch_ProductAndSale_DateTimeBetween(
+      Product product,
+      Date start,
+      Date end);
 }

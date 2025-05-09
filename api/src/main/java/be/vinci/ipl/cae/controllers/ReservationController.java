@@ -87,6 +87,7 @@ public class ReservationController {
 
   /**
    * Post endpoint to complete the reservation and mark is as retrieved.
+   *
    * @param id id of the reservation
    */
   @PostMapping("/{id}/retrieve")
@@ -97,6 +98,7 @@ public class ReservationController {
 
   /**
    * Post endpoint to abandon a reservation.
+   *
    * @param id id of the reservation
    */
   @PostMapping("/{id}/abandon")

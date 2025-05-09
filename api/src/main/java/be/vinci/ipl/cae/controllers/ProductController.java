@@ -4,8 +4,8 @@ import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.dtos.ProductSale;
 import be.vinci.ipl.cae.services.ProductService;
 import jakarta.validation.constraints.NotBlank;
-import java.util.List;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -66,6 +66,13 @@ public class ProductController {
     return productService.searchProductsByName(name);
   }
 
+  /**
+   * Fetches the sales in the year (if present) or all time.
+   *
+   * @param id id of the product
+   * @param year filter parameter of year, optionnal
+   * @return product sale object containing sales by months.
+   */
   @GetMapping("/{id}/sales")
   @PreAuthorize("hasRole('ROLE_MANAGER')")
   public ProductSale getSalesForProduct(

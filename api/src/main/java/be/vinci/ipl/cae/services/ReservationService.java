@@ -15,7 +15,6 @@ import be.vinci.ipl.cae.models.entities.ProductReservationId;
 import be.vinci.ipl.cae.models.entities.Reservation;
 import be.vinci.ipl.cae.models.entities.ReservationStatus;
 import be.vinci.ipl.cae.models.entities.Sale;
-import be.vinci.ipl.cae.models.entities.SaleLine;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.BatchStatusRepository;
@@ -316,6 +315,7 @@ public class ReservationService {
 
   /**
    * Marks a reservation as abandoned.
+   *
    * @param resId said reservation
    */
   public void abandonReservation(Long resId) {
@@ -326,6 +326,7 @@ public class ReservationService {
 
   /**
    * Marks a reservation as retrieved.
+   *
    * @param resId reservation id
    */
   public void markReservationAsRetrieved(Long resId) {
@@ -352,8 +353,7 @@ public class ReservationService {
       throw new ResourceNotFoundException("Aucun produit trouvé");
     }
 
-    for (int x = 0; x < products.size(); x++) {
-      ProductReservation pr = products.get(x);
+    for (ProductReservation pr : products) {
       saleService.createSaleLine(pr.getBatch(), sale, pr.getQuantity(), pr.getPrice());
       // Update batch quantities
       Batch b = pr.getBatch();

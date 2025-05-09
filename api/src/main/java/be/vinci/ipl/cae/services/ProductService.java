@@ -1,30 +1,23 @@
 package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
-import be.vinci.ipl.cae.models.dtos.ProductSale;
 import be.vinci.ipl.cae.models.dtos.MonthlySale;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
+import be.vinci.ipl.cae.models.dtos.ProductSale;
 import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.models.entities.Sale;
 import be.vinci.ipl.cae.models.entities.SaleLine;
 import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.ProductRepository;
-import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.SaleLineRepository;
 import be.vinci.ipl.cae.repositories.SaleRepository;
-import be.vinci.ipl.cae.repositories.UnitRepository;
-
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 
 /**
@@ -83,65 +76,6 @@ public class ProductService {
         .orElse(new ArrayList<>());
   }
 
-  private List<ProductSale> buildProductSales(List<SaleLine> saleLines) {
-//    ProductSale productSale = new ProductSale();
-    List<ProductSale> responseList = new ArrayList<>();
-    for (SaleLine saleLine : saleLines) {
-      Batch batch = saleLine.getBatch();
-      Product product = batch.getProduct();
-      Sale sale = saleLine.getSale();
-      Calendar calendar = Calendar.getInstance();
-      calendar.setTime(sale.getDateTime());
-      int month = calendar.get(Calendar.MONTH) + 1;
-      int year = calendar.get(Calendar.YEAR);
-
-      // Find the product in the response list, if not found create new
-      ProductSale productSale = responseList.stream()
-          .filter(p -> p.getProductId() == product.getId())
-          .findFirst()
-          .orElseGet(() -> {
-            ProductSale ps = new ProductSale();
-            ps.setProductId(product.getId());
-            ps.setProductName(product.getName());
-            ps.setMonthlySales(new ArrayList<>());
-            responseList.add(ps);
-            return ps;
-          });
-
-      // Find the monthly sale of month + year, create a new otherwise
-      List<MonthlySale> monthlySales = productSale.getMonthlySales();
-      MonthlySale monthlySale = monthlySales.stream()
-          .filter(ms -> ms.getYear() == year && ms.getMonth() == month)
-          .findFirst()
-          .orElseGet(() -> {
-            MonthlySale ms = new MonthlySale();
-            ms.setYear(year);
-            ms.setMonth(month);
-            ms.setTotalSales(0);
-            ms.setSoldQuantity(0);
-            ms.setTotalNumberOfSales(0);
-            ms.setAvgUnitPrice(0);
-            ms.setReceivedQuantity(0);
-            monthlySales.add(ms);
-            return ms;
-          });
-
-      // Update the monthly sales
-      monthlySale.setTotalSales(monthlySale.getTotalSales() + saleLine.getLinePrice());
-      monthlySale.setSoldQuantity(monthlySale.getSoldQuantity() + saleLine.getQuantity());
-      monthlySale.setTotalNumberOfSales(monthlySale.getTotalNumberOfSales() + 1);
-      monthlySale.setAvgUnitPrice(monthlySale.getTotalSales() / monthlySale.getSoldQuantity());
-
-      // Update received quantity
-      LocalDate deliveryDate = batch.getDeliveryDate();
-      if (deliveryDate.getYear() == year && deliveryDate.getMonthValue() == month) {
-        int receivedQty = batch.getAvailableQuantity() + batch.getReservedQuantity() + batch.getSoldQuantity();
-        monthlySale.setReceivedQuantity(monthlySale.getReceivedQuantity() + receivedQty);
-      }
-    }
-    return responseList;
-  }
-
   private ProductSale buildProductSale(Product product) {
     ProductSale productSale = new ProductSale();
     productSale.setProductName(product.getName());
@@ -150,31 +84,33 @@ public class ProductService {
     return productSale;
   }
 
+  private MonthlySale findOrCreate(List<MonthlySale> monthlySales, int year, int month) {
+    return monthlySales.stream()
+        .filter(ms -> ms.getYear() == year && ms.getMonth() == month)
+        .findFirst()
+        .orElseGet(() -> {
+          MonthlySale ms = new MonthlySale();
+          ms.setYear(year);
+          ms.setMonth(month);
+          ms.setTotalSales(0);
+          ms.setSoldQuantity(0);
+          ms.setTotalNumberOfSales(0);
+          ms.setAvgUnitPrice(0);
+          ms.setReceivedQuantity(0);
+          monthlySales.add(ms);
+          return ms;
+        });
+  }
+
   private ProductSale populateMonthlySaleStats(ProductSale productSale, List<SaleLine> saleLines) {
     List<MonthlySale> monthlySales = productSale.getMonthlySales();
     for (SaleLine saleLine : saleLines) {
-      Batch batch = saleLine.getBatch();
-      Product product = batch.getProduct();
       Sale sale = saleLine.getSale();
       Calendar calendar = Calendar.getInstance();
       calendar.setTime(sale.getDateTime());
       int month = calendar.get(Calendar.MONTH) + 1;
       int year = calendar.get(Calendar.YEAR);
-      MonthlySale monthlySale = monthlySales.stream()
-          .filter(ms -> ms.getYear() == year && ms.getMonth() == month)
-          .findFirst()
-          .orElseGet(() -> {
-            MonthlySale ms = new MonthlySale();
-            ms.setYear(year);
-            ms.setMonth(month);
-            ms.setTotalSales(0);
-            ms.setSoldQuantity(0);
-            ms.setTotalNumberOfSales(0);
-            ms.setAvgUnitPrice(0);
-            ms.setReceivedQuantity(0);
-            monthlySales.add(ms);
-            return ms;
-          });
+      MonthlySale monthlySale = findOrCreate(monthlySales, year, month);
       monthlySale.setTotalSales(monthlySale.getTotalSales() + saleLine.getLinePrice());
       monthlySale.setSoldQuantity(monthlySale.getSoldQuantity() + saleLine.getQuantity());
       monthlySale.setTotalNumberOfSales(monthlySale.getTotalNumberOfSales() + 1);
@@ -184,7 +120,9 @@ public class ProductService {
   }
 
 
-  private ProductSale populateMonthlyReceivedQuantity(ProductSale productSale, List<Batch> batches) {
+  private ProductSale populateMonthlyReceivedQuantity(
+      ProductSale productSale,
+      List<Batch> batches) {
     List<MonthlySale> monthlySales = productSale.getMonthlySales();
     for (Batch batch : batches) {
       if (batch.getDeliveryDate() == null) {
@@ -192,21 +130,7 @@ public class ProductService {
       }
       int month = batch.getDeliveryDate().getMonthValue();
       int year = batch.getDeliveryDate().getYear();
-      MonthlySale monthlySale = monthlySales.stream()
-          .filter(ms -> ms.getYear() == year && ms.getMonth() == month)
-          .findFirst()
-          .orElseGet(() -> {
-            MonthlySale ms = new MonthlySale();
-            ms.setYear(year);
-            ms.setMonth(month);
-            ms.setTotalSales(0);
-            ms.setSoldQuantity(0);
-            ms.setTotalNumberOfSales(0);
-            ms.setAvgUnitPrice(0);
-            ms.setReceivedQuantity(0);
-            monthlySales.add(ms);
-            return ms;
-          });
+      MonthlySale monthlySale = findOrCreate(monthlySales, year, month);
       int receivedQty = batch.getAvailableQuantity()
           + batch.getReservedQuantity()
           + batch.getSoldQuantity();
@@ -218,6 +142,7 @@ public class ProductService {
 
   /**
    * Returns every sales made.
+   *
    * @param productId id of the product.
    * @return list of sales
    */
@@ -233,6 +158,7 @@ public class ProductService {
 
   /**
    * Returns sales made during that year.
+   *
    * @param year year
    * @param productId id of the product.
    * @return list of sales made
@@ -257,11 +183,15 @@ public class ProductService {
     Product product = productRepository.findById(productId)
         .orElseThrow(() -> new ResourceNotFoundException());
     ProductSale productSale = buildProductSale(product);
-    List<SaleLine> saleLines = saleLineRepository.findSaleLinesByBatch_ProductAndSale_DateTimeBetween(product, dateStart, dateEnd);
+    List<SaleLine> saleLines = saleLineRepository
+        .findSaleLinesByBatch_ProductAndSale_DateTimeBetween(product, dateStart, dateEnd);
     ProductSale productSaleWithSaleStats = populateMonthlySaleStats(productSale, saleLines);
+
     LocalDate convertedStart = dateStart.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
     LocalDate convertedEnd = dateEnd.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-    List<Batch> batches = batchRepository.findAllByProductAndDeliveryDateBetween(product, convertedStart, convertedEnd);
+    List<Batch> batches = batchRepository
+        .findAllByProductAndDeliveryDateBetween(product, convertedStart, convertedEnd);
+
     return populateMonthlyReceivedQuantity(productSaleWithSaleStats, batches);
   }
 

@@ -6,9 +6,9 @@ import be.vinci.ipl.cae.models.entities.SaleLine;
 import be.vinci.ipl.cae.models.entities.SaleLineId;
 import be.vinci.ipl.cae.repositories.SaleLineRepository;
 import be.vinci.ipl.cae.repositories.SaleRepository;
+import java.util.Date;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
 
 /**
  * Sale service.
@@ -20,6 +20,7 @@ public class SaleService {
 
   /**
    * Constructor of sale service.
+   *
    * @param saleRepository is the injected repository
    */
   public SaleService(SaleRepository saleRepository, SaleLineRepository saleLineRepository) {
@@ -29,6 +30,7 @@ public class SaleService {
 
   /**
    * Method to create initiate a sale.
+   *
    * @return the sale that has been saved
    */
   public Sale initiateSale() {
@@ -41,6 +43,7 @@ public class SaleService {
 
   /**
    * To finalise the sale.
+   *
    * @param totalPrice total price of the sale
    * @param sale sale to be saved
    */
@@ -51,6 +54,7 @@ public class SaleService {
 
   /**
    * To save the sale line.
+   *
    * @param batch related batch
    * @param sale related sale
    * @param quantity quantity of the line
