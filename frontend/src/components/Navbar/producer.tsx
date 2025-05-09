@@ -4,6 +4,7 @@ import {
   Inventory as InventoryIcon,
   AddCircleOutline as AddCircleOutlineIcon,
 } from '@mui/icons-material';
+import NotificationPop from '../Notification/NotificationPop';
 
 const ProducerNavbar = () => {
   const navigate = useNavigate();
@@ -38,6 +39,8 @@ const ProducerNavbar = () => {
       >
         Mes lots
       </Button>
+
+      <NotificationPop />
     </>
   );
 };
