@@ -48,7 +48,7 @@ public class NotificationController {
    *
    * @param id id of the notification
    */
-  @PostMapping("/{id}")
+  @PostMapping("/{id}/is-read")
   public void changeIsRead(@PathVariable long id) {
     notificationService.notificationBeenRead(id);
   }

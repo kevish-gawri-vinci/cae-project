@@ -23,7 +23,7 @@ export const getNotificationsService = async (token: string) => {
 
 export const markAsReadService = async (id: number, token: string) => {
   try {
-    const response = await fetch(`${API_URL}/${id}`, {
+    const response = await fetch(`${API_URL}/${id}/is-read`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
