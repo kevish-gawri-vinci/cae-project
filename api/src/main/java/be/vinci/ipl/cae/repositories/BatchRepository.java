@@ -3,7 +3,11 @@ package be.vinci.ipl.cae.repositories;
 import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.BatchStatus;
 import be.vinci.ipl.cae.models.entities.Producer;
+
+import java.time.LocalDate;
 import java.util.List;
+
+import be.vinci.ipl.cae.models.entities.Product;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
@@ -39,4 +43,7 @@ public interface BatchRepository extends CrudRepository<Batch, Long> {
    */
   List<Batch> findByStatus(BatchStatus status);
 
+  List<Batch> findAllByProduct(Product product);
+
+  List<Batch> findAllByProductAndDeliveryDateBetween(Product product, LocalDate deliveryDateAfter, LocalDate deliveryDateBefore);
 }

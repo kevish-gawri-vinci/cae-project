@@ -68,7 +68,7 @@ public class ProductController {
 
   @GetMapping("/{id}/sales")
   @PreAuthorize("hasRole('ROLE_MANAGER')")
-  public List<ProductSale> getSalesForProduct(
+  public ProductSale getSalesForProduct(
       @NotNull @PathVariable Long id,
       @RequestParam(required = false, defaultValue = "0") int year
   ) {
