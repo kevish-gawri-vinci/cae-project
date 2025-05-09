@@ -1,6 +1,5 @@
 package be.vinci.ipl.cae.services;
 
-
 import be.vinci.ipl.cae.exceptions.InvalidStatusException;
 import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
 import be.vinci.ipl.cae.exceptions.UnauthorizedActionException;
@@ -18,15 +17,18 @@ import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.models.entities.ProductType;
 import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.repositories.*;
-
+import be.vinci.ipl.cae.repositories.BatchRepository;
+import be.vinci.ipl.cae.repositories.ManagerRepository;
+import be.vinci.ipl.cae.repositories.PhotoRepository;
+import be.vinci.ipl.cae.repositories.ProducerRepository;
+import be.vinci.ipl.cae.repositories.ProductRepository;
+import be.vinci.ipl.cae.repositories.ProductTypeRepository;
+import be.vinci.ipl.cae.repositories.UnitRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 
 /**
  * User service.
@@ -255,7 +257,7 @@ public class BatchService {
   }
 
   /**
-   * build a InSaleBatchDto of batch
+   * build a InSaleBatchDto of batch.
    *
    * @param batch of inSaleBatchDto
    * @return InSaleBatchDto
@@ -293,7 +295,7 @@ public class BatchService {
     batch.setApprovedBy(manager);
 
     if ("refused".equals(newStatus) && reason != null) {
-      notificationService.createNotification(batch,reason,"Batch refusé");
+      notificationService.createNotification(batch, reason, "Batch refusé");
     }
     batchRepository.save(batch);
   }

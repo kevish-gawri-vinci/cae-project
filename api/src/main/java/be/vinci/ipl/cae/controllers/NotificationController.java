@@ -1,13 +1,15 @@
 package be.vinci.ipl.cae.controllers;
 
-
 import be.vinci.ipl.cae.models.dtos.NotificationDto;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.NotificationService;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * notificationController to handle all request.
@@ -30,7 +32,7 @@ public class NotificationController {
   }
 
   /**
-   * get all the notification destined to the user
+   * get all the notification destined to the user.
    *
    * @return list of notificationDto
    */
@@ -47,7 +49,7 @@ public class NotificationController {
    * @param id id of the notification
    */
   @PostMapping("/{id}")
-  public void changeIs_read(@PathVariable long id) {
+  public void changeIsRead(@PathVariable long id) {
     notificationService.notificationBeenRead(id);
   }
 

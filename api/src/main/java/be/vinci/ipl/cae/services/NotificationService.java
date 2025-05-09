@@ -5,14 +5,11 @@ import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
 import be.vinci.ipl.cae.models.dtos.NotificationDto;
 import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.Notification;
-import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.NotificationRepository;
-import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
+import org.springframework.stereotype.Service;
 
 /**
  * Notification service.
@@ -21,7 +18,11 @@ import java.util.List;
 public class NotificationService {
   private final NotificationRepository notificationRepository;
 
-
+  /**
+   * constructor of notificationService.
+   *
+   * @param notificationRepository in the repository of notification
+   */
   public NotificationService(NotificationRepository notificationRepository) {
     this.notificationRepository = notificationRepository;
   }
@@ -33,7 +34,7 @@ public class NotificationService {
    * @return list of notificationDto
    */
   public List<NotificationDto> findAll(Long user) {
-    List<Notification> notifications =  notificationRepository.findByBatch_Producer_Id(user);
+    List<Notification> notifications =  notificationRepository.findByBatchProducerId(user);
     List<NotificationDto> notificationDtos = new ArrayList<>();
     for (Notification notification : notifications) {
       NotificationDto notificationDto = buildNotificationDto(notification);
@@ -57,7 +58,7 @@ public class NotificationService {
   }
 
   /**
-   * create a notification
+   * create a notification.
    *
    * @param batch is the notification subject
    * @param reason de notification
