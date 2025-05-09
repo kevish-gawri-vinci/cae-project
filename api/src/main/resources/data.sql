@@ -170,3 +170,16 @@ VALUES
 INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
 VALUES
     (6, 9, 4, 3.6);
+
+INSERT INTO notifications(id, batch, date_time, is_read, message, reason)
+VALUES
+    ( 1,1, '2025-04-15', false, 'test', 'test le affichage'),
+    ( 2, 2,'2025-04-15', false, 'test', 'test le affichage'),
+    ( 3, 3,'2025-04-15', true, 'test', 'test le affichage'),
+    ( 4, 4,'2025-04-15', true, 'test', 'test le affichage'),
+    ( 5, 5,'2025-04-15', false, 'test', 'test le affichage'),
+    ( 6, 6,'2025-04-15', true, 'test', 'test le affichage'),
+    ( 7, 7,'2025-04-15', true, 'test', 'test le affichage'),
+    ( 8, 8,'2025-04-15', false, 'test', 'test le affichage'),
+    ( 9, 10,'2025-04-15', true, 'test', 'test le affichage'),
+    ( 10, 9,'2025-04-15', true, 'test', 'test le affichage');

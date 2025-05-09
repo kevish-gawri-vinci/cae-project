@@ -17,12 +17,13 @@ import {
   Container,
 } from '@mui/material';
 import CircleNotificationsIcon from '@mui/icons-material/CircleNotifications';
+import { se } from 'date-fns/locale';
 
 const NotificationPop = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const { isReady } = useContext<UserContextType>(UserContext);
-  const { getNotifications, markAsRead } =
+  const { getNotifications, markAsRead, setSelected } =
     useContext<NotificationContextType>(NotificationContext);
   const navigate = useNavigate();
   const [notificationLenght, setNotificationLength] = useState(0);
@@ -68,7 +69,8 @@ const NotificationPop = () => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === notification.id ? { ...n, read: true } : n)),
     );
-    setNotificationLength((prev) => Math.max(prev - 1, 0));
+    setSelected(notification);
+    setNotificationLength(notifications.length - 1);
     navigate('/notification');
     handleCloseNotification();
   };

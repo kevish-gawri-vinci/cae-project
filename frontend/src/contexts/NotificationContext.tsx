@@ -1,11 +1,13 @@
-import React, { createContext, useContext } from 'react';
-import { NotificationContextType } from '../types/notificationTypes';
+import React, { createContext, useContext, useState } from 'react';
+import { NotificationContextType, Notification } from '../types/notificationTypes';
 import { UserContextType } from '../types/types';
 import { UserContext } from './UserContext';
 import { getNotificationsService, markAsReadService } from '../models/notificationService';
 
 
 const defaultNotificationContext: NotificationContextType = {
+    selected: null,
+    setSelected: () => {},
     getNotifications: async () => [],
     markAsRead: () => {},
 };
@@ -14,6 +16,7 @@ const NotificationContext = createContext<NotificationContextType>(defaultNotifi
 
 const NotificationContextProvider = ({ children }: { children: React.ReactNode }) => {
     const { authenticatedUser } = useContext<UserContextType>(UserContext);
+    const [selected, setSelected] = useState<Notification | null>(null);
 
     const getNotifications = async () => {
         if (!authenticatedUser) {
@@ -35,6 +38,8 @@ const NotificationContextProvider = ({ children }: { children: React.ReactNode }
     };
 
     const myContext: NotificationContextType = {
+        selected,
+        setSelected,
         getNotifications,
         markAsRead,
     };

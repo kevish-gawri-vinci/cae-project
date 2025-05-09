@@ -24,13 +24,14 @@ import React from 'react';
 import CircleNotificationsIcon from '@mui/icons-material/CircleNotifications';
 
 const NotificationPage = () => {
+  const { getNotifications, markAsRead, selected } =
+    useContext<NotificationContextType>(NotificationContext);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [selectedNotification, setSelectedNotification] =
-    useState<Notification | null>(null);
+    useState<Notification | null>(selected);
   const [loading, setLoading] = useState(true);
   const { isReady } = useContext<UserContextType>(UserContext);
-  const { getNotifications, markAsRead } =
-    useContext<NotificationContextType>(NotificationContext);
+  
 
   useEffect(() => {
     if (!isReady) {
@@ -56,21 +57,17 @@ const NotificationPage = () => {
     fetchNotifications();
   }, [getNotifications]);
 
-  const handleNotificationClick = (notification: Notification) => {
+  const handleNotificationClick = async (notification: Notification) => {
     if (!notification.isRead) {
+      setNotifications((prevNotifications) =>
+        prevNotifications.map((n) =>
+          n.id === notification.id ? { ...n, isRead: true } : n,
+        ),
+      );
       markAsRead(notification.id);
     }
     setSelectedNotification(notification);
-  };
-
-  const changenotificationIsRead = (id: number) => {
-    const updatedNotifications = notifications.map((notification) => {
-      if (notification.id === id) {
-        return { ...notification, read: true };
-      }
-      return notification;
-    });
-    setNotifications(updatedNotifications);
+    setSelectedNotification(notification);
   };
 
   if (loading) {
@@ -92,30 +89,19 @@ const NotificationPage = () => {
     <Box
       sx={{
         display: 'flex',
-        height: '80vh',
+        height: '65vh',
         border: '1px solid',
         borderColor: 'divider',
         borderRadius: 1,
+        overflow: 'hidden',
       }}
     >
       {/* Colonne de gauche - Liste */}
       <Box
-        sx={{ width: '35%', borderRight: '1px solid', borderColor: 'divider' }}
+        sx={{ width: '20%', borderRight: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column' }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            p: 2,
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Typography variant="h6">Notifications</Typography>
-        </Box>
 
-        <Box sx={{ padding: 2 }}>
+        <Box sx={{ overflowY: 'auto',  padding: 2 }}>
           <List dense={false}>
             {notifications.map((notification) => (
               <React.Fragment key={notification.id}>
@@ -127,9 +113,7 @@ const NotificationPage = () => {
                     '&:hover': { bgcolor: 'action.selected' },
                   }}
                   onClick={() => {
-                    if (!notification.isRead) markAsRead(notification.id);
                     handleNotificationClick(notification);
-                    changenotificationIsRead(notification.id);
                   }}
                 >
                   <ListItemAvatar>
@@ -196,7 +180,7 @@ const NotificationPage = () => {
       </Box>
 
       {/* Colonne de droite - Détail */}
-      <Box sx={{ width: '65%' }}>
+      <Box sx={{ width: '80%' }}>
         {selectedNotification ? (
           <OneNotification notification={selectedNotification} />
         ) : (

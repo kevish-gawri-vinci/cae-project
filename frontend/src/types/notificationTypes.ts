@@ -10,6 +10,8 @@ interface Notification {
     }
 
 interface NotificationContextType {
+    selected: Notification | null;
+    setSelected: (notif: Notification) => void
     getNotifications: () => Promise<Notification[] | []>;
     markAsRead: (id: number) => void;
 }
