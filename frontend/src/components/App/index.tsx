@@ -16,30 +16,30 @@ const App = () => {
       <BatchContextProvider>
         <BasketContextProvider>
           <ReservationContextProvider>
-          <NotificationContextProvider>
-            <AlertProvider>
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  minHeight: '100vh',
-                }}
-              >
-                <Container
-                  component="main"
+            <NotificationContextProvider>
+              <AlertProvider>
+                <Box
                   sx={{
-                    flex: '1',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    minHeight: '100vh',
                   }}
-                  disableGutters
-                  maxWidth={false}
                 >
-                  <NavBar />
-                  <Outlet /> {}
-                </Container>
-                <Footer />
-              </Box>
-            </AlertProvider>
-          </NotificationContextProvider>
+                  <Container
+                    component="main"
+                    sx={{
+                      flex: '1',
+                    }}
+                    disableGutters
+                    maxWidth={false}
+                  >
+                    <NavBar />
+                    <Outlet /> {}
+                  </Container>
+                  <Footer />
+                </Box>
+              </AlertProvider>
+            </NotificationContextProvider>
           </ReservationContextProvider>
         </BasketContextProvider>
       </BatchContextProvider>

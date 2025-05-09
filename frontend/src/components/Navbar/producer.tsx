@@ -41,7 +41,6 @@ const ProducerNavbar = () => {
       </Button>
 
       <NotificationPop />
-
     </>
   );
 };

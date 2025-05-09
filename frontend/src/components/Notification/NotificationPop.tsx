@@ -17,7 +17,6 @@ import {
   Container,
 } from '@mui/material';
 import CircleNotificationsIcon from '@mui/icons-material/CircleNotifications';
-import { se } from 'date-fns/locale';
 
 const NotificationPop = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);

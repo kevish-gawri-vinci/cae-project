@@ -31,7 +31,6 @@ const NotificationPage = () => {
     useState<Notification | null>(selected);
   const [loading, setLoading] = useState(true);
   const { isReady } = useContext<UserContextType>(UserContext);
-  
 
   useEffect(() => {
     if (!isReady) {
@@ -98,10 +97,15 @@ const NotificationPage = () => {
     >
       {/* Colonne de gauche - Liste */}
       <Box
-        sx={{ width: '20%', borderRight: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column' }}
+        sx={{
+          width: '20%',
+          borderRight: '1px solid',
+          borderColor: 'divider',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
       >
-
-        <Box sx={{ overflowY: 'auto',  padding: 2 }}>
+        <Box sx={{ overflowY: 'auto', padding: 2 }}>
           <List dense={false}>
             {notifications.map((notification) => (
               <React.Fragment key={notification.id}>
