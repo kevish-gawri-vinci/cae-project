@@ -1,181 +1,130 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useState } from 'react';
 import {
   Box,
-  Grid,
   Select,
   MenuItem,
   Button,
-  Typography,
-  Card,
-  CardContent,
-  Table,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableBody,
+  SelectChangeEvent,
+  Autocomplete,
+  TextField,
+  Container,
   Paper,
-} from "@mui/material";
+  Typography,
+} from '@mui/material';
+import { Product, ProductSales } from '../../types/batchTypes';
+import { BatchContext } from '../../contexts/BatchContext';
+import YearOneProductStats from '../Dashboard/YearOneProductStats';
+import AllTimeOneProductStats from '../Dashboard/AllTimeOneProductStats';
+import TableViewIcon from '@mui/icons-material/TableView';
 
-const AnimatedNumber: React.FC<{ value: number; suffix?: string }> = ({ value, suffix = "" }) => {
-  const [displayValue, setDisplayValue] = useState(0);
+const SalesDashboard: React.FC = () => {
+  const { getSales, fetchProductsByName } = useContext(BatchContext);
+  const [data, setData] = useState<ProductSales | undefined>(undefined);
+  const [year, setYear] = useState(0);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [searchInput, setSearchInput] = useState('');
+  const [productId, setProductId] = useState<number | undefined>(undefined);
+  const [appliedYear, setAppliedYear] = useState(0);
+  const [appliedProductId, setAppliedProductId] = useState<number | undefined>(
+    undefined,
+  );
 
-  useEffect(() => {
-    let start = 0;
-    const duration = 1000;
-    const stepTime = 10;
-    const steps = duration / stepTime;
-    const increment = value / steps;
+  const handleYearSelect = (event: SelectChangeEvent) => {
+    setYear(parseInt(event.target.value));
+  };
 
-    const interval = setInterval(() => {
-      start += increment;
-      if (start >= value) {
-        start = value;
-        clearInterval(interval);
-      }
-      setDisplayValue(Math.round(start));
-    }, stepTime);
+  const handleApply = async () => {
+    setAppliedYear(year);
+    setAppliedProductId(productId);
+    const result = await getSales(productId, year);
+    setData(result);
+  };
 
-    return () => clearInterval(interval);
-  }, [value]);
-
-  return <>{displayValue.toLocaleString()} {suffix}</>;
-};
-
-const AdminSalesDashboard: React.FC = () => {
   return (
     <Box p={4}>
       {/* Filtres */}
-      <Grid container spacing={2} mb={4}>
-        <Grid item xs={12} md={3}>
-          <Select fullWidth defaultValue={2025}>
+      <Box width="100%" display="flex" justifyContent={'space-around'} mb={5}>
+        <Box width="40%">
+          <Autocomplete
+            options={products}
+            onInputChange={(_event, newInputValue) => {
+              console.log('Search input ' + newInputValue);
+              setSearchInput(newInputValue);
+              setTimeout(async () => {
+                const response = await fetchProductsByName(searchInput);
+                console.log(products);
+                setProducts(response);
+              }, 1000);
+            }}
+            freeSolo
+            renderInput={(product) => (
+              <TextField
+                {...product}
+                variant="outlined"
+                label="Rechercher le produit"
+              />
+            )}
+            getOptionLabel={(option) => {
+              return typeof option === 'string'
+                ? option
+                : (option as { name: string }).name;
+            }}
+            onChange={(_event, value) => {
+              if (typeof value === 'string') {
+                setSearchInput(value);
+                setProductId(undefined);
+              } else if (value && 'name' in value) {
+                setSearchInput(value.name);
+                setProductId(value.id);
+              } else {
+                setSearchInput('');
+                setProductId(undefined);
+              }
+            }}
+          />
+        </Box>
+        <Box width="20%">
+          <Select
+            fullWidth
+            defaultValue={(0).toString()}
+            onChange={handleYearSelect}
+          >
             <MenuItem value={2025}>2025</MenuItem>
             <MenuItem value={2024}>2024</MenuItem>
-            <MenuItem value={2023}>2023</MenuItem>
+            <MenuItem value={0}>Toutes les années</MenuItem>
           </Select>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <Select fullWidth defaultValue="all">
-            <MenuItem value="all">Tous les mois</MenuItem>
-            <MenuItem value="janvier">Janvier</MenuItem>
-            <MenuItem value="fevrier">Février</MenuItem>
-            <MenuItem value="mars">Mars</MenuItem>
-          </Select>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <Select fullWidth defaultValue="all">
-            <MenuItem value="all">Tous les produits</MenuItem>
-            <MenuItem value="produitA">Produit A</MenuItem>
-            <MenuItem value="produitB">Produit B</MenuItem>
-          </Select>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <Button variant="contained" fullWidth color="primary">
+        </Box>
+        <Box width="20%" height={55}>
+          <Button
+            variant="contained"
+            sx={{ height: 55 }}
+            fullWidth
+            color="primary"
+            onClick={handleApply}
+          >
             Appliquer
           </Button>
-        </Grid>
-      </Grid>
-
-      {/* Statistiques clés */}
-      <Grid container spacing={2} mb={4}>
-        <Grid item xs={12} md={3}>
-          <Card>
-            <CardContent>
-              <Typography variant="body1">Total des ventes</Typography>
-              <Typography variant="h6">
-                <AnimatedNumber value={25000} suffix="€" />
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <Card>
-            <CardContent>
-              <Typography variant="body1">Nombre de ventes</Typography>
-              <Typography variant="h6">
-                <AnimatedNumber value={320} />
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <Card>
-            <CardContent>
-              <Typography variant="body1">Produit le plus vendu</Typography>
-              <Typography variant="h6">Produit A</Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <Card>
-            <CardContent>
-              <Typography variant="body1">Moyenne / vente</Typography>
-              <Typography variant="h6">
-                <AnimatedNumber value={78} suffix="€" />
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Graphiques en ligne */}
-      <Grid container spacing={2} mb={4}>
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Ventes par mois
-              </Typography>
-              <Box height={260} display="flex" alignItems="center" justifyContent="center" bgcolor="#f5f5f5" color="#999">
-                [Graphique ici - Courbe mensuelle]
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Ventes par année
-              </Typography>
-              <Box height={260} display="flex" alignItems="center" justifyContent="center" bgcolor="#f5f5f5" color="#999">
-                [Graphique ici - Bar chart annuel]
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Tableau détaillé */}
-      <Paper>
-        <Box p={2}>
-          <Typography variant="h6" gutterBottom>
-            Détails des ventes
-          </Typography>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Mois</TableCell>
-                <TableCell>Produit</TableCell>
-                <TableCell>Quantité</TableCell>
-                <TableCell>CA (€)</TableCell>
-                <TableCell>Prix unitaire (€)</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              <TableRow>
-                <TableCell>Janvier</TableCell>
-                <TableCell>Produit A</TableCell>
-                <TableCell>50</TableCell>
-                <TableCell>4 500</TableCell>
-                <TableCell>90</TableCell>
-              </TableRow>
-              {/* Autres lignes... */}
-            </TableBody>
-          </Table>
         </Box>
-      </Paper>
+      </Box>
+      {appliedYear && appliedProductId ? (
+        <YearOneProductStats data={data} />
+      ) : appliedProductId ? (
+        <AllTimeOneProductStats data={data} />
+      ) : (
+        <Container maxWidth="sm" sx={{ mt: 4 }}>
+          <Paper elevation={3} sx={{ p: 3, textAlign: 'center' }}>
+            <TableViewIcon color="disabled" sx={{ fontSize: 60, mb: 2 }} />
+            <Typography variant="h6" gutterBottom>
+              Aucun résultat
+            </Typography>
+            <Typography color="text.secondary">
+              Veuillez rechercher le produit et appuyez sur "Appliquer"
+            </Typography>
+          </Paper>
+        </Container>
+      )}
     </Box>
   );
 };
 
-export default AdminSalesDashboard;
+export default SalesDashboard;
