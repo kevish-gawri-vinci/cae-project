@@ -1,6 +1,7 @@
 package be.vinci.ipl.cae.repositories;
 
 import be.vinci.ipl.cae.models.entities.Notification;
+import java.util.List;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
@@ -9,5 +10,13 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface NotificationRepository extends CrudRepository<Notification, Long> {
+
+  /**
+   * get all notification of user.
+   *
+   * @param id of user destination
+   * @return an iterable of notifications
+   */
+  List<Notification> findByBatchProducerId(Long id);
 
 }

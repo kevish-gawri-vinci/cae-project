@@ -86,7 +86,6 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
       throw new Error(
         'Vous devez être connecté pour finaliser votre réservation.',
       );
-      return;
     }
     try {
       const token = authenticatedUser.token;
