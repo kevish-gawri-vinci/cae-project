@@ -146,6 +146,7 @@ const FreeSalePage = () => {
                     <TextField
                       label="Quantité vendue"
                       type="number"
+                      color="secondary"
                       inputProps={{ min: 1 }}
                       value={formState[batch.id]?.quantity || ''}
                       onClick={(e) => e.stopPropagation()}
