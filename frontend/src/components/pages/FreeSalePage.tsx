@@ -1,4 +1,3 @@
-// FreeSalePage.tsx
 import {
   Container,
   Typography,
@@ -17,17 +16,12 @@ import { useEffect, useState, useContext } from 'react';
 import { Batch } from '../../types/batchTypes';
 import { BatchContext } from '../../contexts/BatchContext';
 import { BatchContextType } from '../../types/batchTypes';
-
-const updateBatchStock = async (id: number, quantity: number) => {
-  return fetch(`/api/batches/${id}/sell-free`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ quantity }),
-  });
-};
+import { useFreeSaleBasket } from '../../contexts/FreeSaleBasketContext';
+import FreeSaleBasketPop from '../FreeSale/FreeSaleBasketPop';
 
 const FreeSalePage = () => {
   const { getAllbatches } = useContext<BatchContextType>(BatchContext);
+  const { addToBasket, clearBasket, basket } = useFreeSaleBasket();
 
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,19 +55,19 @@ const FreeSalePage = () => {
     }));
   };
 
-  const handleSubmit = async (id: number) => {
-    const entry = formState[id];
-    if (!entry || !entry.quantity || parseInt(entry.quantity) <= 0) {
+  const handleAddToBasket = (batch: Batch) => {
+    const quantity = parseInt(formState[batch.id]?.quantity || '0');
+    if (quantity <= 0) {
       setError('Veuillez entrer une quantité positive');
       return;
     }
     try {
-      await updateBatchStock(id, parseInt(entry.quantity));
-      setSuccessMessage('Vente libre enregistrée avec succès');
-      setFormState((prev) => ({ ...prev, [id]: { quantity: '' } }));
+      addToBasket(batch, quantity);
+      setFormState((prev) => ({ ...prev, [batch.id]: { quantity: '' } }));
       setExpandedBatchId(null);
+      setSuccessMessage(`${batch.name} ajouté au panier.`);
     } catch (e) {
-      setError('Erreur lors de la mise à jour du stock');
+      setError('Ce produit est déjà dans le panier.');
     }
   };
 
@@ -81,6 +75,13 @@ const FreeSalePage = () => {
     setExpandedBatchId((prev) => (prev === id ? null : id));
     setError('');
     setSuccessMessage('');
+  };
+
+  const handleConfirmBasket = async () => {
+    // À implémenter : appel au backend pour mettre à jour les stocks
+    console.log('Confirmer la vente libre avec :', basket);
+    clearBasket();
+    window.location.reload();
   };
 
   if (loading) {
@@ -92,7 +93,7 @@ const FreeSalePage = () => {
   }
 
   return (
-    <Container sx={{ mt: 4 }}>
+    <Container sx={{ mt: 4, mb: 10 }}>
       <Typography variant="h4" gutterBottom>
         Vente libre
       </Typography>
@@ -147,6 +148,7 @@ const FreeSalePage = () => {
                       type="number"
                       inputProps={{ min: 1 }}
                       value={formState[batch.id]?.quantity || ''}
+                      onClick={(e) => e.stopPropagation()}
                       onChange={(e) =>
                         handleInputChange(batch.id, e.target.value)
                       }
@@ -154,9 +156,12 @@ const FreeSalePage = () => {
                     <Button
                       variant="contained"
                       color="primary"
-                      onClick={() => handleSubmit(batch.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleAddToBasket(batch);
+                      }}
                     >
-                      Valider
+                      Ajouter
                     </Button>
                   </Stack>
                 </Collapse>
@@ -165,6 +170,8 @@ const FreeSalePage = () => {
           </Grid>
         ))}
       </Grid>
+
+      <FreeSaleBasketPop onConfirm={handleConfirmBasket} />
     </Container>
   );
 };

@@ -1,4 +1,3 @@
-// FreeSaleBasketPop.tsx
 import {
   Box,
   Typography,

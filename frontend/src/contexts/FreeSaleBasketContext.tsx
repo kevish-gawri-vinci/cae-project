@@ -1,4 +1,3 @@
-// FreeSaleBasketContext.tsx
 import { createContext, useState, ReactNode, useContext } from 'react';
 import { Batch } from '../types/batchTypes';
 
