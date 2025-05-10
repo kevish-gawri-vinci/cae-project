@@ -325,6 +325,14 @@ const AddProductBatch = () => {
               disabled={isProductFieldsDisabled}
               inputProps={{ maxLength: 120 }}
             />
+            <Typography
+              variant="caption"
+              color={
+                formData.description.length > 120 ? 'error' : 'textSecondary'
+              }
+            >
+              {formData.description.length} / 120 caractères
+            </Typography>
             {/* Unité et Date */}
             <FormControl fullWidth sx={{ ...FieldStyle }}>
               <InputLabel>Unité</InputLabel>
