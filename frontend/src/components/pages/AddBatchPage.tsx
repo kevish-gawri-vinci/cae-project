@@ -169,6 +169,13 @@ const AddProductBatch = () => {
       setError('Champs invalides');
       return;
     }
+
+    // ✅ Vérification de la longueur de la description
+    if (formData.description.length > 120) {
+      setError('La description ne peut pas dépasser 120 caractères.');
+      return;
+    }
+
     try {
       await createbatch(reqBody);
       setError('');
@@ -316,6 +323,7 @@ const AddProductBatch = () => {
                 cursor: isProductFieldsDisabled ? 'not-allowed' : 'default',
               }}
               disabled={isProductFieldsDisabled}
+              inputProps={{ maxLength: 120 }}
             />
             {/* Unité et Date */}
             <FormControl fullWidth sx={{ ...FieldStyle }}>
