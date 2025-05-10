@@ -1,6 +1,5 @@
 package be.vinci.ipl.cae.models.dtos;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
