@@ -56,7 +56,6 @@ const TestComponent = () => {
         quantity: item.quantity.toString(),
       })),
     };
-    console.log('Finalizing basket with data:', bookingData);
     try {
       await finalizeBasket(bookingData);
       setFinalizeMessage('Panier finalisé avec succès !');

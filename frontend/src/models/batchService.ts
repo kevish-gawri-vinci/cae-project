@@ -81,26 +81,20 @@ export const getMybatchesService = async (
 };
 
 export const getAllImagesService = async (name: string, token: string) => {
-  console.log('name:', encodeURIComponent(name));
-  try {
-    const response = await fetch(
-      `${API_BASE_URL_IMAGE}?param=${encodeURIComponent(name)}`,
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+  const response = await fetch(
+    `${API_BASE_URL_IMAGE}?param=${encodeURIComponent(name)}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    );
-    if (!response.ok) throw new Error(await response.text());
+    },
+  );
+  if (!response.ok) throw new Error(await response.text());
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Erreur lors de la récupération des images:', error);
-    throw error;
-  }
+  const data = await response.json();
+  return data;
 };
 
 export const uploadNewImageService = async (
@@ -111,23 +105,15 @@ export const uploadNewImageService = async (
   const formData = new FormData();
   formData.append('photoFile', image);
 
-  try {
-    const response = await fetch(`${API_BASE_URL}/${id}/photo/upload`, {
-      method: 'POST',
-      body: formData,
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+  const response = await fetch(`${API_BASE_URL}/${id}/photo/upload`, {
+    method: 'POST',
+    body: formData,
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
-    if (!response.ok) throw new Error(await response.text());
-
-    // const data = await response.json();
-    // return data;
-  } catch (error) {
-    console.error("Erreur lors de l'ajout de l'image:", error);
-    throw error;
-  }
+  if (!response.ok) throw new Error(await response.text());
 };
 
 export const updateImageService = async (
@@ -135,24 +121,17 @@ export const updateImageService = async (
   pictureUrl: string,
   token: string,
 ) => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/${id}/photo/select`, {
-      method: 'PUT',
-      body: JSON.stringify({ pictureUrl }),
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    console.log(JSON.stringify({ pictureUrl }));
+  const response = await fetch(`${API_BASE_URL}/${id}/photo/select`, {
+    method: 'PUT',
+    body: JSON.stringify({ pictureUrl }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
-    if (!response.ok) throw new Error(await response.text());
-
-    // const data = await response.json();
-    // return data;
-  } catch (error) {
-    console.error("Erreur lors de la mise à jour de l'image:", error);
-    throw error;
+  if (!response.ok) {
+    throw new Error(await response.text());
   }
 };
 
@@ -169,7 +148,6 @@ export const getAllbatchesService = async () => {
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Erreur lors de la récupération des lots:', error);
     throw error;
   }
 };
@@ -184,77 +162,57 @@ export const refuseOrAcceptBatchService = async (
   if (decision === 'refuse' && reason) {
     body.reason = reason;
   }
-  try {
-    const response = await fetch(`${API_BASE_URL}/${id}/proposal`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(body),
-    });
-    if (!response.ok) throw new Error(await response.text());
-  } catch (error) {
-    console.error('Erreur lors de la mise à jour du lot:', error);
-    throw error;
-  }
+  const response = await fetch(`${API_BASE_URL}/${id}/proposal`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(await response.text());
 };
 
 export const getProposedBatchesService = async (token: string) => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/proposed`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    if (!response.ok) throw new Error(await response.text());
+  const response = await fetch(`${API_BASE_URL}/proposed`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  if (!response.ok) throw new Error(await response.text());
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Erreur lors de la récupération des lots:', error);
-    throw error;
-  }
+  const data = await response.json();
+  return data;
 };
 
 export const getAcceptedBatchesService = async (token: string) => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/accepted`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    if (!response.ok) throw new Error(await response.text());
+  const response = await fetch(`${API_BASE_URL}/accepted`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  if (!response.ok) throw new Error(await response.text());
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Erreur lors de la récupération des lots:', error);
-    throw error;
-  }
+  const data = await response.json();
+  return data;
 };
 
 export const deliveredBatchesService = async (id: number, token: string) => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/${id}/delivered`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    if (!response.ok) throw new Error(await response.text());
+  const response = await fetch(`${API_BASE_URL}/${id}/delivered`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  if (!response.ok) throw new Error(await response.text());
 
-    const data = await response.text();
-    return data;
-  } catch (error) {
-    console.error('Erreur lors de la récupération des lots:', error);
-    throw error;
-  }
+  const data = await response.text();
+  return data;
 };
 
 export const fetchAllTimeSalesForOneProduct = async (
@@ -305,11 +263,6 @@ export const removeStockService = async (
   quantity: number,
   token: string,
 ): Promise<void> => {
-  console.log('➡️ Envoi retrait de stock', {
-    url: `/batches/${batchId}/remove-stock`,
-    quantity,
-    token,
-  });
   const response = await fetch(`${API_BASE_URL}/${batchId}/remove-stock`, {
     method: 'POST',
     headers: {
