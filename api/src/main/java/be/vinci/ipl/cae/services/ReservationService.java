@@ -9,7 +9,6 @@ import be.vinci.ipl.cae.models.dtos.ProductInReservationDto;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.dtos.ReservationProductLine;
 import be.vinci.ipl.cae.models.entities.Batch;
-import be.vinci.ipl.cae.models.entities.BatchStatus;
 import be.vinci.ipl.cae.models.entities.ProductReservation;
 import be.vinci.ipl.cae.models.entities.ProductReservationId;
 import be.vinci.ipl.cae.models.entities.Reservation;
@@ -17,11 +16,8 @@ import be.vinci.ipl.cae.models.entities.ReservationStatus;
 import be.vinci.ipl.cae.models.entities.Sale;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.BatchRepository;
-import be.vinci.ipl.cae.repositories.BatchStatusRepository;
 import be.vinci.ipl.cae.repositories.ProductReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationRepository;
-import be.vinci.ipl.cae.repositories.ReservationStatusRepository;
-import be.vinci.ipl.cae.repositories.UserRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,9 +32,6 @@ public class ReservationService {
   private final ProductReservationRepository productReservationRepository;
   private final BatchRepository batchRepository;
   private final BatchService batchService;
-  private final UserRepository userRepository;
-  private final ReservationStatusRepository reservationStatusRepository;
-  private final BatchStatusRepository batchStatusRepository;
   private final SaleService saleService;
 
   /**
@@ -47,22 +40,15 @@ public class ReservationService {
    * @param reservationRepository        is the injected repository.
    * @param productReservationRepository is the injected repository.
    * @param batchRepository              is the injected repository.
-   * @param userRepository               is the injected repository.
-   * @param reservationStatusRepository  is the injected repository.
    */
   public ReservationService(ReservationRepository reservationRepository,
                             ProductReservationRepository productReservationRepository,
                             BatchRepository batchRepository, BatchService batchService,
-                            UserRepository userRepository,
-                            ReservationStatusRepository reservationStatusRepository,
-                            BatchStatusRepository batchStatusRepository, SaleService saleService) {
+                            SaleService saleService) {
     this.reservationRepository = reservationRepository;
     this.productReservationRepository = productReservationRepository;
     this.batchRepository = batchRepository;
     this.batchService = batchService;
-    this.userRepository = userRepository;
-    this.reservationStatusRepository = reservationStatusRepository;
-    this.batchStatusRepository = batchStatusRepository;
     this.saleService = saleService;
   }
 

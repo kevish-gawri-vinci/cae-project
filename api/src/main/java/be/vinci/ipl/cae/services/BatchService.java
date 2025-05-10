@@ -355,10 +355,10 @@ public class BatchService {
   }
 
   /**
-   * Checks and updates the batch status to sold_out if no available quantity
+   * Checks and updates the batch status to sold_out if no available quantity.
    *
-   * @param batch
-   * @return
+   * @param batch batch to be checked and updated
+   * @return the updated batch
    */
   public Batch checkAvailableQuantity(Batch batch) {
     if (batch.getAvailableQuantity() == 0) {

@@ -30,7 +30,11 @@ public class SaleService {
    *
    * @param saleRepository is the injected repository
    */
-  public SaleService(SaleRepository saleRepository, SaleLineRepository saleLineRepository, BatchRepository batchRepository, BatchService batchService) {
+  public SaleService(
+      SaleRepository saleRepository,
+      SaleLineRepository saleLineRepository,
+      BatchRepository batchRepository,
+      BatchService batchService) {
     this.saleRepository = saleRepository;
     this.saleLineRepository = saleLineRepository;
     this.batchRepository = batchRepository;

@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * FinalizeSaleDto for request of finalising sales.
+ */
 @Data
 @NoArgsConstructor
 public class FinalizeSaleDto {

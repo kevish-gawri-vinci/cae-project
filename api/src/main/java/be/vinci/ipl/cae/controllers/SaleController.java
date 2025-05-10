@@ -1,17 +1,10 @@
 package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.FinalizeSaleDto;
-import be.vinci.ipl.cae.models.dtos.NotificationDto;
-import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.services.NotificationService;
-import java.util.List;
-
 import be.vinci.ipl.cae.services.SaleService;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -40,6 +33,7 @@ public class SaleController {
   /**
    * Creates a new sale.
    *
+   * @param list request body containing an array
    * @return list of notificationDto
    */
   @PostMapping({"/", ""})
