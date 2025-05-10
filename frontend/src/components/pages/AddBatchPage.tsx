@@ -177,20 +177,6 @@ const AddProductBatch = () => {
     } catch (e) {
       setError(String(e).replace('Error:', ''));
     }
-    // const batchData = {
-    //   unitPrice: formData.price,
-    //   disponibilityDate: formData.availabilityDate,
-    //   stock: formData.quantity,
-    //   product: {
-    //     name: formData.productName,
-    //     type: formData.productType,
-    //     description: formData.description,
-    //     unite: formData.unit,
-    //   },
-    //   photo: {
-    //     url: formData.picture,
-    //   },
-    // };
   };
 
   if (loading) {
