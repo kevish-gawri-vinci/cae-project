@@ -115,7 +115,12 @@ const HomePage = () => {
       {/* Carte centrée avec les horaires */}
       <Box display="flex" justifyContent="center" mt={4}>
         <Card
-          sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}
+          sx={{
+            maxWidth: 345,
+            bgcolor: 'primary.main',
+            color: 'secondary',
+            marginBottom: 5,
+          }}
         >
           <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire" />
           <CardContent>
