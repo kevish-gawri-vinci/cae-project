@@ -1,3 +1,4 @@
+// FreeSalePage.tsx
 import {
   Container,
   Typography,
@@ -78,7 +79,6 @@ const FreeSalePage = () => {
   };
 
   const handleConfirmBasket = async () => {
-    // Ici à changer pour appeler l'API
     console.log('Confirmer la vente libre avec :', basket);
     clearBasket();
     window.location.reload();
@@ -138,6 +138,9 @@ const FreeSalePage = () => {
                 <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
                   {batch.name}
                 </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Prix unitaire : {batch.unitPrice.toFixed(2)} €
+                </Typography>
                 <Typography sx={{ mb: 1 }}>
                   Stock actuel : <strong>{batch.availableQuantity}</strong>
                 </Typography>
@@ -146,7 +149,6 @@ const FreeSalePage = () => {
                     <TextField
                       label="Quantité vendue"
                       type="number"
-                      color="secondary"
                       inputProps={{ min: 1 }}
                       value={formState[batch.id]?.quantity || ''}
                       onClick={(e) => e.stopPropagation()}

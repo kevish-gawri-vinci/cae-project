@@ -1,3 +1,4 @@
+// FreeSaleBasketPop.tsx
 import {
   Box,
   Typography,
@@ -30,6 +31,11 @@ const FreeSaleBasketPop = ({
     setDialogOpen(false);
     setOpen(false);
   };
+
+  const totalPrice = basket.reduce(
+    (acc, item) => acc + item.batch.unitPrice * item.quantity,
+    0,
+  );
 
   return (
     <>
@@ -78,7 +84,10 @@ const FreeSaleBasketPop = ({
                 />
                 <Box flex={1}>
                   <Typography variant="body2">{batch.name}</Typography>
-                  <Typography variant="body2">Quantité : {quantity}</Typography>
+                  <Typography variant="body2">
+                    Quantité : {quantity} — Prix :{' '}
+                    {(batch.unitPrice * quantity).toFixed(2)} €
+                  </Typography>
                 </Box>
                 <IconButton
                   onClick={() => removeFromBasket(batch.id)}
@@ -91,15 +100,20 @@ const FreeSaleBasketPop = ({
           )}
 
           {basket.length > 0 && (
-            <Button
-              variant="contained"
-              color="success"
-              fullWidth
-              onClick={() => setDialogOpen(true)}
-              sx={{ mt: 1 }}
-            >
-              Valider
-            </Button>
+            <>
+              <Typography variant="subtitle1" sx={{ mt: 2 }}>
+                Total : {totalPrice.toFixed(2)} €
+              </Typography>
+              <Button
+                variant="contained"
+                color="success"
+                fullWidth
+                onClick={() => setDialogOpen(true)}
+                sx={{ mt: 1 }}
+              >
+                Valider
+              </Button>
+            </>
           )}
         </Box>
       )}
