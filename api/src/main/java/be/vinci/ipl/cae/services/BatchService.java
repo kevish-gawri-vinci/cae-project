@@ -19,9 +19,11 @@ import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.*;
 
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -427,13 +429,13 @@ public class BatchService {
     if (quantity > batch.getAvailableQuantity()) {
       throw new InvalidStatusException("Quantité invalide");
     }
-    int quantitéRestante = batch.getAvailableQuantity() - quantity;
+    int quantiteRestante  = batch.getAvailableQuantity() - quantity;
 
-    if (quantitéRestante <=0){
+    if (quantiteRestante  <= 0) {
       batch.setStatus(getStatus("sold_out"));
     }
 
-    batch.setAvailableQuantity(quantitéRestante);
+    batch.setAvailableQuantity(quantiteRestante);
     batchRepository.save(batch);
   }
 }

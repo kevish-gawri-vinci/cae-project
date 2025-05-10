@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * DTO used to request a stock removal from a batch.
+ */
 @Data
 @NoArgsConstructor
 public class BatchRemoveDto {
