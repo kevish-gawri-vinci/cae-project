@@ -142,7 +142,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: 'add-batch-type',
+        path: 'register/batchType',
         element: (
           <ProtectedRoute allowedRoles={['manager']}>
             <AddBatchType />
