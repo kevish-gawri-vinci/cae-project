@@ -1,4 +1,5 @@
 package be.vinci.ipl.cae.services;
+
 import be.vinci.ipl.cae.exceptions.InvalidStatusException;
 import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
 import be.vinci.ipl.cae.exceptions.UnauthorizedActionException;
@@ -16,13 +17,13 @@ import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.models.entities.ProductType;
 import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.repositories.UnitRepository;
-import be.vinci.ipl.cae.repositories.ProductTypeRepository;
-import be.vinci.ipl.cae.repositories.ProductRepository;
 import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.ManagerRepository;
 import be.vinci.ipl.cae.repositories.PhotoRepository;
 import be.vinci.ipl.cae.repositories.ProducerRepository;
+import be.vinci.ipl.cae.repositories.ProductRepository;
+import be.vinci.ipl.cae.repositories.ProductTypeRepository;
+import be.vinci.ipl.cae.repositories.UnitRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

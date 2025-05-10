@@ -2,12 +2,12 @@ package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.BatchDecisionDto;
 import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
+import be.vinci.ipl.cae.models.dtos.BatchRemoveDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
 import be.vinci.ipl.cae.models.dtos.UpdateImageRequest;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.BatchService;
-import be.vinci.ipl.cae.models.dtos.BatchRemoveDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -177,10 +177,8 @@ public class BatchController {
     return batchService.getAcceptedBatchesManager();
   }
 
-
   /**
-   *
-   * Retrives the Id of a batch to remove his quantity
+   * Retrives the Id of a batch to remove his quantity.
    *
    * @param id
    * @param request
@@ -190,5 +188,4 @@ public class BatchController {
   public void removeStock(@PathVariable Long id, @RequestBody BatchRemoveDto request) {
     batchService.removeFromStock(id, request.getQuantity());
   }
-
 }
