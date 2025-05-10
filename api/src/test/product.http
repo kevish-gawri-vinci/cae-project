@@ -1,5 +1,7 @@
 @BASE_URL = http://localhost:3000
 @ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDUwNzMyMjUsImV4cCI6MTc0NTE1OTYyNX0.wIPQOFzhAXNFL56Zr1RwjOtpuC78oXh2TXSf4yjjBhU
+@ManagerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoibWFuYWdlckB0ZXJyb2lyLmNvbSIsImlhdCI6MTc0Njg4MTcyMCwiZXhwIjoxNzQ2OTY4MTIwfQ.yONTdek3u8LpNqiqMnRNL0LE8uDpkOkdbA9PlHX3s6c
+
 
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
@@ -7,6 +9,16 @@ Content-Type: application/json
 
 {
   "email": "producer@terroir.com",
+  "password": "Mdp.1234"
+
+}
+
+### Login of a manager to get a valid token
+POST {{BASE_URL}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "manager@terroir.com",
   "password": "Mdp.1234"
 
 }
@@ -32,3 +44,22 @@ Authorization: Bearer {{ProducerToken}}
 GET {{BASE_URL}}/products/search?name=banane
 Content-Type: application/json
 Authorization: Bearer {{ProducerToken}}
+
+### edit a productType [Expected 200, empty resp]
+POST {{BASE_URL}}/products/type/edit
+Content-Type: application/json
+Authorization: Bearer {{ManagerToken}}
+
+{
+    "oldProductType": "fruit",
+    "newProductType": "fuuits"
+}
+
+### create a new product Type [Expected 200, empty resp]
+POST  {{BASE_URL}}/products/type
+Content-Type: application/json
+Authorization: Bearer {{ManagerToken}}
+
+{
+  "productType": "test123"
+}

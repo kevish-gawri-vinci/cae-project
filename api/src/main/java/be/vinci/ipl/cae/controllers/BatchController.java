@@ -74,7 +74,7 @@ public class BatchController {
   @GetMapping({"", "/"})
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
   // REFACTORED
-  public List<BatchResponse> getPastBatches(@RequestParam String type) {
+  public List<BatchResponse> getBatches(@RequestParam String type) {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     switch (type) {
       case "all":

@@ -51,49 +51,49 @@ INSERT INTO producers(user_id, company)
 VALUES (2, 'Terroir & Cie');
 
 
--- Insert products
-INSERT INTO products(description, name, type, unit)
+INSERT INTO products(description, name, unit, type)
 VALUES
--- Vegetables
-('Carottes fraîches bio', 'Carottes', 'vegetable', 'kg'),
-('Pommes de terre lavées', 'Pommes de terre', 'vegetable', 'kg'),
-('Épinards en sachet', 'Épinards', 'vegetable', 'kg'),
+-- Vegetables (type_id = 1)
+('Carottes fraîches bio', 'Carottes', 'kg', 1),
+('Pommes de terre lavées', 'Pommes de terre', 'kg', 1),
+('Épinards en sachet', 'Épinards', 'kg', 1),
 
--- Dairy
-( 'Lait entier de ferme', 'Lait entier', 'dairy', 'l'),
-( 'Yaourt nature brassé', 'Yaourt nature', 'dairy', 'pc'),
-( 'Fromage de chèvre affiné', 'Fromage de chèvre', 'dairy', 'kg'),
+-- Dairy (type_id = 2)
+('Lait entier de ferme', 'Lait entier', 'l', 2),
+('Yaourt nature brassé', 'Yaourt nature', 'pc', 2),
+('Fromage de chèvre affiné', 'Fromage de chèvre', 'kg', 2),
 
--- Fruits
-('Pommes rouges croquantes', 'Pommes rouges', 'fruit', 'kg'),
-('Pommes vertes acidulées', 'Pommes vertes', 'fruit', 'kg'),
-('Pommes mélange variétés', 'Pommes mix', 'fruit', 'kg'),
-( 'Bananes mûres', 'Bananes', 'fruit', 'kg'),
-( 'Fraises de saison', 'Fraises', 'fruit', 'kg'),
+-- Fruits (type_id = 3)
+('Pommes rouges croquantes', 'Pommes rouges', 'kg', 3),
+('Pommes vertes acidulées', 'Pommes vertes', 'kg', 3),
+('Pommes mélange variétés', 'Pommes mix', 'kg', 3),
+('Bananes mûres', 'Bananes', 'kg', 3),
+('Fraises de saison', 'Fraises', 'kg', 3),
 
--- Bakery
-( 'Pain de campagne tranché', 'Pain de campagne', 'bakery', 'pc'),
-( 'Baguette tradition', 'Baguette', 'bakery', 'pc'),
+-- Bakery (type_id = 4)
+('Pain de campagne tranché', 'Pain de campagne', 'pc', 4),
+('Baguette tradition', 'Baguette', 'pc', 4),
 
--- Meat
-( 'Steak haché 15% MG', 'Steak haché', 'meat', 'kg'),
-( 'Escalopes de poulet', 'Escalopes de poulet', 'meat', 'kg'),
+-- Meat (type_id = 5)
+('Steak haché 15% MG', 'Steak haché', 'kg', 5),
+('Escalopes de poulet', 'Escalopes de poulet', 'kg', 5),
 
--- Drink
-( 'Jus d’orange pur jus', 'Jus d’orange', 'drink', 'l'),
-( 'Bouteille d’eau minérale', 'Eau minérale', 'drink', 'l'),
-( 'Limonade artisanale', 'Limonade', 'drink', 'l'),
+-- Drink (type_id = 6)
+('Jus d’orange pur jus', 'Jus d’orange', 'l', 6),
+('Bouteille d’eau minérale', 'Eau minérale', 'l', 6),
+('Limonade artisanale', 'Limonade', 'l', 6),
 
--- Other
-( 'Œufs plein air x6', 'Œufs', 'other', 'pc'),
-( 'Riz basmati', 'Riz', 'other', 'kg'),
-( 'Pâtes complètes', 'Pâtes complètes', 'other', 'kg'),
-( 'Sel de mer', 'Sel', 'other', 'kg'),
+-- Other (type_id = 7)
+('Œufs plein air x6', 'Œufs', 'pc', 7),
+('Riz basmati', 'Riz', 'kg', 7),
+('Pâtes complètes', 'Pâtes complètes', 'kg', 7),
+('Sel de mer', 'Sel', 'kg', 7),
 
--- demo
-('Haricot venu de tibet', 'Haricot Mistik', 'vegetable', 'kg'),
-('Carotte long et souple venu de inde', 'Carotte Flakkée', 'vegetable', 'kg'),
-('Chou-fleur cultive en Italy', 'Chou-fleur cheddar', 'vegetable', 'kg');
+-- Demo (Vegetables = 1)
+('Haricot venu de tibet', 'Haricot Mistik', 'kg', 1),
+('Carotte long et souple venu de inde', 'Carotte Flakkée', 'kg', 1),
+('Chou-fleur cultive en Italy', 'Chou-fleur cheddar', 'kg', 1);
+
 
 -- Insert photos
 --TODO ADD MORE
