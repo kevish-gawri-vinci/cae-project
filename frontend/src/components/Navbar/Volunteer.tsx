@@ -1,6 +1,9 @@
 import { Box, Button, Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { Inventory as InventoryIcon } from '@mui/icons-material';
+import {
+  Inventory as InventoryIcon,
+  PointOfSale as PointOfSaleIcon,
+} from '@mui/icons-material';
 
 const VolunteerNavbar = () => {
   const navigate = useNavigate();
@@ -14,7 +17,7 @@ const VolunteerNavbar = () => {
     {
       label: 'Vente libre',
       path: '/vente-libre',
-      icon: <InventoryIcon />,
+      icon: <PointOfSaleIcon />,
       testId: 'vente-libre',
     },
   ];

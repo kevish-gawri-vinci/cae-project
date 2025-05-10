@@ -1,3 +1,4 @@
+// FreeSalePage.tsx
 import {
   Container,
   Typography,
@@ -13,21 +14,20 @@ import { useEffect, useState } from 'react';
 import { Batch } from '../../types/batchTypes';
 
 const fetchAvailableBatches = async (): Promise<Batch[]> => {
-  // Remplacer cette partie avec un vrai appel API plus tard
   const response = await fetch('/api/batches/available');
-  return await response.json();
+  const data = await response.json();
+  console.log("Réponse de l'API /batches/available :", data);
+  if (!Array.isArray(data)) {
+    throw new Error('La réponse du serveur est invalide.');
+  }
+  return data;
 };
 
-const updateBatchStock = async (
-  id: number,
-  quantity: number,
-  reason: string,
-) => {
-  // À remplacer par l'appel réel à l'API
+const updateBatchStock = async (id: number, quantity: number) => {
   return fetch(`/api/batches/${id}/sell-free`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ quantity, reason }),
+    body: JSON.stringify({ quantity }),
   });
 };
 
@@ -35,7 +35,7 @@ const FreeSalePage = () => {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loading, setLoading] = useState(true);
   const [formState, setFormState] = useState<
-    Record<number, { quantity: string; reason: string }>
+    Record<number, { quantity: string }>
   >({});
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -54,30 +54,25 @@ const FreeSalePage = () => {
     fetchData();
   }, []);
 
-  const handleInputChange = (
-    id: number,
-    field: 'quantity' | 'reason',
-    value: string,
-  ) => {
+  const handleInputChange = (id: number, value: string) => {
     setFormState((prev) => ({
       ...prev,
       [id]: {
-        ...prev[id],
-        [field]: value,
+        quantity: value,
       },
     }));
   };
 
   const handleSubmit = async (id: number) => {
     const entry = formState[id];
-    if (!entry || !entry.quantity || !entry.reason) {
-      setError('Veuillez remplir tous les champs pour la vente libre');
+    if (!entry || !entry.quantity) {
+      setError('Veuillez spécifier une quantité');
       return;
     }
     try {
-      await updateBatchStock(id, parseInt(entry.quantity), entry.reason);
+      await updateBatchStock(id, parseInt(entry.quantity));
       setSuccessMessage('Vente libre enregistrée avec succès');
-      setFormState((prev) => ({ ...prev, [id]: { quantity: '', reason: '' } }));
+      setFormState((prev) => ({ ...prev, [id]: { quantity: '' } }));
     } catch (e) {
       setError('Erreur lors de la mise à jour du stock');
     }
@@ -109,17 +104,7 @@ const FreeSalePage = () => {
                 label="Quantité vendue"
                 type="number"
                 value={formState[batch.id]?.quantity || ''}
-                onChange={(e) =>
-                  handleInputChange(batch.id, 'quantity', e.target.value)
-                }
-              />
-              <TextField
-                label="Motif de la vente"
-                fullWidth
-                value={formState[batch.id]?.reason || ''}
-                onChange={(e) =>
-                  handleInputChange(batch.id, 'reason', e.target.value)
-                }
+                onChange={(e) => handleInputChange(batch.id, e.target.value)}
               />
               <Button
                 variant="contained"
