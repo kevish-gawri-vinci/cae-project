@@ -1,5 +1,4 @@
 package be.vinci.ipl.cae.services;
-
 import be.vinci.ipl.cae.exceptions.InvalidStatusException;
 import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
 import be.vinci.ipl.cae.exceptions.UnauthorizedActionException;
@@ -17,13 +16,16 @@ import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.models.entities.ProductType;
 import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.repositories.*;
-
-
+import be.vinci.ipl.cae.repositories.UnitRepository;
+import be.vinci.ipl.cae.repositories.ProductTypeRepository;
+import be.vinci.ipl.cae.repositories.ProductRepository;
+import be.vinci.ipl.cae.repositories.BatchRepository;
+import be.vinci.ipl.cae.repositories.ManagerRepository;
+import be.vinci.ipl.cae.repositories.PhotoRepository;
+import be.vinci.ipl.cae.repositories.ProducerRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -423,11 +425,12 @@ public class BatchService {
   }
 
   /**
+   * Removes stock from a batch if the user has the proper role.
    *
-   * Remove a quantity of product from a batch
+   * <p>This operation fails if the quantity is invalid or the batch is not found.
    *
-   * @param batchId
-   * @param quantity
+   * @param batchId the ID of the batch
+   * @param quantity the quantity to remove
    */
   public void removeFromStock(Long batchId, int quantity) {
     System.out.println("🔍 Tentative de récupération du batch ID = " + batchId);

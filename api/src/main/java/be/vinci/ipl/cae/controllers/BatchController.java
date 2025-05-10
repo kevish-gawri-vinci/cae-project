@@ -7,6 +7,7 @@ import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
 import be.vinci.ipl.cae.models.dtos.UpdateImageRequest;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.BatchService;
+import be.vinci.ipl.cae.models.dtos.BatchRemoveDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -25,7 +26,6 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-import be.vinci.ipl.cae.models.dtos.BatchRemoveDto;
 
 
 /**
