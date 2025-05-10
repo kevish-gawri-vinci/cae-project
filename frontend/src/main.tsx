@@ -143,9 +143,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'add-batch-type',
-        element: (
-            <AddBatchType />
-        ),
+        element: <AddBatchType />,
       },
     ],
   },
