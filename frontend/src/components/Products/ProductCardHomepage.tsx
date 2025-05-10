@@ -14,12 +14,15 @@ import {
   Alert,
 } from '@mui/material';
 import { Batch } from '../../types/batchTypes';
+import { BatchContext } from '../../contexts/BatchContext.tsx';
+import { BatchContextType } from '../../types/batchTypes.ts';
 
 interface ProductCardProps {
   batch: Batch;
 }
 
 const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
+  const { removeFromSale } = useContext<BatchContextType>(BatchContext);
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
   const [quantity, setQuantity] = useState(1);
@@ -30,6 +33,16 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
       setQuantity(1);
     } else if (newQuantity <= batch.availableQuantity) {
       setQuantity(newQuantity);
+    }
+  };
+
+  const handleRemoveFromSale = async () => {
+    setError('');
+    try {
+      await removeFromSale(batch.id, quantity);
+      alert('Stock retiré avec succès');
+    } catch (err: any) {
+      setError(err.message || 'Erreur lors du retrait');
     }
   };
 
@@ -107,7 +120,9 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
           Prix: {batch.unitPrice}€
         </Typography>
 
-        {authenticatedUser?.role === 'customer' && (
+        {['customer', 'volunteer', 'manager'].includes(
+          authenticatedUser?.role || '',
+        ) && (
           <>
             <ButtonGroup
               variant="outlined"
@@ -165,20 +180,38 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
               </Button>
             </ButtonGroup>
 
-            <Button
-              variant="contained"
-              color="primary"
-              data-testid="add-to-basket"
-              fullWidth
-              sx={{ mt: 1, textTransform: 'none', fontWeight: 'bold' }}
-              onClick={() => handleAddToBasket()}
-            >
-              Ajouter au panier
-            </Button>
-            {error.length == 0 ? (
-              <></>
+            {authenticatedUser?.role === 'customer' ? (
+              <Button
+                variant="contained"
+                color="primary"
+                data-testid="add-to-basket"
+                fullWidth
+                sx={{ mt: 1, textTransform: 'none', fontWeight: 'bold' }}
+                onClick={handleAddToBasket}
+              >
+                Ajouter au panier
+              </Button>
             ) : (
-              <Alert severity="error">{error}</Alert>
+              <>
+                <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>
+                  Quantité disponible : {batch.availableQuantity}
+                </Typography>
+                <Button
+                  variant="contained"
+                  color="error"
+                  fullWidth
+                  sx={{ mt: 1, textTransform: 'none', fontWeight: 'bold' }}
+                  onClick={handleRemoveFromSale}
+                >
+                  Retirer de la vente
+                </Button>
+              </>
+            )}
+
+            {error && (
+              <Alert severity="error" sx={{ mt: 1 }}>
+                {error}
+              </Alert>
             )}
           </>
         )}
