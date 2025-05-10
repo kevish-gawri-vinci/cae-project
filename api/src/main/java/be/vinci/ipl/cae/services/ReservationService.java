@@ -80,7 +80,7 @@ public class ReservationService {
     for (ReservationProductLine product : products) {
       Batch batch = getBatchById(product.getId(), reservation);
       // Check if batch is in sale
-      if (!checkIfBatchInSale(batch)) {
+      if (!batchService.checkIfBatchInSale(batch)) {
         reservationRepository.delete(reservation);
         throw new InvalidStatusException();
       }
@@ -106,13 +106,7 @@ public class ReservationService {
     reservationRepository.save(reservation);
   }
 
-  private Batch checkAvailableQuantity(Batch batch) {
-    if (batch.getAvailableQuantity() == 0) {
-      BatchStatus newStatus = batchService.getStatus("sold_out");
-      batch.setStatus(newStatus);
-    }
-    return batch;
-  }
+
 
   private Batch updateQuantities(int quantity, Batch batch) {
     int updatedReservedQ = batch.getReservedQuantity() + quantity;
@@ -120,7 +114,7 @@ public class ReservationService {
     int updatedAvailableQ = batch.getAvailableQuantity() - quantity;
     batch.setAvailableQuantity(updatedAvailableQ);
     //Check if sold out
-    batch = checkAvailableQuantity(batch);
+    batch = batchService.checkAvailableQuantity(batch);
     return batch;
   }
 
@@ -170,10 +164,6 @@ public class ReservationService {
     return quantity;
   }
 
-  private boolean checkIfBatchInSale(Batch batch) {
-    // reservationRepository.delete(reservation);
-    return "available".equals(batch.getStatus().getStatus());
-  }
 
   private ProductReservation createProductReservation(
       Batch batch,

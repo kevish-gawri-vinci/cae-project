@@ -25,7 +25,6 @@ import { ReservationPage } from './components/pages/ReservationPage.tsx';
 import { ProtectedRoute } from './utils/ProtectedRoute.tsx';
 import NotificationPage from './components/pages/NotificationPage.tsx';
 import FreeSalePage from './components/pages/FreeSalePage.tsx';
-import { FreeSaleBasketProvider } from './contexts/FreeSaleBasketContext.tsx';
 
 const router = createBrowserRouter([
   {
@@ -138,9 +137,7 @@ const router = createBrowserRouter([
         path: 'vente-libre',
         element: (
           <ProtectedRoute allowedRoles={['manager', 'volunteer']}>
-            <FreeSaleBasketProvider>
-              <FreeSalePage />
-            </FreeSaleBasketProvider>
+            <FreeSalePage />
           </ProtectedRoute>
         ),
       },

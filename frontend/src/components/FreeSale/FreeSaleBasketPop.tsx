@@ -9,35 +9,62 @@ import {
   DialogActions,
   Fab,
   Badge,
+  Alert,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import { useState } from 'react';
-import { useFreeSaleBasket } from '../../contexts/FreeSaleBasketContext';
+import { useState, useContext } from 'react';
+import { SaleLine } from '../../types/basketTypes';
+import { Batch } from '../../types/batchTypes';
+import { BatchContext } from '../../contexts/BatchContext';
+import { AlertContext } from '../../contexts/AlertContext';
 
 const FreeSaleBasketPop = ({
-  onConfirm,
+  saleLines,
+  batches,
+  setSaleLines,
 }: {
-  onConfirm: () => Promise<void>;
+  saleLines: SaleLine[];
+  batches: Batch[];
+  setSaleLines: React.Dispatch<React.SetStateAction<SaleLine[]>>;
 }) => {
-  const { basket, removeFromBasket, clearBasket } = useFreeSaleBasket();
   const [open, setOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const { finalizeSale } = useContext(BatchContext);
+  const [error, setError] = useState('');
+  const { showSuccessMessage } = useContext(AlertContext);
 
   const handleValidate = async () => {
-    await onConfirm();
-    clearBasket();
+    setError('');
+    try {
+      await finalizeSale(saleLines);
+      showSuccessMessage('Vente libre sauvegardée avec succès !');
+      setSaleLines([]);
+    } catch (e) {
+      setError('Erreur lors de la finalisation de la vente libre');
+    }
     setDialogOpen(false);
     setOpen(false);
   };
 
-  const totalPrice = basket.reduce(
-    (acc, item) => acc + item.batch.unitPrice * item.quantity,
-    0,
-  );
+  const handleRemoveFromBasket = (id: number) => {
+    const saleLine = saleLines.find((s) => s.batchId === id);
+    if (!saleLine) return;
+    const index = saleLines.indexOf(saleLine);
+    const updatedSaleLines = [...saleLines];
+    updatedSaleLines.splice(index, 1);
+    setSaleLines(updatedSaleLines);
+  };
+
+  const totalPrice = saleLines.reduce((acc, saleLine) => {
+    const batch = batches.find((b) => b.id === saleLine.batchId);
+    if (!batch) return acc;
+    return acc + saleLine.quantity * batch.unitPrice;
+  }, 0);
 
   return (
     <>
+      {error ? <Alert severity="error">{error}</Alert> : <></>}
       <Fab
         color="primary"
         onClick={() => setOpen(!open)}
@@ -50,7 +77,7 @@ const FreeSaleBasketPop = ({
           zIndex: 1500,
         }}
       >
-        <Badge badgeContent={basket.length} color="error">
+        <Badge badgeContent={saleLines.length} color="error">
           <ShoppingCartIcon />
         </Badge>
       </Fab>
@@ -58,7 +85,7 @@ const FreeSaleBasketPop = ({
       {open && (
         <Box
           sx={{
-            position: 'fixed',
+            position: 'absolute',
             bottom: 260,
             right: 16,
             width: 320,
@@ -73,39 +100,48 @@ const FreeSaleBasketPop = ({
             Panier de vente libre
           </Typography>
 
-          {basket.length === 0 ? (
+          {saleLines.length === 0 ? (
             <Typography>Panier vide.</Typography>
           ) : (
-            basket.map(({ batch, quantity }) => (
-              <Box key={batch.id} display="flex" alignItems="center" mb={1}>
-                <img
-                  src={batch.photoUrl}
-                  alt={batch.name}
-                  style={{
-                    width: 50,
-                    height: 50,
-                    marginRight: 10,
-                    borderRadius: 4,
-                  }}
-                />
-                <Box flex={1}>
-                  <Typography variant="body2">{batch.name}</Typography>
-                  <Typography variant="body2">
-                    Quantité : {quantity} — Prix :{' '}
-                    {(batch.unitPrice * quantity).toFixed(2)} €
-                  </Typography>
-                </Box>
-                <IconButton
-                  onClick={() => removeFromBasket(batch.id)}
-                  size="small"
+            saleLines.map((saleLine) => {
+              const batch = batches.find((b) => b.id === saleLine.batchId);
+              if (!batch) return null;
+              return (
+                <Box
+                  key={saleLine.batchId}
+                  display="flex"
+                  alignItems="center"
+                  mb={1}
                 >
-                  <DeleteIcon fontSize="small" />
-                </IconButton>
-              </Box>
-            ))
+                  <img
+                    src={batch.photoUrl}
+                    alt={batch.name}
+                    style={{
+                      width: 50,
+                      height: 50,
+                      marginRight: 10,
+                      borderRadius: 4,
+                    }}
+                  />
+                  <Box flex={1}>
+                    <Typography variant="body2">{batch.name}</Typography>
+                    <Typography variant="body2">
+                      Quantité : {saleLine.quantity} — Prix :{' '}
+                      {(saleLine.quantity * batch.unitPrice).toFixed(2)} €
+                    </Typography>
+                  </Box>
+                  <IconButton
+                    onClick={() => handleRemoveFromBasket(batch.id)}
+                    size="small"
+                  >
+                    <DeleteIcon fontSize="small" />
+                  </IconButton>
+                </Box>
+              );
+            })
           )}
 
-          {basket.length > 0 && (
+          {saleLines.length > 0 && (
             <>
               <Typography variant="subtitle1" sx={{ mt: 2 }}>
                 Total : {totalPrice.toFixed(2)} €
