@@ -78,7 +78,7 @@ const FreeSalePage = () => {
   };
 
   const handleConfirmBasket = async () => {
-    // À implémenter : appel au backend pour mettre à jour les stocks
+    // Ici à changer pour appeler l'API
     console.log('Confirmer la vente libre avec :', basket);
     clearBasket();
     window.location.reload();
