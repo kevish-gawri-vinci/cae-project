@@ -170,7 +170,6 @@ const AddProductBatch = () => {
       return;
     }
 
-    // ✅ Vérification de la longueur de la description
     if (formData.description.length > 120) {
       setError('La description ne peut pas dépasser 120 caractères.');
       return;
