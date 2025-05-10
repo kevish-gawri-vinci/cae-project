@@ -362,7 +362,7 @@ const AddProductBatch = () => {
               minDate={defaultDate}
               format="YYYY-MM-DD"
               shouldDisableDate={shouldDisableDate}
-              sx={{ marginTop: 2, width: 150 }}
+              sx={{ marginTop: 2, width: 155 }}
               slotProps={{
                 textField: {
                   fullWidth: true,
