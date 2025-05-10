@@ -9,19 +9,12 @@ import {
   CardContent,
   Stack,
   Alert,
+  CardMedia,
 } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { Batch } from '../../types/batchTypes';
-
-const fetchAvailableBatches = async (): Promise<Batch[]> => {
-  const response = await fetch('/api/batches/available');
-  const data = await response.json();
-  console.log("Réponse de l'API /batches/available :", data);
-  if (!Array.isArray(data)) {
-    throw new Error('La réponse du serveur est invalide.');
-  }
-  return data;
-};
+import { BatchContext } from '../../contexts/BatchContext';
+import { BatchContextType } from '../../types/batchTypes';
 
 const updateBatchStock = async (id: number, quantity: number) => {
   return fetch(`/api/batches/${id}/sell-free`, {
@@ -32,6 +25,8 @@ const updateBatchStock = async (id: number, quantity: number) => {
 };
 
 const FreeSalePage = () => {
+  const { getAllbatches } = useContext<BatchContextType>(BatchContext);
+
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loading, setLoading] = useState(true);
   const [formState, setFormState] = useState<
@@ -43,7 +38,7 @@ const FreeSalePage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const data = await fetchAvailableBatches();
+        const data = await getAllbatches();
         setBatches(data);
       } catch (e) {
         setError('Erreur lors du chargement des lots disponibles');
@@ -52,7 +47,7 @@ const FreeSalePage = () => {
       }
     };
     fetchData();
-  }, []);
+  }, [getAllbatches]);
 
   const handleInputChange = (id: number, value: string) => {
     setFormState((prev) => ({
@@ -95,11 +90,32 @@ const FreeSalePage = () => {
       {successMessage && <Alert severity="success">{successMessage}</Alert>}
 
       {batches.map((batch) => (
-        <Card key={batch.id} sx={{ my: 2 }}>
-          <CardContent>
-            <Typography variant="h6">{batch.name}</Typography>
-            <Typography>Stock actuel : {batch.stock}</Typography>
-            <Stack direction="row" spacing={2} mt={2}>
+        <Card
+          key={batch.id}
+          sx={{ my: 2, display: 'flex', alignItems: 'flex-start', p: 2 }}
+        >
+          {batch.photoUrl && (
+            <CardMedia
+              component="img"
+              sx={{
+                height: 120,
+                width: 120,
+                objectFit: 'cover',
+                borderRadius: 2,
+                mr: 2,
+              }}
+              image={batch.photoUrl}
+              alt={batch.name}
+            />
+          )}
+          <CardContent sx={{ flex: 1 }}>
+            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+              {batch.name}
+            </Typography>
+            <Typography sx={{ mb: 1 }}>
+              Stock actuel : <strong>{batch.availableQuantity}</strong>
+            </Typography>
+            <Stack direction="row" spacing={2}>
               <TextField
                 label="Quantité vendue"
                 type="number"
