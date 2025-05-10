@@ -10,6 +10,8 @@ import {
   Stack,
   Alert,
   CardMedia,
+  Grid,
+  Collapse,
 } from '@mui/material';
 import { useEffect, useState, useContext } from 'react';
 import { Batch } from '../../types/batchTypes';
@@ -32,6 +34,7 @@ const FreeSalePage = () => {
   const [formState, setFormState] = useState<
     Record<number, { quantity: string }>
   >({});
+  const [expandedBatchId, setExpandedBatchId] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
@@ -60,10 +63,6 @@ const FreeSalePage = () => {
 
   const handleSubmit = async (id: number) => {
     const entry = formState[id];
-    if (!entry || !entry.quantity) {
-      setError('Veuillez spécifier une quantité');
-      return;
-    }
     if (!entry || !entry.quantity || parseInt(entry.quantity) <= 0) {
       setError('Veuillez entrer une quantité positive');
       return;
@@ -72,9 +71,16 @@ const FreeSalePage = () => {
       await updateBatchStock(id, parseInt(entry.quantity));
       setSuccessMessage('Vente libre enregistrée avec succès');
       setFormState((prev) => ({ ...prev, [id]: { quantity: '' } }));
+      setExpandedBatchId(null);
     } catch (e) {
       setError('Erreur lors de la mise à jour du stock');
     }
+  };
+
+  const handleCardClick = (id: number) => {
+    setExpandedBatchId((prev) => (prev === id ? null : id));
+    setError('');
+    setSuccessMessage('');
   };
 
   if (loading) {
@@ -90,55 +96,75 @@ const FreeSalePage = () => {
       <Typography variant="h4" gutterBottom>
         Vente libre
       </Typography>
-      {error && <Alert severity="error">{error}</Alert>}
-      {successMessage && <Alert severity="success">{successMessage}</Alert>}
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+      {successMessage && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          {successMessage}
+        </Alert>
+      )}
 
-      {batches.map((batch) => (
-        <Card
-          key={batch.id}
-          sx={{ my: 2, display: 'flex', alignItems: 'flex-start', p: 2 }}
-        >
-          {batch.photoUrl && (
-            <CardMedia
-              component="img"
+      <Grid container spacing={2}>
+        {batches.map((batch) => (
+          <Grid item xs={12} sm={6} key={batch.id}>
+            <Card
               sx={{
-                height: 120,
-                width: 120,
-                objectFit: 'cover',
-                borderRadius: 2,
-                mr: 2,
+                display: 'flex',
+                alignItems: 'flex-start',
+                p: 2,
+                cursor: 'pointer',
               }}
-              image={batch.photoUrl}
-              alt={batch.name}
-            />
-          )}
-          <CardContent sx={{ flex: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-              {batch.name}
-            </Typography>
-            <Typography sx={{ mb: 1 }}>
-              Stock actuel : <strong>{batch.availableQuantity}</strong>
-            </Typography>
-            <Stack direction="row" spacing={2}>
-              <TextField
-                label="Quantité vendue"
-                type="number"
-                inputProps={{ min: 1 }}
-                value={formState[batch.id]?.quantity || ''}
-                onChange={(e) => handleInputChange(batch.id, e.target.value)}
-              />
-
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={() => handleSubmit(batch.id)}
-              >
-                Valider
-              </Button>
-            </Stack>
-          </CardContent>
-        </Card>
-      ))}
+              onClick={() => handleCardClick(batch.id)}
+            >
+              {batch.photoUrl && (
+                <CardMedia
+                  component="img"
+                  sx={{
+                    height: 120,
+                    width: 120,
+                    objectFit: 'cover',
+                    borderRadius: 2,
+                    mr: 2,
+                  }}
+                  image={batch.photoUrl}
+                  alt={batch.name}
+                />
+              )}
+              <CardContent sx={{ flex: 1 }}>
+                <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+                  {batch.name}
+                </Typography>
+                <Typography sx={{ mb: 1 }}>
+                  Stock actuel : <strong>{batch.availableQuantity}</strong>
+                </Typography>
+                <Collapse in={expandedBatchId === batch.id} unmountOnExit>
+                  <Stack direction="row" spacing={2}>
+                    <TextField
+                      label="Quantité vendue"
+                      type="number"
+                      inputProps={{ min: 1 }}
+                      value={formState[batch.id]?.quantity || ''}
+                      onChange={(e) =>
+                        handleInputChange(batch.id, e.target.value)
+                      }
+                    />
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={() => handleSubmit(batch.id)}
+                    >
+                      Valider
+                    </Button>
+                  </Stack>
+                </Collapse>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
     </Container>
   );
 };
