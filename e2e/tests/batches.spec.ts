@@ -85,7 +85,8 @@ test.describe("Batches", () => {
     await page.getByText("Mes lots").click();
     await expect(page).toHaveURL("/productPage");
     await page.getByText("Passés").click();
-    await expect(page.getByText("Baguette tradition")).toBeVisible();
+    await page.getByText("Baguette tradition").first().scrollIntoViewIfNeeded();
+    await expect(page.getByText("Baguette tradition").first()).toBeVisible();
   });
 
   test("should change batch picture from Gallery", async ({ page }) => {
