@@ -71,7 +71,6 @@ public class BatchController {
    *
    * @return a list of past batches
    */
-  //TODO UPDATE DOCUMENTATION FOR NEW REQUEST PARAM TYPE
   @GetMapping({"", "/"})
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
   // REFACTORED
@@ -85,7 +84,6 @@ public class BatchController {
       case "active":
         return batchService.getActiveBatches(requester);
       default:
-        //TODO CHECK FOR ITERATION 3
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Requête invalide.");
     }
   }

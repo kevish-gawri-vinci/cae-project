@@ -315,10 +315,6 @@ describe('RegisterPage', () => {
         screen.getByRole('button', { name: /^Créer le compte$/i }),
       );
 
-      console.log('registerUserMock calls:', registerUserMock.mock.calls);
-      console.log('registerUser in RegisterPage:', registerUserMock);
-      console.log('navigateMock calls:', navigateMock.mock.calls);
-      console.log('navigate in RegisterPage:', navigateMock);
       await waitFor(() =>
         expect(registerUserMock).toHaveBeenCalledWith({
           title: 'Monsieur',

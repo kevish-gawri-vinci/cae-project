@@ -98,7 +98,6 @@ const RegisterPage = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log('handleSubmit appelé');
     setError(false);
 
     const newErrorFields: { [key: string]: boolean } = {};
@@ -141,7 +140,6 @@ const RegisterPage = () => {
       address,
     };
 
-    console.log('Utilisateur enregistré:', userData);
     try {
       await registerUser(userData);
       showSuccessMessage('Compte crée avec succès');
@@ -149,7 +147,6 @@ const RegisterPage = () => {
         navigate('/login');
       }, 5000);
     } catch (error) {
-      console.error("Erreur lors de l'inscription :", error);
       setError(true);
       setErrorMessage(String(error));
     }

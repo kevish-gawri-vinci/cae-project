@@ -9,14 +9,11 @@ export const getNotificationsService = async (token: string) => {
         Authorization: `Bearer ${token}`,
       },
     });
-    console.log('Response status:', response.status);
     if (!response.ok) throw new Error(await response.text());
 
     const data = await response.json();
-    console.log('Notifications data:', data);
     return data;
   } catch (error) {
-    console.error('Erreur lors de la récupération des notifications:', error);
     throw error;
   }
 };
@@ -32,7 +29,6 @@ export const markAsReadService = async (id: number, token: string) => {
     });
     if (!response.ok) throw new Error(await response.text());
   } catch (error) {
-    console.error('Erreur lors de la récupération des notifications:', error);
     throw error;
   }
 };

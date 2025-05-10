@@ -47,10 +47,8 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const storedUser = localStorage.getItem('authenticatedUser');
     if (!storedUser) {
-      console.log('UserContextProvider::no user found in localStorage');
       const storedUserSession = sessionStorage.getItem('authenticatedUser');
       if (!storedUserSession) {
-        console.log('UserContextProvider::no user found in sessionStorage');
         setIsReady(true);
         return;
       }

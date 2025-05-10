@@ -43,9 +43,7 @@ const HomePage = () => {
     fetchBatches();
   }, [getAllbatches]);
 
-  console.log('Batch récupéré ' + allProducts);
   const filteredProducts = allProducts.filter((batch) => {
-    console.log('Batch analysé ' + batch);
     const matchesSearch = batch.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase());

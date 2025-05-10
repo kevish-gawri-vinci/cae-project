@@ -87,19 +87,13 @@ const BasketContextProvider = ({ children }: { children: ReactNode }) => {
         'Vous devez être connecté pour finaliser votre réservation.',
       );
     }
-    try {
-      const token = authenticatedUser.token;
-      const response = await postFinalizeService(reservation, token);
-      if (response.ok) {
-        clearBasket();
-      } else {
-        const errorText = await response.text();
-        console.error(errorText);
-        throw new Error(errorText);
-      }
-    } catch (error) {
-      console.error('Erreur lors de la réservation:', error);
-      throw new Error();
+    const token = authenticatedUser.token;
+    const response = await postFinalizeService(reservation, token);
+    if (response.ok) {
+      clearBasket();
+    } else {
+      const errorText = await response.text();
+      throw new Error(errorText);
     }
   };
 

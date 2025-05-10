@@ -96,7 +96,6 @@ VALUES
 ('Chou-fleur cultive en Italy', 'Chou-fleur cheddar', 'vegetable', 'kg');
 
 -- Insert photos
---TODO ADD MORE
 INSERT INTO photos(product, url)
 VALUES
     ( 7, 'https://projetcaegroup04.blob.core.windows.net/dev/d8ba787a-4272-4423-802d-050248e1ca57'),
@@ -112,8 +111,6 @@ VALUES
     --limonade
     (18, 'https://projetcaegroup04.blob.core.windows.net/dev/8f465766-5d02-45ed-9c85-bfaa86358122');
 
--- Insert batches
---TODO UPDATE PHOTO ACCORDING TO THE BATCH
 -- Insert batches
 -- Insert batches with explicit IDs
 INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)

@@ -86,7 +86,6 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({
       try {
         addToBasket(batch, quantity);
       } catch (e) {
-        console.error(e);
         setError(e instanceof Error ? e.message : String(e));
         return;
       }

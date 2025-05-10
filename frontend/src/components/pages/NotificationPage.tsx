@@ -43,7 +43,6 @@ const NotificationPage = () => {
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
-        console.log('Fetching notifications...');
         const notificationsData = await getNotifications();
         setNotifications(notificationsData);
       } catch (error) {

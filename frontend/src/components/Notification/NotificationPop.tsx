@@ -37,19 +37,9 @@ const NotificationPop = () => {
 
   useEffect(() => {
     const fetchNotifications = async () => {
-      try {
-        console.log('Fetching notifications...');
-        const notificationsData = await getNotifications();
-        setNotifications(notificationsData);
-        setNotificationLength(
-          notificationsData.filter((n) => !n.isRead).length,
-        );
-      } catch (error) {
-        console.error(
-          'Erreur lors de la récupération des notifications:',
-          error,
-        );
-      }
+      const notificationsData = await getNotifications();
+      setNotifications(notificationsData);
+      setNotificationLength(notificationsData.filter((n) => !n.isRead).length);
     };
     fetchNotifications();
   }, [getNotifications]);

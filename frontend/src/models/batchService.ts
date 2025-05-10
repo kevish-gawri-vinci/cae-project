@@ -8,7 +8,6 @@ export const createbatcheservice = async (
   data: BatchProposal,
   token: string,
 ) => {
-  console.log('Creating a batch ', data);
   const formData = new FormData();
   if (data.photoFile) {
     formData.append('photoFile', data.photoFile);
@@ -23,26 +22,21 @@ export const createbatcheservice = async (
     console.log(e);
   });
 
-  try {
-    const response = await fetch(`${API_BASE_URL}/`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    });
+  const response = await fetch(`${API_BASE_URL}/`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
 
-    if (!response.ok) {
-      const res = await response.json();
-      if (response.status === 400) {
-        const invalidFields = Array.from(res);
-        throw new Error('Champs invalides : ' + invalidFields);
-      }
-      throw new Error(res);
+  if (!response.ok) {
+    const res = await response.json();
+    if (response.status === 400) {
+      const invalidFields = Array.from(res);
+      throw new Error('Champs invalides : ' + invalidFields);
     }
-  } catch (error) {
-    console.error('Erreur while adding a batch', typeof error);
-    throw error;
+    throw new Error(res);
   }
 };
 
@@ -51,25 +45,20 @@ export const fetchProductsByNameService = async (
   token: string,
 ) => {
   const encodedName = encodeURI(name);
-  try {
-    const response = await fetch(
-      `${API_BASE_URL_PRODUCT}/search?name=${encodedName}`,
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+  const response = await fetch(
+    `${API_BASE_URL_PRODUCT}/search?name=${encodedName}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    );
-    if (!response.ok) throw new Error(await response.text());
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Erreur lors de la récupération des produits:', error);
-    throw error;
-  }
+    },
+  );
+  if (!response.ok) throw new Error(await response.text());
+  
+  const data = await response.json();
+  return data;
 };
 
 export const getMybatchesService = async (
@@ -77,23 +66,18 @@ export const getMybatchesService = async (
   filtre: batchestatus,
 ) => {
   const encodedName = encodeURI(filtre);
-  try {
-    const response = await fetch(`${API_BASE_URL}?type=${encodedName}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+  const response = await fetch(`${API_BASE_URL}?type=${encodedName}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
-    if (!response.ok) throw new Error(await response.text());
+  if (!response.ok) throw new Error(await response.text());
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Erreur lors de la récupération des lots:', error);
-    throw error;
-  }
+  const data = await response.json();
+  return data;
 };
 
 export const getAllImagesService = async (name: string, token: string) => {

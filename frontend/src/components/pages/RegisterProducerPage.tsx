@@ -115,7 +115,6 @@ const RegisterProducerPage = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log('handleSubmit appelé');
     setError(false);
 
     const newErrorFields: { [key: string]: boolean } = {};
@@ -159,7 +158,6 @@ const RegisterProducerPage = () => {
       companyName: formData.companyName,
     };
 
-    console.log('Utilisateur enregistré:', userData);
     try {
       await registerNewProducer(userData);
       showSuccessMessage('Producteur crée avec succès');
@@ -167,7 +165,6 @@ const RegisterProducerPage = () => {
         navigate('/');
       }, 2000);
     } catch (error) {
-      console.error("Erreur lors de l'inscription :", error);
       setError(true);
       setErrorMessage(String(error));
     }

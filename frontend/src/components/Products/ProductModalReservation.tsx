@@ -95,7 +95,6 @@ const ProductModalReservation: React.FC<ProductModalProps> = ({
         const info = await getReservationInfo(reservation.id);
         setReservationInfo(info);
       } catch (error) {
-        console.error('Error fetching reservation info:', error);
         setError(
           "Une erreur s'est produite lors de la récupération des détails de la commande.",
         );
