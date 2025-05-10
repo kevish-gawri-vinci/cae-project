@@ -228,7 +228,9 @@ const AddProductBatch = () => {
                   ...FieldStyle,
                 }}
                 freeSolo
-                renderInput={(product) => <TextField {...product} />}
+                renderInput={(product) => (
+                  <TextField label="Nom du produit" {...product} />
+                )}
                 getOptionLabel={(option) => {
                   return typeof option === 'string'
                     ? option
