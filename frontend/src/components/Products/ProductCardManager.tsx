@@ -23,8 +23,8 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
   batch,
   handleRemoveBatch,
 }) => {
-  const [reason, setReason] = useState<String>('');
-  const [error, setError] = useState<String>('');
+  const [reason, setReason] = useState<string>('');
+  const [error, setError] = useState<string>('');
   const { refuseOrAcceptBatch } = useContext<BatchContextType>(BatchContext);
   const [showTextareaId, setShowTextareaId] = useState<number | null>(null);
   const { showSuccessMessage } = useContext(AlertContext);

@@ -1,21 +1,15 @@
 import { Batch, BatchContextType } from '../../types/batchTypes';
-import {
-  Box,
-  CircularProgress,
-  Container,
-} from '@mui/material';
+import { Box, CircularProgress, Container } from '@mui/material';
 import ProductCardManager from '../Products/ProductCardManager';
 import { useContext, useEffect, useState } from 'react';
 import { UserContext } from '../../contexts/UserContext';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
 
-
 const ManagerBatchPage = () => {
   const { isReady } = useContext<UserContextType>(UserContext);
   const [batches, setBatches] = useState<Batch[]>([]);
-  const { getProposedBatches } =
-    useContext<BatchContextType>(BatchContext);
+  const { getProposedBatches } = useContext<BatchContextType>(BatchContext);
 
   const handleRemoveBatch = (id: number) => {
     setBatches((prevBatches) => prevBatches.filter((batch) => batch.id !== id));
@@ -74,7 +68,10 @@ const ManagerBatchPage = () => {
           }}
         >
           <Box sx={{ flex: 2 }}>
-            <ProductCardManager batch={batch} handleRemoveBatch={handleRemoveBatch} />
+            <ProductCardManager
+              batch={batch}
+              handleRemoveBatch={handleRemoveBatch}
+            />
           </Box>
         </Box>
       ))}
