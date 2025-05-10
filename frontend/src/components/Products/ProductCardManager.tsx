@@ -26,13 +26,13 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
   const [reason, setReason] = useState<string>('');
   const [error, setError] = useState<string>('');
   const { refuseOrAcceptBatch } = useContext<BatchContextType>(BatchContext);
-  const [showTextareaId, setShowTextareaId] = useState<number | null>(null);
+  const [showTextarea, setShowTextarea] = useState<boolean>(false);
   const { showSuccessMessage } = useContext(AlertContext);
 
-  const handleAccept = async (id: number) => {
+  const handleAccept = async () => {
     try {
-      await refuseOrAcceptBatch(id, 'accept');
-      handleRemoveBatch(id);
+      await refuseOrAcceptBatch(batch.id, 'accept');
+      handleRemoveBatch(batch.id);
       showSuccessMessage(
         batch.name
           ? `Lot de ${batch.name} accepté avec succès`
@@ -41,18 +41,15 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : 'Erreur inconnue';
-      setError((prev) => ({
-        ...prev,
-        [id]: errorMessage,
-      }));
+      setError(errorMessage);
     }
   };
 
-  const handleValider = async (id: number) => {
-    const text = reason[id]?.trim();
+  const handleValider = async () => {
+    const text = reason.trim();
 
     try {
-      await refuseOrAcceptBatch(id, 'refuse', text);
+      await refuseOrAcceptBatch(batch.id, 'refuse', text);
       showSuccessMessage(
         batch.name
           ? `Lot de ${batch.name} refusé avec succès`
@@ -61,18 +58,15 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : 'Erreur inconnue';
-      setError((prev) => ({
-        ...prev,
-        [id]: errorMessage,
-      }));
+      setError(errorMessage);
       return;
     }
-    setShowTextareaId(null);
-    handleRemoveBatch(id);
+    setShowTextarea(false);
+    handleRemoveBatch(batch.id);
   };
 
-  const handleRefuse = (id: number) => {
-    setShowTextareaId(id);
+  const handleRefuse = () => {
+    setShowTextarea(true);
   };
 
   const countWords = (text: string) => {
@@ -80,21 +74,19 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
   };
 
   const handleChangeTextarea = (
-    id: number,
     event: React.ChangeEvent<HTMLTextAreaElement>,
   ) => {
     const text = event.target.value;
     const wordCount = countWords(text);
 
     if (wordCount > MAX_WORDS) {
-      setError((prev) => ({
-        ...prev,
-        [id]: `Maximum ${MAX_WORDS} mots autorisés (actuellement ${wordCount})`,
-      }));
+      setError(
+        `Maximum ${MAX_WORDS} mots autorisés (actuellement ${wordCount})`,
+      );
       return;
     }
-    setError((prev) => ({ ...prev, [id]: '' }));
-    setReason((prev) => ({ ...prev, [id]: text }));
+    setError('');
+    setReason(text);
   };
 
   return (
@@ -207,7 +199,7 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
           <Button
             variant="contained"
             color="primary"
-            onClick={() => handleAccept(batch.id)}
+            onClick={() => handleAccept()}
           >
             Accepter
           </Button>
@@ -215,14 +207,13 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
             variant="contained"
             color="error"
             onClick={() => {
-              handleRefuse(batch.id);
+              handleRefuse();
             }}
-            disabled={showTextareaId === batch.id}
           >
             Refuser
           </Button>
         </Box>
-        {batch.id === showTextareaId && (
+        {showTextarea == true && (
           <Box
             sx={{
               mt: 2,
@@ -247,21 +238,21 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
                 resize: 'none',
                 boxSizing: 'border-box',
               }}
-              value={reason[batch.id] || ''}
-              onChange={(e) => handleChangeTextarea(batch.id, e)}
+              value={reason || ''}
+              onChange={handleChangeTextarea}
             />
 
             <Button
               sx={{ mt: 1 }}
               variant="contained"
               color="error"
-              onClick={() => handleValider(batch.id)}
-              disabled={countWords(reason[batch.id] || '') < 10}
+              onClick={() => handleValider()}
+              disabled={countWords(reason || '') < 10}
             >
               Valider
             </Button>
 
-            {error && <Typography color="error">{error[batch.id]}</Typography>}
+            {error && <Typography color="error">{error}</Typography>}
           </Box>
         )}
       </Box>
