@@ -272,3 +272,46 @@ export const deliveredBatchesService = async (id: number, token: string) => {
     throw error;
   }
 };
+
+export const fetchAllTimeSalesForOneProduct = async (
+  token: string,
+  productId: number,
+) => {
+  const response = await fetch(`${API_BASE_URL_PRODUCT}/${productId}/sales`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`${await response.text}`);
+  }
+  const data = await response.json();
+  return data;
+};
+
+export const fetchYearSalesForOneProduct = async (
+  token: string,
+  productId: number,
+  year: number,
+) => {
+  const param = `year=${encodeURIComponent(year)}`;
+  const response = await fetch(
+    `${API_BASE_URL_PRODUCT}/${productId}/sales?${param}`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`${await response.text}`);
+  }
+  const data = await response.json();
+  return data;
+};

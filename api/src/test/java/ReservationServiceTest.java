@@ -213,7 +213,7 @@ class ReservationServiceTest {
         when(productReservationRepository.findAllByReservation(reservation)).thenReturn(new ArrayList<>(List.of(productReservation)));
         when(batchService.getStatus("available")).thenReturn(availableStatus);
 
-        reservationService.cancelOneReservation(reservation.getId(), customer);
+        reservationService.cancelMyReservation(reservation.getId(), customer);
 
         assertEquals("available", batch.getStatus().getStatus());
         assertEquals(51, batch.getAvailableQuantity());

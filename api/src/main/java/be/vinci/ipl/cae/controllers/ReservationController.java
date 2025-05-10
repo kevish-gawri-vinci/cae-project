@@ -82,6 +82,28 @@ public class ReservationController {
   @PreAuthorize("hasRole('ROLE_CUSTOMER')")
   public void cancelReservation(@PathVariable Long id) {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    reservationService.cancelOneReservation(id, requester);
+    reservationService.cancelMyReservation(id, requester);
+  }
+
+  /**
+   * Post endpoint to complete the reservation and mark is as retrieved.
+   *
+   * @param id id of the reservation
+   */
+  @PostMapping("/{id}/retrieve")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public void markResAsRetrieved(@PathVariable Long id) {
+    reservationService.markReservationAsRetrieved(id);
+  }
+
+  /**
+   * Post endpoint to abandon a reservation.
+   *
+   * @param id id of the reservation
+   */
+  @PostMapping("/{id}/abandon")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public void abandonReservation(@PathVariable Long id) {
+    reservationService.abandonReservation(id);
   }
 }

@@ -31,7 +31,7 @@ const ManagerNavbar = () => {
       testId: 'dashboard',
     },
     {
-      label: 'Nouveau Lot',
+      label: 'Demande de Lots',
       path: '/managerBatch',
       icon: <PostAddIcon />,
       testId: 'new-batch',

@@ -85,7 +85,8 @@ test.describe("Batches", () => {
     await page.getByText("Mes lots").click();
     await expect(page).toHaveURL("/productPage");
     await page.getByText("Passés").click();
-    await expect(page.getByText("Baguette tradition")).toBeVisible();
+    await page.getByText("Baguette tradition").first().scrollIntoViewIfNeeded();
+    await expect(page.getByText("Baguette tradition").first()).toBeVisible();
   });
 
   test("should change batch picture from Gallery", async ({ page }) => {
@@ -108,7 +109,7 @@ test.describe("Batches", () => {
     await disconnect(page);
     await goFromHomePageToLoginPage(page);
     await loginWith(page, "manager@terroir.com", "Mdp.1234");
-    await page.getByText("Nouveau lot").click();
+    await page.getByText("Demande de lots").click();
     const batchName = await page.getByTestId("product-name").first().innerText();
     await page.getByText("accepter").first().click();
     await page.getByText("Réception de lot").click();
@@ -121,7 +122,7 @@ test.describe("Batches", () => {
     await disconnect(page);
     await goFromHomePageToLoginPage(page);
     await loginWith(page, "manager@terroir.com", "Mdp.1234");
-    await page.getByText("Nouveau lot").click();
+    await page.getByText("Demande de lots").click();
     const batchName = await page.getByTestId("product-name").first().innerText();
     await page.getByText("refuser").first().click();
     await page.getByTestId("reason-textarea").fill("Pas de raison");

@@ -4,6 +4,7 @@ interface Photo {
 }
 
 interface Product {
+  id?: number;
   name: string;
   description: string;
   unit: string;
@@ -43,6 +44,23 @@ interface BatchProposal {
   quantity: string;
 }
 
+// Sales types for dashboard page
+interface MonthlySale {
+  month: number;
+  year: number;
+  totalSales: number;
+  totalNumberOfSales: number;
+  receivedQuantity: number;
+  soldQuantity: number;
+  avgUnitPrice: number;
+}
+
+interface ProductSales {
+  productName: string;
+  productId: number;
+  monthlySales: MonthlySale[];
+}
+
 type batchestatus = 'all' | 'active' | 'past';
 
 interface BatchContextType {
@@ -61,6 +79,10 @@ interface BatchContextType {
   getProposedBatches: () => Promise<Batch[] | []>;
   getAcceptedBatches: () => Promise<Batch[] | []>;
   deliveredBatch: (id: number) => void;
+  getSales: (
+    productId: number | undefined,
+    year: number | undefined,
+  ) => Promise<ProductSales | undefined>;
 }
 
 export type {
@@ -71,4 +93,5 @@ export type {
   BatchContextType,
   batchestatus,
   ProducerBatch,
+  ProductSales,
 };

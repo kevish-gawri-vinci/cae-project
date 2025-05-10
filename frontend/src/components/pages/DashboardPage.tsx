@@ -1,172 +1,130 @@
-import React from 'react';
+import React, { useContext, useState } from 'react';
 import {
+  Box,
+  Select,
+  MenuItem,
+  Button,
+  SelectChangeEvent,
+  Autocomplete,
+  TextField,
   Container,
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Paper,
+  Typography,
 } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { Product, ProductSales } from '../../types/batchTypes';
+import { BatchContext } from '../../contexts/BatchContext';
+import YearOneProductStats from '../Dashboard/YearOneProductStats';
+import AllTimeOneProductStats from '../Dashboard/AllTimeOneProductStats';
+import TableViewIcon from '@mui/icons-material/TableView';
 
-const DashBoardPage: React.FC = () => {
-  const theme = useTheme();
+const SalesDashboard: React.FC = () => {
+  const { getSales, fetchProductsByName } = useContext(BatchContext);
+  const [data, setData] = useState<ProductSales | undefined>(undefined);
+  const [year, setYear] = useState(0);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [searchInput, setSearchInput] = useState('');
+  const [productId, setProductId] = useState<number | undefined>(undefined);
+  const [appliedYear, setAppliedYear] = useState(0);
+  const [appliedProductId, setAppliedProductId] = useState<number | undefined>(
+    undefined,
+  );
 
-  const productData = [
-    {
-      id: 1,
-      name: 'Pomme',
-      salebymonth: 100,
-      receivedbymonth: 120,
-      salebyyear: 1200,
-      receivedbyyear: 1400,
-    },
-    {
-      id: 2,
-      name: 'Banane',
-      salebymonth: 80,
-      receivedbymonth: 90,
-      salebyyear: 800,
-      receivedbyyear: 900,
-    },
-    {
-      id: 3,
-      name: 'Orange',
-      salebymonth: 50,
-      receivedbymonth: 60,
-      salebyyear: 500,
-      receivedbyyear: 600,
-    },
-  ];
+  const handleYearSelect = (event: SelectChangeEvent) => {
+    setYear(parseInt(event.target.value));
+  };
+
+  const handleApply = async () => {
+    setAppliedYear(year);
+    setAppliedProductId(productId);
+    const result = await getSales(productId, year);
+    setData(result);
+  };
 
   return (
-    <Container maxWidth="lg" sx={{ mt: 4 }}>
-      <Typography variant="h4" gutterBottom align="center">
-        Tableau de bord
-      </Typography>
-
-      <Typography variant="h6" gutterBottom align="center">
-        Récapitulatif des produits
-      </Typography>
-
-      <TableContainer
-        component={Paper}
-        sx={{
-          mt: 2,
-          backgroundColor: theme.palette.primary.main,
-        }}
-      >
-        <Table
-          sx={{
-            borderCollapse: 'collapse',
-          }}
-        >
-          <TableHead>
-            <TableRow
-              sx={{
-                borderBottom: `1px solid ${theme.palette.text.secondary}`,
-              }}
-            >
-              <TableCell
-                sx={{
-                  color: theme.palette.text.secondary,
-                  borderColor: theme.palette.text.secondary,
-                }}
-              >
-                Produit
-              </TableCell>
-              <TableCell
-                sx={{
-                  color: theme.palette.text.secondary,
-                  borderColor: theme.palette.text.secondary,
-                }}
-              >
-                Reçu par mois
-              </TableCell>
-              <TableCell
-                sx={{
-                  color: theme.palette.text.secondary,
-                  borderColor: theme.palette.text.secondary,
-                }}
-              >
-                Vente par mois
-              </TableCell>
-              <TableCell
-                sx={{
-                  color: theme.palette.text.secondary,
-                  borderColor: theme.palette.text.secondary,
-                }}
-              >
-                Reçu par année
-              </TableCell>
-              <TableCell
-                sx={{
-                  color: theme.palette.text.secondary,
-                  borderColor: theme.palette.text.secondary,
-                }}
-              >
-                Vente par année
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {productData.map((product) => (
-              <TableRow
-                key={product.id}
-                sx={{
-                  borderBottom: `1px solid ${theme.palette.text.secondary}`,
-                }}
-              >
-                <TableCell
-                  sx={{
-                    color: theme.palette.text.secondary,
-                    borderColor: theme.palette.text.secondary,
-                  }}
-                >
-                  {product.name}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    color: theme.palette.text.secondary,
-                    borderColor: theme.palette.text.secondary,
-                  }}
-                >
-                  {product.receivedbymonth}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    color: theme.palette.text.secondary,
-                    borderColor: theme.palette.text.secondary,
-                  }}
-                >
-                  {product.salebymonth}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    color: theme.palette.text.secondary,
-                    borderColor: theme.palette.text.secondary,
-                  }}
-                >
-                  {product.receivedbyyear}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    color: theme.palette.text.secondary,
-                    borderColor: theme.palette.text.secondary,
-                  }}
-                >
-                  {product.salebyyear}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Container>
+    <Box p={4}>
+      {/* Filtres */}
+      <Box width="100%" display="flex" justifyContent={'space-around'} mb={5}>
+        <Box width="40%">
+          <Autocomplete
+            options={products}
+            onInputChange={(_event, newInputValue) => {
+              console.log('Search input ' + newInputValue);
+              setSearchInput(newInputValue);
+              setTimeout(async () => {
+                const response = await fetchProductsByName(searchInput);
+                console.log(products);
+                setProducts(response);
+              }, 1000);
+            }}
+            freeSolo
+            renderInput={(product) => (
+              <TextField
+                {...product}
+                variant="outlined"
+                label="Rechercher le produit"
+              />
+            )}
+            getOptionLabel={(option) => {
+              return typeof option === 'string'
+                ? option
+                : (option as { name: string }).name;
+            }}
+            onChange={(_event, value) => {
+              if (typeof value === 'string') {
+                setSearchInput(value);
+                setProductId(undefined);
+              } else if (value && 'name' in value) {
+                setSearchInput(value.name);
+                setProductId(value.id);
+              } else {
+                setSearchInput('');
+                setProductId(undefined);
+              }
+            }}
+          />
+        </Box>
+        <Box width="20%">
+          <Select
+            fullWidth
+            defaultValue={(0).toString()}
+            onChange={handleYearSelect}
+          >
+            <MenuItem value={2025}>2025</MenuItem>
+            <MenuItem value={2024}>2024</MenuItem>
+            <MenuItem value={0}>Toutes les années</MenuItem>
+          </Select>
+        </Box>
+        <Box width="20%" height={55}>
+          <Button
+            variant="contained"
+            sx={{ height: 55 }}
+            fullWidth
+            color="primary"
+            onClick={handleApply}
+          >
+            Appliquer
+          </Button>
+        </Box>
+      </Box>
+      {appliedYear && appliedProductId ? (
+        <YearOneProductStats data={data} />
+      ) : appliedProductId ? (
+        <AllTimeOneProductStats data={data} />
+      ) : (
+        <Container maxWidth="sm" sx={{ mt: 4 }}>
+          <Paper elevation={3} sx={{ p: 3, textAlign: 'center' }}>
+            <TableViewIcon color="disabled" sx={{ fontSize: 60, mb: 2 }} />
+            <Typography variant="h6" gutterBottom>
+              Aucun résultat
+            </Typography>
+            <Typography color="text.secondary">
+              Veuillez rechercher le produit et appuyez sur "Appliquer"
+            </Typography>
+          </Paper>
+        </Container>
+      )}
+    </Box>
   );
 };
 
-export default DashBoardPage;
+export default SalesDashboard;

@@ -14,12 +14,15 @@ import {
   getProposedBatchesService,
   getAcceptedBatchesService,
   deliveredBatchesService,
+  fetchAllTimeSalesForOneProduct,
+  fetchYearSalesForOneProduct,
 } from '../models/batchService';
 
 import {
   BatchProposal,
   BatchContextType,
   batchestatus,
+  ProductSales,
 } from '../types/batchTypes';
 
 const defaultBatchContext: BatchContextType = {
@@ -34,6 +37,7 @@ const defaultBatchContext: BatchContextType = {
   getProposedBatches: async () => Promise.resolve([]),
   getAcceptedBatches: async () => Promise.resolve([]),
   deliveredBatch: async () => {},
+  getSales: async () => Promise.resolve(undefined),
 };
 
 const BatchContext = createContext<BatchContextType>(defaultBatchContext);
@@ -222,6 +226,34 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const getSales = async (
+    productId: number | undefined,
+    year: number | undefined,
+  ) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (
+      authenticatedUser.role != 'manager' &&
+      authenticatedUser.role != 'volunteer'
+    ) {
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    }
+    const token = authenticatedUser.token;
+    let sales: ProductSales | undefined = undefined;
+    if (productId) {
+      if (year) {
+        sales = await fetchYearSalesForOneProduct(token, productId, year);
+      } else {
+        sales = await fetchAllTimeSalesForOneProduct(token, productId);
+      }
+    }
+    if (!sales) {
+      throw new Error();
+    }
+    return sales;
+  };
+
   const myContext: BatchContextType = {
     createbatch,
     fetchProductsByName,
@@ -234,6 +266,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     refuseOrAcceptBatch,
     getAcceptedBatches,
     deliveredBatch,
+    getSales,
   };
 
   return (
