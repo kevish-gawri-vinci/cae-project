@@ -55,6 +55,10 @@ const HomePage = () => {
     return matchesSearch && matchesType;
   });
 
+  const handleRemoveBatch = (id: number) => {
+    setAllProducts((prev) => prev.filter((batch) => batch.id !== id));
+  }
+
   return (
     <Container sx={{ marginTop: '20px' }}>
       <Stack direction="row" spacing={2} alignItems="center">
@@ -104,7 +108,7 @@ const HomePage = () => {
         {filteredProducts.length > 0 ? (
           filteredProducts.map((batch) => (
             <Grid item xs={12} sm={6} md={4} key={batch.id}>
-              <ProductCardHomepage batch={batch} />
+              <ProductCardHomepage batch={batch} onRemove={handleRemoveBatch}/>
             </Grid>
           ))
         ) : (

@@ -20,14 +20,20 @@ import { AlertContext } from '../../contexts/AlertContext';
 
 interface ProductCardProps {
   batch: Batch;
+  onRemove?: (id: number) => void;
 }
 
-const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
+const ProductCardHomePage: React.FC<ProductCardProps> = ({
+  batch,
+  onRemove,
+}) => {
   const { showSuccessMessage } = useContext(AlertContext);
   const { removeFromSale } = useContext<BatchContextType>(BatchContext);
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
-  const [availableQuantity, setAvailableQuantity] = useState(batch.availableQuantity);
+  const [availableQuantity, setAvailableQuantity] = useState(
+    batch.availableQuantity,
+  );
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState('');
 
@@ -43,7 +49,13 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
     setError('');
     try {
       await removeFromSale(batch.id, quantity);
-      setAvailableQuantity((prev) => prev - quantity);
+      setAvailableQuantity((prev) => {
+        const newValue = prev - quantity;
+        if (newValue === 0 && onRemove) {
+          onRemove(batch.id);
+        }
+        return newValue;
+      });
       setQuantity(1);
       showSuccessMessage('Stock retiré avec succès');
     } catch {
