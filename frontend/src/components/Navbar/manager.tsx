@@ -41,12 +41,12 @@ const ManagerNavbar = () => {
       icon: <InventoryIcon />,
       testId: 'reception-batch',
     },
-    {
+    /*{
       label: 'Nouveau Type de lot',
       path: '/register/batchType',
       icon: <AgricultureIcon />,
       testId: 'new-batch-type',
-    },
+    },*/
   ];
 
   return (
