@@ -212,6 +212,7 @@ const AddProductBatch = () => {
           boxShadow: 2,
           borderRadius: 2,
           borderColor: 'black',
+          marginBottom: 3,
         }}
       >
         <Typography variant="h5" fontWeight="bold" gutterBottom align="center">
