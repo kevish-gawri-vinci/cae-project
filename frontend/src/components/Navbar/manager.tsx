@@ -41,6 +41,12 @@ const ManagerNavbar = () => {
       icon: <InventoryIcon />,
       testId: 'reception-batch',
     },
+    {
+      label: 'Vente libre',
+      path: '/vente-libre',
+      icon: <InventoryIcon />,
+      testId: 'vente-libre',
+    },
   ];
 
   return (
