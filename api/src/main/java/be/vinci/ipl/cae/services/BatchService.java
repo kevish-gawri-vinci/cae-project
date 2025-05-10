@@ -17,13 +17,8 @@ import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.models.entities.ProductType;
 import be.vinci.ipl.cae.models.entities.Unit;
 import be.vinci.ipl.cae.models.entities.User;
-import be.vinci.ipl.cae.repositories.BatchRepository;
-import be.vinci.ipl.cae.repositories.ManagerRepository;
-import be.vinci.ipl.cae.repositories.PhotoRepository;
-import be.vinci.ipl.cae.repositories.ProducerRepository;
-import be.vinci.ipl.cae.repositories.ProductRepository;
-import be.vinci.ipl.cae.repositories.ProductTypeRepository;
-import be.vinci.ipl.cae.repositories.UnitRepository;
+import be.vinci.ipl.cae.repositories.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -430,4 +425,20 @@ public class BatchService {
         .orElseThrow(() -> new ResourceNotFoundException());
   }
 
+  public void removeFromStock(Long batchId, int quantity) {
+    System.out.println("🔍 Tentative de récupération du batch ID = " + batchId);
+    Batch batch = getBatchByIdIfExists(batchId);
+
+    if (quantity > batch.getAvailableQuantity()) {
+      throw new InvalidStatusException("Quantité invalide");
+    }
+    int quantitéRestante = batch.getAvailableQuantity() - quantity;
+
+    if (quantitéRestante <=0){
+      batch.setStatus(getStatus("sold_out"));
+    }
+
+    batch.setAvailableQuantity(quantitéRestante);
+    batchRepository.save(batch);
+  }
 }

@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import be.vinci.ipl.cae.models.dtos.BatchRemoveDto;
 
 
 /**
@@ -176,6 +177,12 @@ public class BatchController {
   @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
   public List<InSaleBatchDto> getAcceptedBatches() {
     return batchService.getAcceptedBatchesManager();
+  }
+
+  @PostMapping("/{id}/remove-stock")
+  @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
+  public void removeStock(@PathVariable Long id, @RequestBody BatchRemoveDto request) {
+    batchService.removeFromStock(id, request.getQuantity());
   }
 
 }

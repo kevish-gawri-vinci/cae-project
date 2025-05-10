@@ -315,3 +315,27 @@ export const fetchYearSalesForOneProduct = async (
   const data = await response.json();
   return data;
 };
+
+export const removeStockService = async (
+  batchId: number,
+  quantity: number,
+  token: string,
+): Promise<void> => {
+  console.log('➡️ Envoi retrait de stock', {
+    url: `/batches/${batchId}/remove-stock`,
+    quantity,
+    token,
+  });
+  const response = await fetch(`${API_BASE_URL}/${batchId}/remove-stock`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ quantity }),
+  });
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(errorText || 'Erreur lors du retrait de stock');
+  }
+};

@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useContext } from 'react';
-
+import { removeStockService } from '../models/batchService';
 import { UserContext } from './UserContext';
 import { UserContextType } from '../types/types';
 import {
@@ -256,12 +256,12 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const removeFromSale = async (batchId: number, quantity: number) => {
-    const response = await fetch(`/api/batches/${batchId}/remove-stock`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ quantity }),
-    });
-    if (!response.ok) {
+    if (!authenticatedUser) {
+      throw new Error('Utilisateur non authentifié');
+    }
+    try {
+      await removeStockService(batchId, quantity, authenticatedUser.token);
+    } catch (error) {
       throw new Error('Erreur lors du retrait de stock');
     }
   };

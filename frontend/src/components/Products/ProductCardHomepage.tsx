@@ -16,15 +16,18 @@ import {
 import { Batch } from '../../types/batchTypes';
 import { BatchContext } from '../../contexts/BatchContext.tsx';
 import { BatchContextType } from '../../types/batchTypes.ts';
+import { AlertContext } from '../../contexts/AlertContext';
 
 interface ProductCardProps {
   batch: Batch;
 }
 
 const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
+  const { showSuccessMessage } = useContext(AlertContext);
   const { removeFromSale } = useContext<BatchContextType>(BatchContext);
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
+  const [availableQuantity, setAvailableQuantity] = useState(batch.availableQuantity);
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState('');
 
@@ -40,9 +43,11 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
     setError('');
     try {
       await removeFromSale(batch.id, quantity);
-      alert('Stock retiré avec succès');
-    } catch (err: any) {
-      setError(err.message || 'Erreur lors du retrait');
+      setAvailableQuantity((prev) => prev - quantity);
+      setQuantity(1);
+      showSuccessMessage('Stock retiré avec succès');
+    } catch {
+      setError('Erreur lors du retrait');
     }
   };
 
@@ -160,12 +165,12 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
                 }}
                 inputProps={{
                   min: 1,
-                  max: batch.availableQuantity,
+                  max: availableQuantity,
                 }}
               />
               <Button
                 onClick={increaseQuantity}
-                disabled={quantity >= batch.availableQuantity}
+                disabled={quantity >= availableQuantity}
                 sx={{
                   bgcolor: 'primary.main',
                   color: 'black',
@@ -194,7 +199,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
             ) : (
               <>
                 <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>
-                  Quantité disponible : {batch.availableQuantity}
+                  Quantité disponible : {availableQuantity}
                 </Typography>
                 <Button
                   variant="contained"
@@ -216,7 +221,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
           </>
         )}
       </CardContent>
-      {quantity === batch.availableQuantity && (
+      {quantity === availableQuantity && (
         <Typography
           variant="caption"
           color="error"
