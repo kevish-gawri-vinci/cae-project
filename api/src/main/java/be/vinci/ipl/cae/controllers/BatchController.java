@@ -177,6 +177,14 @@ public class BatchController {
     return batchService.getAcceptedBatchesManager();
   }
 
+
+  /**
+   *
+   * Retrives the Id of a batch to remove his quantity
+   *
+   * @param id
+   * @param request
+   */
   @PostMapping("/{id}/remove-stock")
   @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
   public void removeStock(@PathVariable Long id, @RequestBody BatchRemoveDto request) {

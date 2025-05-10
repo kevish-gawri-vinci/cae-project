@@ -422,6 +422,13 @@ public class BatchService {
         .orElseThrow(() -> new ResourceNotFoundException());
   }
 
+  /**
+   *
+   * Remove a quantity of product from a batch
+   *
+   * @param batchId
+   * @param quantity
+   */
   public void removeFromStock(Long batchId, int quantity) {
     System.out.println("🔍 Tentative de récupération du batch ID = " + batchId);
     Batch batch = getBatchByIdIfExists(batchId);
