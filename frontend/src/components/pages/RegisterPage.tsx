@@ -197,6 +197,7 @@ const RegisterPage = () => {
                 name="title"
                 value={formData.title}
                 label="Civilité"
+                data-testid="title"
                 onChange={handleSelectChange}
               >
                 <MenuItem value="Monsieur">Monsieur</MenuItem>
