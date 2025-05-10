@@ -1,34 +1,26 @@
 const API_URL = '/api/notifications';
 
 export const getNotificationsService = async (token: string) => {
-  try {
-    const response = await fetch(API_URL, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    if (!response.ok) throw new Error(await response.text());
+  const response = await fetch(API_URL, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  if (!response.ok) throw new Error(await response.text());
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  const data = await response.json();
+  return data;
 };
 
 export const markAsReadService = async (id: number, token: string) => {
-  try {
-    const response = await fetch(`${API_URL}/${id}/is-read`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    if (!response.ok) throw new Error(await response.text());
-  } catch (error) {
-    throw error;
-  }
+  const response = await fetch(`${API_URL}/${id}/is-read`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  if (!response.ok) throw new Error(await response.text());
 };

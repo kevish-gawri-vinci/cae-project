@@ -136,20 +136,16 @@ export const updateImageService = async (
 };
 
 export const getAllbatchesService = async () => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/in-sale`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-    if (!response.ok) throw new Error(await response.text());
+  const response = await fetch(`${API_BASE_URL}/in-sale`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  if (!response.ok) throw new Error(await response.text());
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  const data = await response.json();
+  return data;
 };
 
 export const refuseOrAcceptBatchService = async (
