@@ -25,17 +25,28 @@ const AddBatchType: React.FC = () => {
       <Typography variant="h4" gutterBottom>
         Ajouter un Type
       </Typography>
-      <Stack spacing={2} sx={{ width: '100%', maxWidth: 400 }}>
+      <Stack
+        spacing={2}
+        sx={{
+          width: '100%',
+          maxWidth: 400,
+          backgroundColor: 'primary.main', 
+          padding: 2, 
+          borderRadius: 2,
+        }}
+      >
         <TextField
           label="Nom du type"
           variant="outlined"
           value={typeName}
+          color='secondary'
+          slotProps={{ inputLabel: { style: { color: 'secondary' } } }}
           onChange={(e) => setTypeName(e.target.value)}
           fullWidth
         />
         <Button
           variant="contained"
-          color="primary"
+            color="secondary"
           onClick={handleAddType}
           disabled={typeName.trim() === ''}
         >
