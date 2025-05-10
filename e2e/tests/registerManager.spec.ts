@@ -26,7 +26,7 @@ test.describe("RegisterManagerPage", () => {
     await goToResgiterManagerPage(page);
 
     userData = {
-      title: faker.helpers.arrayElement(["Monsieur", "Madame"]),
+      title: faker.helpers.arrayElement(["Monsieur", "Madame", "Autre"]),
       lastName: faker.person.lastName(),
       firstName: faker.person.firstName(),
       street: faker.location.streetAddress(),
