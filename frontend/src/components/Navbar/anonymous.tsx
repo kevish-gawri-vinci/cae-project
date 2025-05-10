@@ -22,14 +22,6 @@ const AnonymousNavBar = () => {
       >
         Se connecter
       </Button>
-      <Button
-        size="large"
-        color="inherit"
-        onClick={() => navigate('/add-batch-type')}
-        sx={{ fontSize: '1.25rem' }}
-      >
-        Ajouter un type de batch
-      </Button>
     </>
   );
 };
