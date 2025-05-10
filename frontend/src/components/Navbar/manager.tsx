@@ -43,7 +43,7 @@ const ManagerNavbar = () => {
     },
     {
       label: 'Nouveau Type de lot',
-      path: '/register/batchType',
+      path: '/register/productType',
       icon: <AgricultureIcon />,
       testId: 'new-batch-type',
     },

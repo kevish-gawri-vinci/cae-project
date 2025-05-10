@@ -24,7 +24,7 @@ import ReceptionBatchPage from './components/pages/ReceptionBatch.tsx';
 import { ReservationPage } from './components/pages/ReservationPage.tsx';
 import { ProtectedRoute } from './utils/ProtectedRoute.tsx';
 import NotificationPage from './components/pages/NotificationPage.tsx';
-import AddBatchType from './components/pages/AddBatchType.tsx';
+import AddProductType from './components/pages/AddProductType.tsx';
 
 const router = createBrowserRouter([
   {
@@ -142,8 +142,8 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: 'register/batchType',
-        element: <AddBatchType />,
+        path: 'register/productType',
+        element: <AddProductType />,
       },
     ],
   },

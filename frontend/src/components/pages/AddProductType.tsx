@@ -30,7 +30,6 @@ const ProductTypeManager = () => {
     severity: 'success',
   });
 
-  // Fetch existing product types on component mount
   useEffect(() => {
     fetchProductTypes();
   }, []);
@@ -79,7 +78,6 @@ const ProductTypeManager = () => {
         throw new Error('Failed to add product type');
       }
 
-      // Refresh the list after adding
       await fetchProductTypes();
       setTypeName('');
       showSnackbar('Type ajouté avec succès', 'success');
@@ -124,7 +122,6 @@ const ProductTypeManager = () => {
         throw new Error('Failed to edit product type');
       }
 
-      // Refresh the list after editing
       await fetchProductTypes();
       closeEditModal();
       showSnackbar('Type modifié avec succès', 'success');
@@ -262,7 +259,6 @@ const ProductTypeManager = () => {
         </List>
       </Paper>
 
-      {/* Edit Modal (replacing Dialog) */}
       <Modal
         open={openEditModal}
         onClose={closeEditModal}
@@ -315,7 +311,6 @@ const ProductTypeManager = () => {
         </Box>
       </Modal>
 
-      {/* Snackbar for notifications */}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={6000}
