@@ -64,6 +64,10 @@ const FreeSalePage = () => {
       setError('Veuillez spécifier une quantité');
       return;
     }
+    if (!entry || !entry.quantity || parseInt(entry.quantity) <= 0) {
+      setError('Veuillez entrer une quantité positive');
+      return;
+    }
     try {
       await updateBatchStock(id, parseInt(entry.quantity));
       setSuccessMessage('Vente libre enregistrée avec succès');
@@ -119,9 +123,11 @@ const FreeSalePage = () => {
               <TextField
                 label="Quantité vendue"
                 type="number"
+                inputProps={{ min: 1 }}
                 value={formState[batch.id]?.quantity || ''}
                 onChange={(e) => handleInputChange(batch.id, e.target.value)}
               />
+
               <Button
                 variant="contained"
                 color="primary"
