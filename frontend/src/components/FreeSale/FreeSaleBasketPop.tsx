@@ -1,4 +1,3 @@
-// FreeSaleBasketPop.tsx
 import {
   Box,
   Typography,
@@ -42,7 +41,14 @@ const FreeSaleBasketPop = ({
       <Fab
         color="primary"
         onClick={() => setOpen(!open)}
-        sx={{ position: 'fixed', bottom: 16, right: 16 }}
+        sx={{
+          position: 'fixed',
+          bottom: 180,
+          right: 24,
+          width: 70,
+          height: 70,
+          zIndex: 1500,
+        }}
       >
         <Badge badgeContent={basket.length} color="error">
           <ShoppingCartIcon />
@@ -53,7 +59,7 @@ const FreeSaleBasketPop = ({
         <Box
           sx={{
             position: 'fixed',
-            bottom: 80,
+            bottom: 260,
             right: 16,
             width: 320,
             bgcolor: 'background.paper',
