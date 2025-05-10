@@ -31,6 +31,7 @@ const defaultBatchContext: BatchContextType = {
   getMybatches: async () => Promise.resolve([]),
   getAllImages: () => Promise.resolve([]),
   uploadNewImage: async () => Promise.resolve(),
+  removeFromSale: async () => Promise.resolve(),
   updateImage: () => {},
   getAllbatches: async () => Promise.resolve([]),
   refuseOrAcceptBatch: async () => {},
@@ -254,7 +255,19 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     return sales;
   };
 
+  const removeFromSale = async (batchId: number, quantity: number) => {
+    const response = await fetch(`/api/batches/${batchId}/remove-stock`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quantity }),
+    });
+    if (!response.ok) {
+      throw new Error('Erreur lors du retrait de stock');
+    }
+  };
+
   const myContext: BatchContextType = {
+    removeFromSale,
     createbatch,
     fetchProductsByName,
     getMybatches,
