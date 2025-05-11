@@ -59,7 +59,9 @@ const AddProductBatch = () => {
   const { showSuccessMessage } = useContext(AlertContext);
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
-  const [productTypes, setProductTypes] = useState<{id: number, type: string, label: string}[]>([]);
+  const [productTypes, setProductTypes] = useState<
+    { id: number; type: string; label: string }[]
+  >([]);
   const [loadingProductTypes, setLoadingProductTypes] = useState(true);
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -84,24 +86,26 @@ const AddProductBatch = () => {
       try {
         const response = await fetch('/api/products/types', {
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
         });
-        
+
         if (!response.ok) {
           throw new Error('Failed to fetch product types');
         }
-        
+
         const data = await response.json();
         // Transform the data to match our component needs
         // Backend format: [{ id: 1, type: "vegetable" }, ...]
-        const transformedData = data.map((item: {id: number, type: string}) => ({
-          id: item.id,
-          type: item.type,
-          // Add display label mapping based on type
-          label: getTypeLabel(item.type)
-        }));
-        
+        const transformedData = data.map(
+          (item: { id: number; type: string }) => ({
+            id: item.id,
+            type: item.type,
+            // Add display label mapping based on type
+            label: getTypeLabel(item.type),
+          }),
+        );
+
         setProductTypes(transformedData);
       } catch (err) {
         console.error('Error fetching product types:', err);
@@ -116,15 +120,23 @@ const AddProductBatch = () => {
 
   // Helper function to get display labels for product types
   const getTypeLabel = (type: string): string => {
-    switch(type) {
-      case 'fruit': return 'Fruit';
-      case 'vegetable': return 'Légume';
-      case 'dairy': return 'Produit laitier';
-      case 'meat': return 'Viande';
-      case 'drink': return 'Boisson';
-      case 'bakery': return 'Boulangerie';
-      case 'other': return 'Autres';
-      default: return type.charAt(0).toUpperCase() + type.slice(1);
+    switch (type) {
+      case 'fruit':
+        return 'Fruit';
+      case 'vegetable':
+        return 'Légume';
+      case 'dairy':
+        return 'Produit laitier';
+      case 'meat':
+        return 'Viande';
+      case 'drink':
+        return 'Boisson';
+      case 'bakery':
+        return 'Boulangerie';
+      case 'other':
+        return 'Autres';
+      default:
+        return type.charAt(0).toUpperCase() + type.slice(1);
     }
   };
 

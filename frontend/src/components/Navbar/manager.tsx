@@ -43,17 +43,16 @@ const ManagerNavbar = () => {
       testId: 'reception-batch',
     },
     {
-<<<<<<< HEAD
       label: 'Nouveau Type de lot',
       path: '/register/productType',
       icon: <AgricultureIcon />,
       testId: 'new-batch-type',
-=======
+    },
+    {
       label: 'Vente libre',
       path: '/vente-libre',
       icon: <PointOfSaleIcon />,
       testId: 'vente-libre',
->>>>>>> origin/main
     },
   ];
 
