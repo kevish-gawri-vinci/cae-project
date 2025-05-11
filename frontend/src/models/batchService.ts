@@ -1,3 +1,4 @@
+import { SaleLine } from '../types/basketTypes';
 import { BatchProposal, batchestatus } from '../types/batchTypes';
 
 const API_BASE_URL = '/api/batches';
@@ -314,4 +315,19 @@ export const fetchYearSalesForOneProduct = async (
   }
   const data = await response.json();
   return data;
+};
+
+export const postCreateSale = async (token: string, saleLines: SaleLine[]) => {
+  const response = await fetch(`/api/sales/`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(saleLines),
+  });
+
+  if (!response.ok) {
+    throw new Error(`${await response.text}`);
+  }
 };

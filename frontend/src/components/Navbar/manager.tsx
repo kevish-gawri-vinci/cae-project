@@ -6,6 +6,7 @@ import {
   Dashboard as DashboardIcon,
   PostAdd as PostAddIcon,
   Inventory as InventoryIcon,
+  PointOfSale as PointOfSaleIcon,
 } from '@mui/icons-material';
 
 const ManagerNavbar = () => {
@@ -40,6 +41,12 @@ const ManagerNavbar = () => {
       path: '/receptionBatch',
       icon: <InventoryIcon />,
       testId: 'reception-batch',
+    },
+    {
+      label: 'Vente libre',
+      path: '/vente-libre',
+      icon: <PointOfSaleIcon />,
+      testId: 'vente-libre',
     },
   ];
 

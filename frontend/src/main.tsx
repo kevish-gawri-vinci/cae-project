@@ -24,6 +24,7 @@ import ReceptionBatchPage from './components/pages/ReceptionBatch.tsx';
 import { ReservationPage } from './components/pages/ReservationPage.tsx';
 import { ProtectedRoute } from './utils/ProtectedRoute.tsx';
 import NotificationPage from './components/pages/NotificationPage.tsx';
+import FreeSalePage from './components/pages/FreeSalePage.tsx';
 
 const router = createBrowserRouter([
   {
@@ -129,6 +130,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['manager']}>
             <ReceptionBatchPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'vente-libre',
+        element: (
+          <ProtectedRoute allowedRoles={['manager', 'volunteer']}>
+            <FreeSalePage />
           </ProtectedRoute>
         ),
       },
