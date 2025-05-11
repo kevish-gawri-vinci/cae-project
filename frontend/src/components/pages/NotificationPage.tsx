@@ -139,7 +139,7 @@ const NotificationPage = () => {
                           fontWeight: notification.isRead ? 'normal' : 'bold',
                         }}
                       >
-                        {notification.message}
+                        {notification.reason}
                       </Typography>
                     }
                     secondary={

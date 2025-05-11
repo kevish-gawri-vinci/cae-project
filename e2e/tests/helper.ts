@@ -16,7 +16,8 @@ const registerWith = async (page: Page, title: string,lastName: string, firstNam
   if(title !== "") {
     errors.TimeoutError;
   }
-  await page.locator('input[name="title"]').fill(title);
+  await page.click('[data-testid="title"]');
+  await page.click('.MuiMenuItem-root:has-text("Monsieur")');
   if(lastName !== "") {
     errors.TimeoutError;
   }

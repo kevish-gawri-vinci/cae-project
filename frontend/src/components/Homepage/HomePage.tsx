@@ -59,6 +59,8 @@ const HomePage = () => {
 
   return (
     <Container sx={{ marginTop: '20px' }}>
+      <Carrousel batches={recentBatchs} />
+
       <Stack direction="row" spacing={2} alignItems="center">
         <FormControl fullWidth>
           <InputLabel id="select-product-type" color="secondary">
@@ -100,8 +102,6 @@ const HomePage = () => {
         />
       </Stack>
 
-      <Carrousel batches={recentBatchs} />
-
       <Grid container spacing={2} sx={{ marginTop: 2 }}>
         {filteredProducts.length > 0 ? (
           filteredProducts.map((batch) => (
@@ -117,7 +117,12 @@ const HomePage = () => {
       {/* Carte centrée avec les horaires */}
       <Box display="flex" justifyContent="center" mt={4}>
         <Card
-          sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}
+          sx={{
+            maxWidth: 345,
+            bgcolor: 'primary.main',
+            color: 'secondary',
+            marginBottom: 5,
+          }}
         >
           <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire" />
           <CardContent>
@@ -137,6 +142,8 @@ const HomePage = () => {
             </Typography>
           </CardContent>
         </Card>
+        <br />
+        <br />
       </Box>
     </Container>
   );

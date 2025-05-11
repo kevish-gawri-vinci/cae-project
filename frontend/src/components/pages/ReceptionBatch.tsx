@@ -10,8 +10,8 @@ import {
   Container,
   Typography,
 } from '@mui/material';
-import ProductCardManager from '../Products/ProductCardManager';
 import { AlertContext } from '../../contexts/AlertContext';
+import ProductCard from '../Products/ProductCard';
 
 const ReceptionBatchPage = () => {
   const { isReady } = useContext<UserContextType>(UserContext);
@@ -95,7 +95,7 @@ const ReceptionBatchPage = () => {
           }}
         >
           <Box sx={{ flex: 1, border: '1px solid #ddd' }}>
-            <ProductCardManager batch={batch} />
+            <ProductCard batch={batch} />
           </Box>
           <Box
             sx={{

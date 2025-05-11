@@ -10,6 +10,6 @@
   "devDependencies": {
     "@faker-js/faker": "^8.0.0",
     "@playwright/test": "^1.51.1",
-    "@types/node": "^22.14.1"
+    "@types/node": "^22.15.17"
   }
 }
