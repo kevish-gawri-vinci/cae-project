@@ -62,7 +62,7 @@ VALUES
 ('Bon goût, idéale aussi pour la friture', 'Pommes de terre Frieslander', 'vegetable', 'kg'),
 ('Variété à chair jaune, ferme et très savoureuse', 'Pommes de terre Nicolas', 'vegetable', 'kg'),
 ('Se vend à la pièce, 500gr', 'Brocoli', 'vegetable', 'pc'),
-('Texture craquante et goût prononcé', 'Chou-fleur d Erfurt Boule de Neige', 'vegetable', 'pc'),
+('Texture craquante et goût prononcé', 'Chou-fleur d’Erfurt Boule de Neige', 'vegetable', 'pc'),
 ('Chou-fleur à la surprenante couleur violette', 'Chou-fleur Violet de Sicile', 'vegetable', 'pc'),
 
 
@@ -80,8 +80,8 @@ VALUES
 ( 'Bananes mûres', 'Bananes', 'fruit', 'kg'),
 ( 'Fraises de saison', 'Fraises', 'fruit', 'kg'),
 ('Pomme à chair ferme et à la saveur douce et délicate', 'Pomme Golden', 'fruit', 'kg'),
-('Pomme à chair ferme, croyante et au goût acidulé', 'Pomme Granny Smith', 'fruit', 'kg'),
-('Pomme très sucrée et peu acidulée', 'Pomme Jonagold', 'fruit', 'kg')
+('Pomme à chair ferme, croquante et au goût acidulé', 'Pomme Granny Smith', 'fruit', 'kg'),
+('Pomme très sucrée et peu acidulée', 'Pomme Jonagold', 'fruit', 'kg'),
 
 
 -- Bakery
@@ -102,10 +102,7 @@ VALUES
 ( 'Riz basmati', 'Riz', 'other', 'kg'),
 ( 'Pâtes complètes', 'Pâtes complètes', 'other', 'kg'),
 ( 'Sel de mer', 'Sel', 'other', 'kg'),
-('Boite de 6 œufs de poules élevées en plein air', 'Œufs', 'other', 'pc'),
-('Boite de 12 œufs de poules élevées en plein air', 'Œufs', 'other', 'pc'),
-('Boite de 6 œufs bio', 'Œufs', 'other', 'pc'),
-('Boite de 12 œufs bio', 'Œufs', 'other', 'pc'),
+
 
 
 -- demo
@@ -218,11 +215,11 @@ VALUES
 
 INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
 VALUES
-    (40, 5, 1, 'available', 0.73, '2025-04-10', '2025-04-15', 40, 17, 10),
-    (41, 5, 2, 'available', 3.75, '2025-04-12', '2025-04-17', 185, 95,20 ),
-    (42, 5, 1, 'sold_out', 3.22, '2025-04-15', '2025-04-20', 0, 185, 0),
-    (43, 5, 2, 'available', 11.9, '2025-04-18', '2025-04-22', 6, 0, 2),
-    (44, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0);
+    (36, 5, 1, 'available', 0.73, '2025-04-10', '2025-04-15', 40, 17, 10),
+    (37, 5, 2, 'available', 3.75, '2025-04-12', '2025-04-17', 185, 95,20 ),
+    (38, 5, 1, 'sold_out', 3.22, '2025-04-15', '2025-04-20', 0, 185, 0),
+    (39, 5, 2, 'available', 11.9, '2025-04-18', '2025-04-22', 6, 0, 2),
+    (40, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0);
 
 INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
 VALUES
@@ -234,13 +231,13 @@ VALUES
 
 INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
 VALUES
-    (7, 40, 3, 0.73),
-    (7, 43, 2, 11.9),
-    (8, 41, 4, 3.75),
-    (9, 40, 2, 0.73),
-    (9, 41, 1, 3.75),
-    (9, 43, 1, 11.9),
-    (10, 43, 1, 5.00);
+    (7, 12, 3, 0.73),
+    (7, 15, 2, 11.9),
+    (8, 13, 4, 3.75),
+    (9, 12, 2, 0.73),
+    (9, 13, 1, 3.75),
+    (9, 15, 1, 11.9),
+    (10, 15, 1, 5.00);
 
 
 
