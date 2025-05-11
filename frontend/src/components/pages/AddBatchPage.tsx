@@ -33,15 +33,6 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
 import { AlertContext } from '../../contexts/AlertContext';
 
-const productTypes = [
-  ['Fruit', 'fruit'],
-  ['Légume', 'vegetable'],
-  ['Produit laitier', 'dairy'],
-  ['Viande', 'meat'],
-  ['Boisson', 'drink'],
-  ['Boulangerie', 'bakery'],
-  ['Autres', 'other'],
-];
 const units = [
   ['Kilo', 'kg'],
   ['Litre', 'l'],
@@ -52,11 +43,15 @@ const defaultDate = dayjs().add(3, 'day').startOf('day');
 const AddProductBatch = () => {
   const { fetchProductsByName, createbatch } =
     useContext<BatchContextType>(BatchContext);
-  const { isReady, authenticatedUser } =
+  const { isReady } =
     useContext<UserContextType>(UserContext);
   const { showSuccessMessage } = useContext(AlertContext);
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
+  const [productTypes, setProductTypes] = useState<
+    { id: number; type: string; label: string }[]
+  >([]);
+  const [loadingProductTypes, setLoadingProductTypes] = useState(true);
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     productType: '',
@@ -73,7 +68,65 @@ const AddProductBatch = () => {
   const [photoUrl, setPhotoUrl] = useState('');
   const [isProductFieldsDisabled, setIsProductFieldsDisabled] = useState(false);
 
-  console.log(authenticatedUser);
+  // Fetch product types from the backend API - direct API call similar to HomePage
+  useEffect(() => {
+    const fetchProductTypes = async () => {
+      setLoadingProductTypes(true);
+      try {
+        const response = await fetch('/api/products/types', {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch product types');
+        }
+
+        const data = await response.json();
+        // Transform the data to match our component needs
+        const transformedData = data.map(
+          (item: { id: number; type: string }) => ({
+            id: item.id,
+            type: item.type,
+            // Add display label mapping based on type
+            label: getTypeLabel(item.type),
+          }),
+        );
+
+        setProductTypes(transformedData);
+      } catch (err) {
+        console.error('Error fetching product types:', err);
+        setError('Error loading product types. Please try again later.');
+      } finally {
+        setLoadingProductTypes(false);
+      }
+    };
+
+    fetchProductTypes();
+  }, []);
+
+  // Helper function to get display labels for product types
+  const getTypeLabel = (type: string): string => {
+    switch (type) {
+      case 'fruit':
+        return 'Fruit';
+      case 'vegetable':
+        return 'Légume';
+      case 'dairy':
+        return 'Produit laitier';
+      case 'meat':
+        return 'Viande';
+      case 'drink':
+        return 'Boisson';
+      case 'bakery':
+        return 'Boulangerie';
+      case 'other':
+        return 'Autres';
+      default:
+        return type.charAt(0).toUpperCase() + type.slice(1);
+    }
+  };
 
   useEffect(() => {
     if (!isReady) {
@@ -177,23 +230,23 @@ const AddProductBatch = () => {
     } catch (e) {
       setError(String(e).replace('Error:', ''));
     }
-    // const batchData = {
-    //   unitPrice: formData.price,
-    //   disponibilityDate: formData.availabilityDate,
-    //   stock: formData.quantity,
-    //   product: {
-    //     name: formData.productName,
-    //     type: formData.productType,
-    //     description: formData.description,
-    //     unite: formData.unit,
-    //   },
-    //   photo: {
-    //     url: formData.picture,
-    //   },
-    // };
   };
 
-  if (loading) {
+  const handleProductSearch = async (searchValue: string) => {
+    if (searchValue && searchValue.length > 2) {
+      try {
+        const response = await fetchProductsByName(searchValue);
+        setProducts(response);
+        return response;
+      } catch (err) {
+        console.error('Error searching products:', err);
+        return [];
+      }
+    }
+    return [];
+  };
+
+  if (loading || loadingProductTypes) {
     return (
       <Container
         maxWidth="sm"
@@ -236,35 +289,38 @@ const AddProductBatch = () => {
                   ...FieldStyle,
                 }}
                 freeSolo
-                renderInput={(product) => <TextField {...product} />}
+                renderInput={(params) => 
+                  <TextField 
+                    {...params} 
+                    label="Nom du produit" 
+                    placeholder="Rechercher un produit..."
+                  />
+                }
                 getOptionLabel={(option) => {
                   return typeof option === 'string'
                     ? option
                     : (option as { name: string }).name;
                 }}
-                onInputChange={(_event, newInputValue) => {
+                onInputChange={async (_event, newInputValue) => {
                   setFormData((prev) => ({
                     ...prev,
                     productName: newInputValue,
                   }));
                   setIsProductFieldsDisabled(false);
-                  setTimeout(async () => {
-                    const response = await fetchProductsByName(
-                      formData.productName,
-                    );
-                    console.log(products);
-                    setProducts(response);
-                    if (products[0].name === newInputValue) {
+                  
+                  if (newInputValue.length > 2) {
+                    const response = await handleProductSearch(newInputValue);
+                    if (response && response.length > 0 && response[0]?.name === newInputValue) {
                       setIsProductFieldsDisabled(true);
                       setFormData((prev) => ({
                         ...prev,
-                        productName: products[0].name,
-                        description: products[0].description,
-                        productType: products[0].type,
-                        unit: products[0].unit,
+                        productName: response[0].name,
+                        description: response[0].description,
+                        productType: response[0].type,
+                        unit: response[0].unit,
                       }));
                     }
-                  }, 1000);
+                  }
                 }}
                 onChange={(
                   _event,
@@ -278,7 +334,6 @@ const AddProductBatch = () => {
                       }
                     | null,
                 ) => {
-                  console.log(value);
                   if (typeof value === 'string') {
                     setFormData((prev) => ({
                       ...prev,
@@ -301,15 +356,15 @@ const AddProductBatch = () => {
                 <InputLabel>Type de produit</InputLabel>
                 <Select
                   name="productType"
-                  defaultValue="Type du produit"
+                  defaultValue=""
                   data-testid="product-type-select"
                   value={formData.productType}
                   onChange={handleSelectChange}
                   disabled={isProductFieldsDisabled}
                 >
                   {productTypes.map((type) => (
-                    <MenuItem key={type[1]} value={type[1]}>
-                      {type[0]}
+                    <MenuItem key={type.id} value={type.type}>
+                      {type.label}
                     </MenuItem>
                   ))}
                 </Select>
@@ -322,7 +377,7 @@ const AddProductBatch = () => {
               rows={3}
               label="Description du produit"
               name="description"
-              defaultValue={'Description du produit'}
+              placeholder="Description du produit"
               value={formData.description}
               onChange={handleTextFieldChange}
               sx={{
@@ -336,7 +391,7 @@ const AddProductBatch = () => {
               <InputLabel>Unité</InputLabel>
               <Select
                 name="unit"
-                defaultValue="Unité"
+                defaultValue=""
                 data-testid="unit-select"
                 value={formData.unit}
                 onChange={handleSelectChange}
@@ -413,7 +468,6 @@ const AddProductBatch = () => {
               variant="contained"
               color="primary"
               fullWidth
-              onSubmit={handleSubmit}
               sx={{ backgroundColor: 'black' }}
             >
               <Typography color="white" fontWeight="bold">
