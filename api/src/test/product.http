@@ -1,5 +1,5 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDUwNzMyMjUsImV4cCI6MTc0NTE1OTYyNX0.wIPQOFzhAXNFL56Zr1RwjOtpuC78oXh2TXSf4yjjBhU
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDY4OTkzNDIsImV4cCI6MTc0Njk4NTc0Mn0.80-aztVZrVedRBNfuL4nJ7OVx2nnZH8F0nLW2y18voM
 @ManagerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoibWFuYWdlckB0ZXJyb2lyLmNvbSIsImlhdCI6MTc0Njg4MTcyMCwiZXhwIjoxNzQ2OTY4MTIwfQ.yONTdek3u8LpNqiqMnRNL0LE8uDpkOkdbA9PlHX3s6c
 
 
@@ -63,3 +63,8 @@ Authorization: Bearer {{ManagerToken}}
 {
   "productType": "test123"
 }
+
+### get all product Type [Expected 200, empty resp]
+GET {{BASE_URL}}/products/types
+Content-Type: application/json
+Authorization: Bearer {{ProducerToken}}

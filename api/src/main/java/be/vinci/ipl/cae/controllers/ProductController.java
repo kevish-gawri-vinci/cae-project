@@ -3,6 +3,7 @@ package be.vinci.ipl.cae.controllers;
 import be.vinci.ipl.cae.models.dtos.EditProducTypeDto;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.dtos.ProductSale;
+import be.vinci.ipl.cae.models.entities.ProductType;
 import be.vinci.ipl.cae.services.ProductService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -48,17 +49,6 @@ public class ProductController {
   }
 
   /**
-   * Gets all the types in the database.
-   *
-   * @return list of types (strings)
-   */
-  @GetMapping("/types")
-  public String getTypes() {
-    return "GET Types";
-  }
-
-
-  /**
    * Fetches a product by its name.
    *
    * @return the product
@@ -90,6 +80,17 @@ public class ProductController {
     } else {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
+  }
+
+  /**
+   * Gets all the types in the database.
+   *
+   * @return list of types (strings)
+   */
+  @GetMapping("/types")
+  @PreAuthorize("hasAnyRole('ROLE_PRODUCER', 'ROLE_MANAGER')")
+  public List<ProductType> getTypes() {
+    return productService.getAllProductTypes();
   }
 
   /**

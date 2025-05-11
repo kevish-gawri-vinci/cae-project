@@ -90,6 +90,15 @@ public class ProductService {
     productTypeRepository.save(productType);
   }
 
+  /**
+   * get all product
+   *
+   * @return list of ProductType
+   */
+  public List<ProductType> getAllProductTypes() {
+    return productTypeRepository.findAll();
+  }
+
   private List<ProductDto> buildProductsDto(List<Product> products) {
     List<ProductDto> list = new ArrayList<>();
     for (Product value : products) {
