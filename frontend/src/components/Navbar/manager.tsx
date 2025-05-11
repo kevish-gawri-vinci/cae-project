@@ -41,6 +41,12 @@ const ManagerNavbar = () => {
       icon: <InventoryIcon />,
       testId: 'reception-batch',
     },
+    {
+      label: 'Nouveau type de produit',
+      path: '/register/productType',
+      icon: <PostAddIcon />,
+      testId: 'new-product-type',
+    },
   ];
 
   return (
