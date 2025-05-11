@@ -16,6 +16,7 @@ import {
   deliveredBatchesService,
   fetchAllTimeSalesForOneProduct,
   fetchYearSalesForOneProduct,
+  postCreateSale,
 } from '../models/batchService';
 
 import {
@@ -24,6 +25,7 @@ import {
   batchestatus,
   ProductSales,
 } from '../types/batchTypes';
+import { SaleLine } from '../types/basketTypes';
 
 const defaultBatchContext: BatchContextType = {
   createbatch: () => {},
@@ -38,6 +40,7 @@ const defaultBatchContext: BatchContextType = {
   getAcceptedBatches: async () => Promise.resolve([]),
   deliveredBatch: async () => {},
   getSales: async () => Promise.resolve(undefined),
+  finalizeSale: async () => {},
 };
 
 const BatchContext = createContext<BatchContextType>(defaultBatchContext);
@@ -254,6 +257,16 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     return sales;
   };
 
+  const finalizeSale = async (saleLines: SaleLine[]) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    const token = authenticatedUser.token;
+    try {
+      await postCreateSale(token, saleLines);
+    } catch (error) {
+      throw new Error();
+    }
+  };
+
   const myContext: BatchContextType = {
     createbatch,
     fetchProductsByName,
@@ -267,6 +280,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     getAcceptedBatches,
     deliveredBatch,
     getSales,
+    finalizeSale,
   };
 
   return (

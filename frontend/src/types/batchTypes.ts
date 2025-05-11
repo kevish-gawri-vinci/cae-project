@@ -1,3 +1,5 @@
+import { SaleLine } from './basketTypes';
+
 interface Photo {
   url?: string | undefined;
   imageFile?: File | undefined;
@@ -83,6 +85,7 @@ interface BatchContextType {
     productId: number | undefined,
     year: number | undefined,
   ) => Promise<ProductSales | undefined>;
+  finalizeSale: (saleLines: SaleLine[]) => Promise<void>;
 }
 
 export type {
