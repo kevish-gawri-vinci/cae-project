@@ -57,7 +57,7 @@ export const fetchProductsByNameService = async (
     },
   );
   if (!response.ok) throw new Error(await response.text());
-  
+
   const data = await response.json();
   return data;
 };
@@ -271,7 +271,6 @@ export const removeStockService = async (
   if (!response.ok) {
     const errorText = await response.text();
     throw new Error(errorText || 'Erreur lors du retrait de stock');
-
   }
 };
 

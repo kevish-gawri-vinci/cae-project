@@ -38,7 +38,6 @@ export const registerUserService = async (newUser: User) => {
 export const loginUserService = async (
   user: User,
 ): Promise<AuthenticatedUser> => {
-
   const response = await fetch(`${API_BASE_URL}/login`, {
     method: 'POST',
     body: JSON.stringify(user),

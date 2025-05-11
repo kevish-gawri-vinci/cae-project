@@ -178,10 +178,10 @@ public class BatchController {
   }
 
   /**
-   * Retrives the Id of a batch to remove his quantity.
+   * Retrieves the id of a batch to remove his quantity.
    *
-   * @param id
-   * @param request
+   * @param id of the batch
+   * @param request quantity of batch
    */
   @PostMapping("/{id}/remove-stock")
   @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
