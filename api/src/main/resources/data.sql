@@ -70,6 +70,10 @@ VALUES
 ('Pommes mélange variétés', 'Pommes mix', 'fruit', 'kg'),
 ( 'Bananes mûres', 'Bananes', 'fruit', 'kg'),
 ( 'Fraises de saison', 'Fraises', 'fruit', 'kg'),
+('Pomme à chair ferme et à la saveur douce et délicate', 'Pomme Golden', 'fruit', 'kg'),
+('Pomme à chair ferme, croyante et au goût acidulé', 'Pomme Granny Smith', 'fruit', 'kg'),
+('Pomme très sucrée et peu acidulée', 'Pomme Jonagold', 'fruit', 'kg')
+
 
 -- Bakery
 ( 'Pain de campagne tranché', 'Pain de campagne', 'bakery', 'pc'),
