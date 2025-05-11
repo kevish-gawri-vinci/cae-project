@@ -58,11 +58,22 @@ VALUES
 ('Carottes fraîches bio', 'Carottes', 'vegetable', 'kg'),
 ('Pommes de terre lavées', 'Pommes de terre', 'vegetable', 'kg'),
 ('Épinards en sachet', 'Épinards', 'vegetable', 'kg'),
+('Bon goût, idéale aussi pour la friture', 'Pommes de terre Frieslander', 'vegetable', 'kg'),
+('Variété à chair jaune, ferme et très savoureuse', 'Pommes de terre Nicolas', 'vegetable', 'kg'),
+('Se vend à la pièce, 500gr', 'Brocoli', 'vegetable', 'pc'),
+('Texture craquante et goût prononcé', 'Chou-fleur d Erfurt Boule de Neige', 'vegetable', 'pc'),
+('Chou-fleur de couleur orange', 'Chou-fleur Cheddar', 'vegetable', 'pc'),
+('Chou-fleur à la surprenante couleur violette', 'Chou-fleur Violet de Sicile', 'vegetable', 'pc'),
+
 
 -- Dairy
 ( 'Lait entier de ferme', 'Lait entier', 'dairy', 'l'),
 ( 'Yaourt nature brassé', 'Yaourt nature', 'dairy', 'pc'),
 ( 'Fromage de chèvre affiné', 'Fromage de chèvre', 'dairy', 'kg'),
+('Fromage à pâte molle à croûte lavée, obtenu à partir de lait de vache cru ou pasteurisé
+', 'Fromage de Herve', 'dairy', 'pc'),
+('Fromage produit à base de lait cru. La croûte blanche est saupoudrée de charbon végétal salé et la pâte est onctueuse. Se vend par pièces de 100gr
+', 'Fromage de chèvre le Charpeau', 'dairy', 'pc'),
 
 -- Fruits
 ('Pommes rouges croquantes', 'Pommes rouges', 'fruit', 'kg'),
@@ -93,6 +104,11 @@ VALUES
 ( 'Riz basmati', 'Riz', 'other', 'kg'),
 ( 'Pâtes complètes', 'Pâtes complètes', 'other', 'kg'),
 ( 'Sel de mer', 'Sel', 'other', 'kg'),
+('Boite de 6 œufs de poules élevées en plein air', 'Œufs', 'other', 'pc'),
+('Boite de 12 œufs de poules élevées en plein air', 'Œufs', 'other', 'pc'),
+('Boite de 6 œufs bio', 'Œufs', 'other', 'pc'),
+('Boite de 12 œufs bio', 'Œufs', 'other', 'pc'),
+
 
 -- demo
 ('Haricot venu de tibet', 'Haricot Mistik', 'vegetable', 'kg'),
