@@ -94,16 +94,18 @@ const goToProfilePage = async (page: Page) => {
 const goToMyReservationPage = async (page: Page) => {
   await page.getByTestId('profile-menu-button').click();
   await page.getByText("Mes réservations").click();
-  await expect(page).toHaveURL("/reservation"); 
+  await expect(page).toHaveURL("/reservation/customer"); 
 };
 
 
 const goToResgiterManagerPage = async (page: Page) => {
+  await page.getByTestId('add-button').click();
   await page.getByText('Nouveau gestionnaire').click();
   await expect(page).toHaveURL("/register/manager"); 
 }
 
 const goToRegisterProducerPage = async (page: Page) => {
+  await page.getByTestId('add-button').click();
   await page.getByText('Nouveau producteur').click();
   await expect(page).toHaveURL("/register/producer");
 }

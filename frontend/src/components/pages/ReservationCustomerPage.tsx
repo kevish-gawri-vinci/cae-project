@@ -46,7 +46,7 @@ import { ReservationBatch } from '../../types/reservationTypes';
 import { UserContextType } from '../../types/types';
 import { AlertContext } from '../../contexts/AlertContext';
 
-export const ReservationPage = () => {
+export const ReservatiosCustomerPage = () => {
   const { authenticatedUser, isReady } =
     useContext<UserContextType>(UserContext);
   const { getReservations, cancelReservation } = useContext(ReservationContext);
@@ -308,12 +308,7 @@ export const ReservationPage = () => {
                   sx={{
                     transition: 'all 0.3s ease',
                     '&:hover': {
-                      backgroundColor: 'action.hover',
                       transform: 'translateX(4px)',
-                      '& .MuiAvatar-root': {
-                        backgroundColor: 'primary.main',
-                        color: 'primary.contrastText',
-                      },
                     },
                   }}
                 >
@@ -465,3 +460,5 @@ export const ReservationPage = () => {
     </Container>
   );
 };
+
+export default ReservatiosCustomerPage;

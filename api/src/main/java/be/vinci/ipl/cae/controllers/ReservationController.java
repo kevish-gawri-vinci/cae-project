@@ -51,14 +51,19 @@ public class ReservationController {
 
   /**
    * Gets every reservation of a customer.
+   * or get all reservation.
    *
    * @return List of objects containing the details of each reservation
    */
   @GetMapping({"/", ""})
-  @PreAuthorize("hasRole('ROLE_CUSTOMER')")
+  @PreAuthorize("hasAnyRole('ROLE_CUSTOMER', 'ROLE_MANAGER', 'ROLE_VOLUNTEER')")
   public List<OneReservationDto> getMyReservations() {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    return reservationService.getReservations(requester);
+    if ("customer".equals(requester.getRole().getRole())) {
+      return reservationService.getReservations(requester);
+    } else {
+      return reservationService.getAllReservations();
+    }
   }
 
   /**
@@ -67,10 +72,9 @@ public class ReservationController {
    * @return List of objects containing the details of each reservation
    */
   @GetMapping({"/{id}" })
-  @PreAuthorize("hasRole('ROLE_CUSTOMER')")
+  @PreAuthorize("hasAnyRole('ROLE_CUSTOMER', 'ROLE_MANAGER', 'ROLE_VOLUNTEER')")
   public List<ProductInReservationDto> getMyReservations(@PathVariable Long id) {
-    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    return reservationService.getOneReservation(requester, id);
+    return reservationService.getOneReservation(id);
   }
 
   /**
@@ -91,7 +95,7 @@ public class ReservationController {
    * @param id id of the reservation
    */
   @PostMapping("/{id}/retrieve")
-  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
   public void markResAsRetrieved(@PathVariable Long id) {
     reservationService.markReservationAsRetrieved(id);
   }
@@ -102,7 +106,7 @@ public class ReservationController {
    * @param id id of the reservation
    */
   @PostMapping("/{id}/abandon")
-  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
   public void abandonReservation(@PathVariable Long id) {
     reservationService.abandonReservation(id);
   }

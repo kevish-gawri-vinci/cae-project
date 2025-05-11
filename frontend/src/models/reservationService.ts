@@ -67,3 +67,37 @@ export const cancelReservationService = async (
     throw error;
   }
 };
+
+export const retrieveReservationService = async (
+  token: string,
+  reservationId: number,
+) => {
+  const response = await fetch(
+    `${API_BASE_URL}/reservations/${reservationId}/retrieve`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+  if (!response.ok) throw new Error(await response.text());
+};
+
+export const abandonReservationService = async (
+  token: string,
+  reservationId: number,
+) => {
+  const response = await fetch(
+    `${API_BASE_URL}/reservations/${reservationId}/abandon`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+  if (!response.ok) throw new Error(await response.text());
+};

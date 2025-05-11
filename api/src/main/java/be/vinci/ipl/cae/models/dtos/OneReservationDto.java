@@ -15,4 +15,6 @@ public class OneReservationDto {
   private double totalPrice;
   private String status;
   private int totalQuantity;
+  private String firstName;
+  private String lastName;
 }

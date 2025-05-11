@@ -4,6 +4,7 @@ import {
   Inventory as InventoryIcon,
   PointOfSale as PointOfSaleIcon,
 } from '@mui/icons-material';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 
 const VolunteerNavbar = () => {
   const navigate = useNavigate();
@@ -19,6 +20,12 @@ const VolunteerNavbar = () => {
       path: '/vente-libre',
       icon: <PointOfSaleIcon />,
       testId: 'vente-libre',
+    },
+    {
+      label: 'Réservations',
+      path: '/reservation/manager',
+      icon: <CalendarMonthIcon />,
+      testId: 'reservation-manager',
     },
   ];
 

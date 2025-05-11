@@ -42,7 +42,8 @@ INSERT INTO users(address, email, first_name, inscription_date, last_name, passw
 VALUES ('Aucune addresse enregistrée.', 'customer@terroir.com', 'Client', '2025-04-03', 'Client', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'customer'),
        ('Aucune addresse enregistrée.', 'producer@terroir.com', 'Producteur', '2025-04-03', 'Producteur', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'producer'),
        ('Aucune addresse enregistrée.', 'manager@terroir.com', 'Gestionnaire', '2025-04-03', 'Gestionnaire', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'manager'),
-       ('Aucune addresse enregistrée.', 'volunteer@terroir.com', 'Compte', '2025-04-03', 'Client', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'volunteer');
+       ('Aucune addresse enregistrée.', 'volunteer@terroir.com', 'Compte', '2025-04-03', 'Client', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'volunteer'),
+       ('Aucune addresse enregistrée.', 'sun@terroir.com', 'ten', '2025-04-03', 'sun', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'customer');
 
 INSERT INTO managers(user_id, created_by)
 VALUES (3, 3);
@@ -140,13 +141,20 @@ VALUES
     (1, 'retrieved', '2025-04-16', '2025-04-20', 22.0),
     (1, 'abandoned', '2025-04-15', '2025-04-19', 30.0),
     (1, 'created', '2025-04-15', '2025-04-19', 2.2),
-    (1, 'created', '2025-05-01', '2025-05-20', 3.6);
+    (1, 'created', '2025-05-01', '2025-05-11', 3.6),
+    (1, 'created', '2025-05-01', '2025-05-11', 3.6),
+    (5, 'created', '2025-05-01', '2025-05-11', 3.6),
+    (5, 'created', '2025-05-01', '2025-05-11', 3.6);
 
 -- INSERT product_reservation
 -- Reservation 1 (created) : 3.0 + 2.2 = 5.2
 INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
 VALUES
     (1, 3, 1, 3.0),
+    (6, 3, 1, 3.0),
+    (7, 3, 1, 3.0),
+    (8, 3, 1, 3.0),
+    (9, 3, 1, 3.0),
     (1, 10, 4, (8.8));
 
 -- Reservation 2 (canceled) : 3.0

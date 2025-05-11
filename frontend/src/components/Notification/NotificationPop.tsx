@@ -26,6 +26,7 @@ const NotificationPop = () => {
     useContext<NotificationContextType>(NotificationContext);
   const navigate = useNavigate();
   const [notificationLenght, setNotificationLength] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isReady) {
@@ -48,6 +49,9 @@ const NotificationPop = () => {
         console.error(
           'Erreur lors de la récupération des notifications:',
           error,
+        );
+        setError(
+          'Une erreur est survenue lors de la récupération des notifications.',
         );
       }
     };
@@ -102,7 +106,11 @@ const NotificationPop = () => {
       >
         <Box sx={{ padding: 2, width: 300 }}>
           <Typography variant="h6">Notifications</Typography>
-          {loading ? (
+          {error ? (
+            <Typography variant="body2" color="error">
+              {error}
+            </Typography>
+          ) : loading ? (
             <Container
               maxWidth="sm"
               sx={{
