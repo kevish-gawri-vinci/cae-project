@@ -13,6 +13,7 @@ import be.vinci.ipl.cae.repositories.SaleRepository;
 import java.util.Date;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 /**
@@ -98,6 +99,7 @@ public class SaleService {
    *
    * @param list list of saleLines.
    */
+  @Transactional
   public void finalizeSale(List<FinalizeSaleDto> list) {
     Sale sale = initiateSale();
     double totalPrice = 0;

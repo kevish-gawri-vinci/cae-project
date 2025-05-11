@@ -23,6 +23,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import java.util.Date;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 /**
@@ -92,6 +93,7 @@ public class UserService {
    * @param credentials credentials of the manager
    * @param requester user author of the request
    */
+  @Transactional
   public void registerManager(RegisterCredentials credentials, User requester) {
     checkIfUserExists(credentials.getEmail());
     Manager creator = managerRepository.findManagerById(requester.getId());
@@ -107,6 +109,7 @@ public class UserService {
    *
    * @param credentials credentials
    */
+  @Transactional
   public void registerProducer(ProducerRegisterCredentials credentials) {
     checkIfUserExists(credentials.getEmail());
     User newUser = registerNewUser(credentials, "producer");

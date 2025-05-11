@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.LocalDate;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -41,5 +42,8 @@ public class Reservation {
 
   @Column(name = "total_price", nullable = false)
   private double totalPrice;
+
+  @Version
+  private Long version;
 }
 

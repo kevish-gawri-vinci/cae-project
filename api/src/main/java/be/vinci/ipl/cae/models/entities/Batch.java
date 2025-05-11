@@ -10,6 +10,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+
+import jakarta.persistence.Version;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -63,5 +65,8 @@ public class Batch {
   @ManyToOne
   @JoinColumn(name = "approved_by", nullable = true)
   private Manager approvedBy;
+
+  @Version
+  private Long version;
 
 }

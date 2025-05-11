@@ -28,6 +28,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -142,6 +143,7 @@ public class BatchService {
    * @param details details of the batch.
    */
   //REFACTORED
+  @Transactional
   public void addBatch(BatchProposalDto details, User userProducer, MultipartFile image) {
     Product product = searchOrCreateProduct(
         details.getProduct().getName(),
@@ -395,6 +397,7 @@ public class BatchService {
    * @param requester producer making the request.
    */
   //Todo change exceptions for iteration 3
+  @Transactional
   public void updatePhotoWithExistingOne(Long batchId, String newUrl, User requester) {
     Batch batch = getBatchByIdIfExists(batchId);
     checkIfProducerIsOwner(batch, requester);
@@ -414,6 +417,7 @@ public class BatchService {
    * @param imageFile file of the new picture.
    * @param requester producer making the request.
    */
+  @Transactional
   public void updatePhotoWithNewOne(Long batchId, MultipartFile imageFile, User requester) {
     Batch batch = getBatchByIdIfExists(batchId);
     checkIfProducerIsOwner(batch, requester);
