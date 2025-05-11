@@ -216,11 +216,11 @@ VALUES
 
 INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
 VALUES
-    (10, 5, 1, 'available', 0.73, '2025-04-10', '2025-04-15', 40, 17, 10),
-    (11, 5, 2, 'available', 3.75, '2025-04-12', '2025-04-17', 185, 95,20 ),
-    (12, 5, 1, 'sold_out', 3.22, '2025-04-15', '2025-04-20', 0, 185, 0),
-    (13, 5, 2, 'available', 11.9, '2025-04-18', '2025-04-22', 6, 0, 2),
-    (14, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0);
+    (40, 5, 1, 'available', 0.73, '2025-04-10', '2025-04-15', 40, 17, 10),
+    (41, 5, 2, 'available', 3.75, '2025-04-12', '2025-04-17', 185, 95,20 ),
+    (42, 5, 1, 'sold_out', 3.22, '2025-04-15', '2025-04-20', 0, 185, 0),
+    (43, 5, 2, 'available', 11.9, '2025-04-18', '2025-04-22', 6, 0, 2),
+    (44, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0);
 
 INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
 VALUES
@@ -232,11 +232,11 @@ VALUES
 
 INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
 VALUES
-    (7, 10, 3, 0.73),
-    (7, 13, 2, 11.9),
-    (8, 11, 4, 3.75),
-    (9, 10, 2, 0.73),
-    (9, 11, 1, 3.75),
-    (9, 13, 1, 11.9),
-    (10, 13, 1, 5.00);
+    (7, 40, 3, 0.73),
+    (7, 43, 2, 11.9),
+    (8, 41, 4, 3.75),
+    (9, 40, 2, 0.73),
+    (9, 41, 1, 3.75),
+    (9, 43, 1, 11.9),
+    (10, 43, 1, 5.00);
 
