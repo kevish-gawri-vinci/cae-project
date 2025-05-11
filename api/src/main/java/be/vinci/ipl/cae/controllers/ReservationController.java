@@ -57,7 +57,7 @@ public class ReservationController {
    */
   @GetMapping({"/", ""})
   @PreAuthorize("hasAnyRole('ROLE_CUSTOMER', 'ROLE_MANAGER', 'ROLE_VOLUNTEER')")
-  public List<OneReservationDto> getMyReservations() {
+  public List<OneReservationDto> getAllReservations() {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     if ("customer".equals(requester.getRole().getRole())) {
       return reservationService.getReservations(requester);
@@ -73,7 +73,7 @@ public class ReservationController {
    */
   @GetMapping({"/{id}" })
   @PreAuthorize("hasAnyRole('ROLE_CUSTOMER', 'ROLE_MANAGER', 'ROLE_VOLUNTEER')")
-  public List<ProductInReservationDto> getMyReservations(@PathVariable Long id) {
+  public List<ProductInReservationDto> getReservationDetails(@PathVariable Long id) {
     return reservationService.getOneReservation(id);
   }
 
