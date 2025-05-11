@@ -206,6 +206,7 @@ const RegisterManagerPage = () => {
                 id="title"
                 name="title"
                 value={formData.title}
+                data-testid="title"
                 label="Civilité"
                 onChange={handleSelectChange}
               >

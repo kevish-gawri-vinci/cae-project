@@ -114,18 +114,18 @@ VALUES
 --TODO ADD MORE
 INSERT INTO photos(product, url)
 VALUES
-    ( 7, 'https://projetcaegroup04.blob.core.windows.net/dev/d8ba787a-4272-4423-802d-050248e1ca57'),
-    ( 8, 'https://projetcaegroup04.blob.core.windows.net/dev/e695a85a-3a89-49ff-a444-dab804980b96'),
-    ( 9, 'https://projetcaegroup04.blob.core.windows.net/dev/pommes-multis.jpg'),
-    ( 7, 'https://projetcaegroup04.blob.core.windows.net/dev/pexels-pixabay-209439.jpg'),
+    ( 14, 'https://projetcaegroup04.blob.core.windows.net/dev/d8ba787a-4272-4423-802d-050248e1ca57'),
+    ( 15, 'https://projetcaegroup04.blob.core.windows.net/dev/e695a85a-3a89-49ff-a444-dab804980b96'),
+    ( 16, 'https://projetcaegroup04.blob.core.windows.net/dev/pommes-multis.jpg'),
+    ( 14, 'https://projetcaegroup04.blob.core.windows.net/dev/pexels-pixabay-209439.jpg'),
     -- haricot
-    ( 23, 'https://projetcaegroup04.blob.core.windows.net/dev/images.jpeg'),
+    ( 33, 'https://projetcaegroup04.blob.core.windows.net/dev/images.jpeg'),
     -- carotte
-    (24, 'https://projetcaegroup04.blob.core.windows.net/dev/carrot-1077298_640.jpg'),
+    (34, 'https://projetcaegroup04.blob.core.windows.net/dev/carrot-1077298_640.jpg'),
     --chou-fleur
-    (25,'https://projetcaegroup04.blob.core.windows.net/dev/cauliflower-1465732_1280.jpg'),
+    (35,'https://projetcaegroup04.blob.core.windows.net/dev/cauliflower-1465732_1280.jpg'),
     --limonade
-    (18, 'https://projetcaegroup04.blob.core.windows.net/dev/8f465766-5d02-45ed-9c85-bfaa86358122');
+    (28, 'https://projetcaegroup04.blob.core.windows.net/dev/8f465766-5d02-45ed-9c85-bfaa86358122');
 
 -- Insert batches
 --TODO UPDATE PHOTO ACCORDING TO THE BATCH
@@ -137,15 +137,15 @@ VALUES
     ( 4, 2, 3, 'accepted', 1.2, '2025-04-12', '2025-04-14', 200, 0, 0),
     ( 7, 2, 2, 'available', 3.0, '2025-04-10', NULL, 150, 30, 10),
     ( 10, 2, 4, 'refused', 2.8, '2025-04-18', NULL, 80, 0, 0),
-    ( 13, 2, 1, 'sold_out', 1.1, '2025-03-30', '2025-04-05', 0, 100, 0),
+    ( 23, 2, 1, 'sold_out', 1.1, '2025-03-30', '2025-04-05', 0, 100, 0),
     ( 20, 2, 3, 'available', 1.0, '2025-04-09', NULL, 300, 20, 15),
     ( 6, 2, 2, 'accepted', 5.4, '2025-04-11', '2025-04-13', 50, 0, 0),
     ( 17, 2, 1, 'proposed', 0.6, '2025-04-20', NULL, 400, 0, 0),
     ( 22, 2, 4, 'sold_out', 0.9, '2025-04-14', NULL, 0, 120, 4),
     -- chou fleur
-    ( 25, 2, 7, 'available', 2.2, '2025-04-08', '2025-04-13', 100, 40, 10),
+    ( 35, 2, 7, 'available', 2.2, '2025-04-08', '2025-04-13', 100, 40, 10),
     -- haricot
-    (23, 2, 5, 'accepted', 5, '2025-04-22', NULL, 100, 0, 0);
+    (33, 2, 5, 'accepted', 5, '2025-04-22', NULL, 100, 0, 0);
 
 -- INSERT reservations
 INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
