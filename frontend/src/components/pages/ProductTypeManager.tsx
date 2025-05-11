@@ -18,7 +18,7 @@ import {
   Divider,
   Snackbar,
   Alert,
-  CircularProgress,
+  CircularProgress
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -30,11 +30,7 @@ interface EditingType {
   newType: string;
 }
 
-// Interface pour la réponse de l'API
-interface ApiResponse {
-  success: boolean;
-  message?: string;
-}
+// Interface supprimée car non utilisée
 
 const ProductTypeManager: React.FC = () => {
   // États pour gérer les données et l'interface
@@ -55,6 +51,7 @@ const ProductTypeManager: React.FC = () => {
   // Chargement des types au démarrage
   useEffect(() => {
     fetchProductTypes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Fonction pour récupérer les types
@@ -118,8 +115,7 @@ const ProductTypeManager: React.FC = () => {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
-          errorData.message ||
-            `Erreur ${response.status}: ${response.statusText}`,
+          errorData.message || `Erreur ${response.status}: ${response.statusText}`
         );
       }
 
@@ -179,8 +175,7 @@ const ProductTypeManager: React.FC = () => {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
-          errorData.message ||
-            `Erreur ${response.status}: ${response.statusText}`,
+          errorData.message || `Erreur ${response.status}: ${response.statusText}`
         );
       }
 
@@ -194,10 +189,7 @@ const ProductTypeManager: React.FC = () => {
           ? error.message
           : 'Une erreur inconnue est survenue';
       setError('Erreur lors de la modification: ' + errorMessage);
-      showSnackbar(
-        'error',
-        'Erreur lors de la modification du type de produit',
-      );
+      showSnackbar('error', 'Erreur lors de la modification du type de produit');
     } finally {
       setLoading(false);
     }
@@ -214,20 +206,14 @@ const ProductTypeManager: React.FC = () => {
   };
 
   const handleDeleteType = async (): Promise<void> => {
-    // Cette fonction est préparée mais non implémentée car l'API de suppression
+    // Cette fonction est préparée mais non implémentée car l'API de suppression 
     // n'est pas fournie dans vos exemples. Vous pouvez l'implémenter plus tard.
     setOpenDeleteDialog(false);
-    showSnackbar(
-      'info',
-      "La fonctionnalité de suppression n'est pas encore implémentée",
-    );
+    showSnackbar('info', 'La fonctionnalité de suppression n\'est pas encore implémentée');
   };
 
   // Gestion des snackbars
-  const showSnackbar = (
-    severity: 'success' | 'error' | 'warning' | 'info',
-    message: string,
-  ): void => {
+  const showSnackbar = (severity: 'success' | 'error' | 'warning' | 'info', message: string): void => {
     setSuccess(severity === 'success' ? message : '');
     setError(severity === 'error' ? message : '');
     setSnackbarOpen(true);
@@ -248,14 +234,11 @@ const ProductTypeManager: React.FC = () => {
         <Grid container spacing={3}>
           {/* Formulaire d'ajout */}
           <Grid item xs={12} md={5}>
-            <Paper
-              elevation={2}
-              sx={{ padding: 2, bgcolor: 'background.default' }}
-            >
+            <Paper elevation={2} sx={{ padding: 2, bgcolor: 'background.default' }}>
               <Typography variant="h6" gutterBottom color="primary">
                 Ajouter un nouveau type
               </Typography>
-
+              
               <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                 <TextField
                   label="Nom du type"
@@ -265,8 +248,8 @@ const ProductTypeManager: React.FC = () => {
                   fullWidth
                   margin="normal"
                   size="small"
-                  error={!!error && error.includes('ajout')}
-                  helperText={error && error.includes('ajout') ? error : ''}
+                  error={!!error && error.includes("ajout")}
+                  helperText={error && error.includes("ajout") ? error : ''}
                   sx={{ flexGrow: 1 }}
                 />
                 <Button
@@ -274,9 +257,7 @@ const ProductTypeManager: React.FC = () => {
                   color="primary"
                   onClick={handleAddType}
                   disabled={typeName.trim() === '' || loading}
-                  startIcon={
-                    loading ? <CircularProgress size={20} /> : <AddIcon />
-                  }
+                  startIcon={loading ? <CircularProgress size={20} /> : <AddIcon />}
                   sx={{ marginTop: 2, height: 40 }}
                 >
                   Ajouter
@@ -287,28 +268,19 @@ const ProductTypeManager: React.FC = () => {
 
           {/* Liste des types */}
           <Grid item xs={12} md={7}>
-            <Paper
-              elevation={2}
-              sx={{ padding: 2, bgcolor: 'background.default' }}
-            >
+            <Paper elevation={2} sx={{ padding: 2, bgcolor: 'background.default' }}>
               <Typography variant="h6" gutterBottom color="primary">
                 Types de produits existants
               </Typography>
 
               {loading && (
-                <Box
-                  sx={{ display: 'flex', justifyContent: 'center', padding: 2 }}
-                >
+                <Box sx={{ display: 'flex', justifyContent: 'center', padding: 2 }}>
                   <CircularProgress />
                 </Box>
               )}
-
+              
               {!loading && types.length === 0 && (
-                <Typography
-                  variant="body2"
-                  color="textSecondary"
-                  sx={{ padding: 2 }}
-                >
+                <Typography variant="body2" color="textSecondary" sx={{ padding: 2 }}>
                   Aucun type de produit disponible
                 </Typography>
               )}
@@ -320,8 +292,8 @@ const ProductTypeManager: React.FC = () => {
                     divider={index < types.length - 1}
                     secondaryAction={
                       <Box>
-                        <IconButton
-                          edge="end"
+                        <IconButton 
+                          edge="end" 
                           onClick={() => openEdit(type)}
                           color="primary"
                           size="small"
@@ -330,8 +302,8 @@ const ProductTypeManager: React.FC = () => {
                           <EditIcon />
                         </IconButton>
                         {/* Bouton de suppression désactivé car non implémenté dans l'API */}
-                        <IconButton
-                          edge="end"
+                        <IconButton 
+                          edge="end" 
                           onClick={() => openDelete(type)}
                           color="error"
                           size="small"
@@ -342,8 +314,8 @@ const ProductTypeManager: React.FC = () => {
                       </Box>
                     }
                   >
-                    <ListItemText
-                      primary={type}
+                    <ListItemText 
+                      primary={type} 
                       primaryTypographyProps={{ fontWeight: 'medium' }}
                     />
                   </ListItem>
@@ -355,12 +327,7 @@ const ProductTypeManager: React.FC = () => {
       </Paper>
 
       {/* Boîte de dialogue pour modifier un type */}
-      <Dialog
-        open={openEditDialog}
-        onClose={closeEditDialog}
-        fullWidth
-        maxWidth="xs"
-      >
+      <Dialog open={openEditDialog} onClose={closeEditDialog} fullWidth maxWidth="xs">
         <DialogTitle>Modifier le type</DialogTitle>
         <DialogContent>
           <TextField
@@ -374,17 +341,15 @@ const ProductTypeManager: React.FC = () => {
             onChange={(e) =>
               setEditingType({ ...editingType, newType: e.target.value })
             }
-            error={!!error && error.includes('modification')}
-            helperText={error && error.includes('modification') ? error : ''}
+            error={!!error && error.includes("modification")}
+            helperText={error && error.includes("modification") ? error : ''}
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeEditDialog} color="inherit">
-            Annuler
-          </Button>
-          <Button
-            onClick={handleEditType}
-            color="primary"
+          <Button onClick={closeEditDialog} color="inherit">Annuler</Button>
+          <Button 
+            onClick={handleEditType} 
+            color="primary" 
             variant="contained"
             disabled={loading || editingType.newType.trim() === ''}
             startIcon={loading ? <CircularProgress size={20} /> : null}
@@ -395,30 +360,18 @@ const ProductTypeManager: React.FC = () => {
       </Dialog>
 
       {/* Boîte de dialogue pour supprimer un type (préparé pour une future implémentation) */}
-      <Dialog
-        open={openDeleteDialog}
-        onClose={closeDeleteDialog}
-        fullWidth
-        maxWidth="xs"
-      >
+      <Dialog open={openDeleteDialog} onClose={closeDeleteDialog} fullWidth maxWidth="xs">
         <DialogTitle>Confirmer la suppression</DialogTitle>
         <DialogContent>
           <Typography>
             Êtes-vous sûr de vouloir supprimer le type "{typeToDelete}" ?
           </Typography>
-          <Typography
-            variant="caption"
-            color="error"
-            sx={{ mt: 1, display: 'block' }}
-          >
-            Cette action est irréversible et pourrait affecter les produits
-            associés à ce type.
+          <Typography variant="caption" color="error" sx={{ mt: 1, display: 'block' }}>
+            Cette action est irréversible et pourrait affecter les produits associés à ce type.
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeDeleteDialog} color="inherit">
-            Annuler
-          </Button>
+          <Button onClick={closeDeleteDialog} color="inherit">Annuler</Button>
           <Button onClick={handleDeleteType} color="error" variant="contained">
             Supprimer
           </Button>
@@ -426,15 +379,15 @@ const ProductTypeManager: React.FC = () => {
       </Dialog>
 
       {/* Snackbar pour les notifications */}
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={6000}
+      <Snackbar 
+        open={snackbarOpen} 
+        autoHideDuration={6000} 
         onClose={handleSnackbarClose}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert
-          onClose={handleSnackbarClose}
-          severity={error ? 'error' : success ? 'success' : 'info'}
+        <Alert 
+          onClose={handleSnackbarClose} 
+          severity={error ? 'error' : success ? 'success' : 'info'} 
           sx={{ width: '100%' }}
         >
           {error || success}
