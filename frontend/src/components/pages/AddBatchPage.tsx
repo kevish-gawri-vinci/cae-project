@@ -43,8 +43,7 @@ const defaultDate = dayjs().add(3, 'day').startOf('day');
 const AddProductBatch = () => {
   const { fetchProductsByName, createbatch } =
     useContext<BatchContextType>(BatchContext);
-  const { isReady } =
-    useContext<UserContextType>(UserContext);
+  const { isReady } = useContext<UserContextType>(UserContext);
   const { showSuccessMessage } = useContext(AlertContext);
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
@@ -289,13 +288,13 @@ const AddProductBatch = () => {
                   ...FieldStyle,
                 }}
                 freeSolo
-                renderInput={(params) => 
-                  <TextField 
-                    {...params} 
-                    label="Nom du produit" 
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Nom du produit"
                     placeholder="Rechercher un produit..."
                   />
-                }
+                )}
                 getOptionLabel={(option) => {
                   return typeof option === 'string'
                     ? option
@@ -307,10 +306,14 @@ const AddProductBatch = () => {
                     productName: newInputValue,
                   }));
                   setIsProductFieldsDisabled(false);
-                  
+
                   if (newInputValue.length > 2) {
                     const response = await handleProductSearch(newInputValue);
-                    if (response && response.length > 0 && response[0]?.name === newInputValue) {
+                    if (
+                      response &&
+                      response.length > 0 &&
+                      response[0]?.name === newInputValue
+                    ) {
                       setIsProductFieldsDisabled(true);
                       setFormData((prev) => ({
                         ...prev,

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Box, 
-  TextField, 
-  Button, 
-  Typography, 
+import {
+  Box,
+  TextField,
+  Button,
+  Typography,
   List,
   ListItem,
   ListItemText,
@@ -28,7 +28,10 @@ const AddProductType: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
   const [openEditDialog, setOpenEditDialog] = useState<boolean>(false);
-  const [editingType, setEditingType] = useState<EditingType>({ oldType: '', newType: '' });
+  const [editingType, setEditingType] = useState<EditingType>({
+    oldType: '',
+    newType: '',
+  });
 
   // Chargement des types au démarrage
   useEffect(() => {
@@ -41,19 +44,22 @@ const AddProductType: React.FC = () => {
     try {
       const response = await fetch('/api/products/types', {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
       });
-      
+
       if (!response.ok) {
         throw new Error(`Erreur HTTP: ${response.status}`);
       }
-      
+
       const data = await response.json();
       setTypes(data);
     } catch (error) {
       // Utilisation de type casting pour gérer l'erreur correctement
-      const errorMessage = error instanceof Error ? error.message : 'Une erreur inconnue est survenue';
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Une erreur inconnue est survenue';
       setError('Erreur de chargement: ' + errorMessage);
     } finally {
       setLoading(false);
@@ -63,30 +69,33 @@ const AddProductType: React.FC = () => {
   // Fonction pour ajouter un type
   const handleAddType = async (): Promise<void> => {
     if (typeName.trim() === '') return;
-    
+
     setLoading(true);
     setError('');
-    
+
     try {
       const response = await fetch('/api/products/type', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
-        body: JSON.stringify({ productType: typeName })
+        body: JSON.stringify({ productType: typeName }),
       });
-      
+
       if (!response.ok) {
         throw new Error(`Erreur HTTP: ${response.status}`);
       }
-      
+
       await fetchProductTypes();
       setTypeName('');
     } catch (error) {
       // Gestion d'erreur avec typage correct
-      const errorMessage = error instanceof Error ? error.message : 'Une erreur inconnue est survenue';
-      setError('Erreur lors de l\'ajout: ' + errorMessage);
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Une erreur inconnue est survenue';
+      setError("Erreur lors de l'ajout: " + errorMessage);
     } finally {
       setLoading(false);
     }
@@ -104,32 +113,35 @@ const AddProductType: React.FC = () => {
 
   const handleEditType = async (): Promise<void> => {
     if (editingType.newType.trim() === '') return;
-    
+
     setLoading(true);
     setError('');
-    
+
     try {
       const response = await fetch('/api/products/type/edit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
         body: JSON.stringify({
           oldProductType: editingType.oldType,
-          newProductType: editingType.newType
-        })
+          newProductType: editingType.newType,
+        }),
       });
-      
+
       if (!response.ok) {
         throw new Error(`Erreur HTTP: ${response.status}`);
       }
-      
+
       await fetchProductTypes();
       closeEditDialog();
     } catch (error) {
       // Gestion d'erreur avec typage correct
-      const errorMessage = error instanceof Error ? error.message : 'Une erreur inconnue est survenue';
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Une erreur inconnue est survenue';
       setError('Erreur lors de la modification: ' + errorMessage);
     } finally {
       setLoading(false);
@@ -141,20 +153,22 @@ const AddProductType: React.FC = () => {
       <Typography variant="h4" gutterBottom>
         Ajouter un Type
       </Typography>
-      
+
       {error && (
         <Typography color="error" gutterBottom>
           {error}
         </Typography>
       )}
-      
-      <Box sx={{ 
-        backgroundColor: 'primary.main', 
-        padding: 2, 
-        borderRadius: 1,
-        marginBottom: 3,
-        maxWidth: 400
-      }}>
+
+      <Box
+        sx={{
+          backgroundColor: 'primary.main',
+          padding: 2,
+          borderRadius: 1,
+          marginBottom: 3,
+          maxWidth: 400,
+        }}
+      >
         <TextField
           label="Nom du type"
           variant="outlined"
@@ -164,7 +178,7 @@ const AddProductType: React.FC = () => {
           margin="normal"
           sx={{
             backgroundColor: 'white',
-            borderRadius: 1
+            borderRadius: 1,
           }}
         />
         <Button
@@ -178,22 +192,24 @@ const AddProductType: React.FC = () => {
           {loading ? 'Chargement...' : 'Ajouter'}
         </Button>
       </Box>
-      
-      <Box sx={{ 
-        backgroundColor: 'white', 
-        padding: 2, 
-        borderRadius: 1,
-        maxWidth: 400
-      }}>
+
+      <Box
+        sx={{
+          backgroundColor: 'white',
+          padding: 2,
+          borderRadius: 1,
+          maxWidth: 400,
+        }}
+      >
         <Typography variant="h6" gutterBottom>
           Types existants
         </Typography>
-        
+
         {loading && <Typography>Chargement...</Typography>}
         {!loading && types.length === 0 && (
           <Typography>Aucun type de produit disponible</Typography>
         )}
-        
+
         <List>
           {types.map((type, index) => (
             <ListItem
@@ -210,7 +226,7 @@ const AddProductType: React.FC = () => {
           ))}
         </List>
       </Box>
-      
+
       {/* Boîte de dialogue pour modifier un type */}
       <Dialog open={openEditDialog} onClose={closeEditDialog}>
         <DialogTitle>Modifier le type</DialogTitle>
@@ -223,7 +239,9 @@ const AddProductType: React.FC = () => {
             fullWidth
             variant="outlined"
             value={editingType.newType}
-            onChange={(e) => setEditingType({...editingType, newType: e.target.value})}
+            onChange={(e) =>
+              setEditingType({ ...editingType, newType: e.target.value })
+            }
           />
         </DialogContent>
         <DialogActions>
