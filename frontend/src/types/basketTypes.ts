@@ -20,6 +20,11 @@ interface Reservation {
   retrievalDate: string;
 }
 
+interface SaleLine {
+  quantity: number;
+  batchId: number;
+}
+
 interface BasketContextType {
   basket: BasketBatch[];
   addToBasket: (newBatch: Batch, quantity: number) => void;
@@ -29,4 +34,11 @@ interface BasketContextType {
   finalizeBasket: (reservation: Reservation) => Promise<void>;
 }
 
-export type { Basket, Products, Reservation, BasketBatch, BasketContextType };
+export type {
+  Basket,
+  Products,
+  Reservation,
+  BasketBatch,
+  BasketContextType,
+  SaleLine,
+};

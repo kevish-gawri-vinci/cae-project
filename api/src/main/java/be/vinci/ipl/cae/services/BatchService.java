@@ -343,6 +343,30 @@ public class BatchService {
     return getBatchesByStatus("accepted");
   }
 
+  /**
+   * Checks if the batch is in sale.
+   *
+   * @param batch batch to be checked
+   * @return true if in sale false otherwise
+   */
+  public boolean checkIfBatchInSale(Batch batch) {
+    // reservationRepository.delete(reservation);
+    return "available".equals(batch.getStatus().getStatus());
+  }
+
+  /**
+   * Checks and updates the batch status to sold_out if no available quantity.
+   *
+   * @param batch batch to be checked and updated
+   * @return the updated batch
+   */
+  public Batch checkAvailableQuantity(Batch batch) {
+    if (batch.getAvailableQuantity() == 0) {
+      BatchStatus newStatus = getStatus("sold_out");
+      batch.setStatus(newStatus);
+    }
+    return batch;
+  }
 
   /**
    * service methode to change the batch status to available.
