@@ -85,9 +85,9 @@ interface BatchContextType {
   ) => Promise<ProductSales | undefined>;
 }
 
-interface ProductType {
-  id: number;
-  name: string;
+export interface ProductType {
+  id: string; // L'identifiant du type (ex: '1', '2')
+  name: string; // Le nom affiché (ex: 'Fruit', 'Légume')
 }
 
 export type {
@@ -99,5 +99,4 @@ export type {
   batchestatus,
   ProducerBatch,
   ProductSales,
-  ProductType,
 };

@@ -21,6 +21,7 @@ import {
   BatchContextType,
   Product,
   BatchProposal,
+  ProductType,
 } from '../../types/batchTypes';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
@@ -33,15 +34,6 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
 import { AlertContext } from '../../contexts/AlertContext';
 
-const productTypes = [
-  ['Fruit', 'fruit'],
-  ['Légume', 'vegetable'],
-  ['Produit laitier', 'dairy'],
-  ['Viande', 'meat'],
-  ['Boisson', 'drink'],
-  ['Boulangerie', 'bakery'],
-  ['Autres', 'other'],
-];
 const units = [
   ['Kilo', 'kg'],
   ['Litre', 'l'],
@@ -52,12 +44,12 @@ const defaultDate = dayjs().add(3, 'day').startOf('day');
 const AddProductBatch = () => {
   const { fetchProductsByName, createbatch } =
     useContext<BatchContextType>(BatchContext);
-  const { isReady, authenticatedUser } =
-    useContext<UserContextType>(UserContext);
+  const { isReady } = useContext<UserContextType>(UserContext);
   const { showSuccessMessage } = useContext(AlertContext);
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
   const navigate = useNavigate();
+  const [productTypes, setProductTypes] = useState<ProductType[]>([]);
   const [formData, setFormData] = useState({
     productType: '',
     productName: '',
@@ -73,7 +65,25 @@ const AddProductBatch = () => {
   const [photoUrl, setPhotoUrl] = useState('');
   const [isProductFieldsDisabled, setIsProductFieldsDisabled] = useState(false);
 
-  console.log(authenticatedUser);
+  useEffect(() => {
+    const fetchProductTypes = async () => {
+      try {
+        const response = await fetch('/api/products/types');
+        if (!response.ok) {
+          throw new Error(
+            'Erreur lors de la récupération des types de produits',
+          );
+        }
+        const data = await response.json();
+        setProductTypes(data);
+      } catch (error) {
+        console.error('Erreur:', error);
+        setError('Erreur lors du chargement des types de produits');
+      }
+    };
+
+    fetchProductTypes();
+  }, []);
 
   useEffect(() => {
     if (!isReady) {
@@ -177,20 +187,6 @@ const AddProductBatch = () => {
     } catch (e) {
       setError(String(e).replace('Error:', ''));
     }
-    // const batchData = {
-    //   unitPrice: formData.price,
-    //   disponibilityDate: formData.availabilityDate,
-    //   stock: formData.quantity,
-    //   product: {
-    //     name: formData.productName,
-    //     type: formData.productType,
-    //     description: formData.description,
-    //     unite: formData.unit,
-    //   },
-    //   photo: {
-    //     url: formData.picture,
-    //   },
-    // };
   };
 
   if (loading) {
@@ -308,8 +304,8 @@ const AddProductBatch = () => {
                   disabled={isProductFieldsDisabled}
                 >
                   {productTypes.map((type) => (
-                    <MenuItem key={type[1]} value={type[1]}>
-                      {type[0]}
+                    <MenuItem key={type.id} value={type.id}>
+                      {type.name}
                     </MenuItem>
                   ))}
                 </Select>
