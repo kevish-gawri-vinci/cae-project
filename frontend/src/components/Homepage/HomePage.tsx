@@ -54,7 +54,7 @@ const defaultDate = dayjs().add(3, 'day').startOf('day');
 const AddProductBatch = () => {
   const { fetchProductsByName, createbatch } =
     useContext<BatchContextType>(BatchContext);
-  const { isReady, authenticatedUser } =
+  const { isReady} =
     useContext<UserContextType>(UserContext);
   const { showSuccessMessage } = useContext(AlertContext);
   const [loading, setLoading] = useState(true);

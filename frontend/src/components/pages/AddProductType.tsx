@@ -1,289 +1,220 @@
-import { useState, useEffect } from 'react';
-import {
-  Box,
-  TextField,
-  Button,
-  Typography,
-  Stack,
+import React, { useState, useEffect } from 'react';
+import { 
+  Box, 
+  TextField, 
+  Button, 
+  Typography, 
   List,
   ListItem,
   ListItemText,
   IconButton,
-  CircularProgress,
-  Alert,
-  Snackbar,
-  Paper,
-  Modal,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 
-const ProductTypeManager = () => {
-  const [typeName, setTypeName] = useState('');
-  const [types, setTypes] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [openEditModal, setOpenEditModal] = useState(false);
-  const [editingType, setEditingType] = useState({ oldType: '', newType: '' });
-  const [snackbar, setSnackbar] = useState({
-    open: false,
-    message: '',
-    severity: 'success',
-  });
+// Interface pour l'objet d'édition
+interface EditingType {
+  oldType: string;
+  newType: string;
+}
 
+const AddProductType: React.FC = () => {
+  // États pour gérer les données et l'interface
+  const [typeName, setTypeName] = useState<string>('');
+  const [types, setTypes] = useState<string[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
+  const [openEditDialog, setOpenEditDialog] = useState<boolean>(false);
+  const [editingType, setEditingType] = useState<EditingType>({ oldType: '', newType: '' });
+
+  // Chargement des types au démarrage
   useEffect(() => {
     fetchProductTypes();
   }, []);
 
-  const fetchProductTypes = async () => {
+  // Fonction pour récupérer les types
+  const fetchProductTypes = async (): Promise<void> => {
     setLoading(true);
     try {
       const response = await fetch('/api/products/types', {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
       });
-
+      
       if (!response.ok) {
-        throw new Error('Failed to fetch product types');
+        throw new Error(`Erreur HTTP: ${response.status}`);
       }
-
+      
       const data = await response.json();
       setTypes(data);
-    } catch (err) {
-      setError('Error fetching product types: ' + err.message);
-      console.error(err);
-      showSnackbar('Erreur lors du chargement des types', 'error');
+    } catch (error) {
+      // Utilisation de type casting pour gérer l'erreur correctement
+      const errorMessage = error instanceof Error ? error.message : 'Une erreur inconnue est survenue';
+      setError('Erreur de chargement: ' + errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleAddType = async () => {
+  // Fonction pour ajouter un type
+  const handleAddType = async (): Promise<void> => {
     if (typeName.trim() === '') return;
-
+    
     setLoading(true);
     setError('');
-
+    
     try {
       const response = await fetch('/api/products/type', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
-        body: JSON.stringify({ productType: typeName }),
+        body: JSON.stringify({ productType: typeName })
       });
-
+      
       if (!response.ok) {
-        throw new Error('Failed to add product type');
+        throw new Error(`Erreur HTTP: ${response.status}`);
       }
-
+      
       await fetchProductTypes();
       setTypeName('');
-      showSnackbar('Type ajouté avec succès', 'success');
-    } catch (err) {
-      setError('Error adding product type: ' + err.message);
-      console.error(err);
-      showSnackbar("Erreur lors de l'ajout du type", 'error');
+    } catch (error) {
+      // Gestion d'erreur avec typage correct
+      const errorMessage = error instanceof Error ? error.message : 'Une erreur inconnue est survenue';
+      setError('Erreur lors de l\'ajout: ' + errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  const openEdit = (type) => {
+  // Fonctions pour gérer la modification
+  const openEdit = (type: string): void => {
     setEditingType({ oldType: type, newType: type });
-    setOpenEditModal(true);
+    setOpenEditDialog(true);
   };
 
-  const closeEditModal = () => {
-    setOpenEditModal(false);
+  const closeEditDialog = (): void => {
+    setOpenEditDialog(false);
   };
 
-  const handleEditType = async () => {
+  const handleEditType = async (): Promise<void> => {
     if (editingType.newType.trim() === '') return;
-
+    
     setLoading(true);
     setError('');
-
+    
     try {
       const response = await fetch('/api/products/type/edit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify({
           oldProductType: editingType.oldType,
-          newProductType: editingType.newType,
-        }),
+          newProductType: editingType.newType
+        })
       });
-
+      
       if (!response.ok) {
-        throw new Error('Failed to edit product type');
+        throw new Error(`Erreur HTTP: ${response.status}`);
       }
-
+      
       await fetchProductTypes();
-      closeEditModal();
-      showSnackbar('Type modifié avec succès', 'success');
-    } catch (err) {
-      setError('Error editing product type: ' + err.message);
-      console.error(err);
-      showSnackbar('Erreur lors de la modification du type', 'error');
+      closeEditDialog();
+    } catch (error) {
+      // Gestion d'erreur avec typage correct
+      const errorMessage = error instanceof Error ? error.message : 'Une erreur inconnue est survenue';
+      setError('Erreur lors de la modification: ' + errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  const showSnackbar = (message, severity) => {
-    setSnackbar({
-      open: true,
-      message,
-      severity,
-    });
-  };
-
-  const handleCloseSnackbar = () => {
-    setSnackbar({ ...snackbar, open: false });
-  };
-
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        p: 4,
-      }}
-    >
+    <Box sx={{ padding: 3 }}>
       <Typography variant="h4" gutterBottom>
-        Gestion des Types de Produits
+        Ajouter un Type
       </Typography>
-
+      
       {error && (
-        <Alert
-          severity="error"
-          sx={{ width: '100%', maxWidth: '500px', mb: 2 }}
-        >
+        <Typography color="error" gutterBottom>
           {error}
-        </Alert>
+        </Typography>
       )}
-
-      <Paper
-        elevation={3}
-        sx={{
-          width: '100%',
-          maxWidth: '500px',
-          mb: 4,
-          p: 3,
-          backgroundColor: 'primary.main',
-          color: 'secondary',
-        }}
-      >
+      
+      <Box sx={{ 
+        backgroundColor: 'primary.main', 
+        padding: 2, 
+        borderRadius: 1,
+        marginBottom: 3,
+        maxWidth: 400
+      }}>
+        <TextField
+          label="Nom du type"
+          variant="outlined"
+          value={typeName}
+          onChange={(e) => setTypeName(e.target.value)}
+          fullWidth
+          margin="normal"
+          sx={{
+            backgroundColor: 'white',
+            borderRadius: 1
+          }}
+        />
+        <Button
+          variant="contained"
+          color="secondary"
+          onClick={handleAddType}
+          disabled={typeName.trim() === '' || loading}
+          sx={{ marginTop: 1 }}
+          fullWidth
+        >
+          {loading ? 'Chargement...' : 'Ajouter'}
+        </Button>
+      </Box>
+      
+      <Box sx={{ 
+        backgroundColor: 'white', 
+        padding: 2, 
+        borderRadius: 1,
+        maxWidth: 400
+      }}>
         <Typography variant="h6" gutterBottom>
-          Ajouter un type
+          Types existants
         </Typography>
-        <Stack spacing={2}>
-          <TextField
-            label="Nom du type"
-            variant="outlined"
-            value={typeName}
-            onChange={(e) => setTypeName(e.target.value)}
-            fullWidth
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                '& fieldset': {
-                  borderColor: 'secondary.main',
-                },
-                '&:hover fieldset': {
-                  borderColor: 'secondary.main',
-                },
-              },
-              '& .MuiInputLabel-root': {
-                color: 'secondary.main',
-              },
-              '& .MuiInputBase-input': {
-                color: 'secondary.main',
-              },
-            }}
-          />
-          <Button
-            variant="contained"
-            color="secondary"
-            onClick={handleAddType}
-            disabled={typeName.trim() === '' || loading}
-            startIcon={
-              loading ? <CircularProgress size={20} color="inherit" /> : null
-            }
-          >
-            {loading ? 'Chargement...' : 'Ajouter'}
-          </Button>
-        </Stack>
-      </Paper>
-
-      <Paper
-        elevation={3}
-        sx={{
-          width: '100%',
-          maxWidth: '500px',
-          p: 3,
-        }}
-      >
-        <Typography variant="h6" gutterBottom>
-          Types de produits existants
-        </Typography>
-        {loading && (
-          <Box display="flex" justifyContent="center" my={2}>
-            <CircularProgress />
-          </Box>
-        )}
+        
+        {loading && <Typography>Chargement...</Typography>}
         {!loading && types.length === 0 && (
-          <Typography color="textSecondary" align="center" py={2}>
-            Aucun type de produit disponible
-          </Typography>
+          <Typography>Aucun type de produit disponible</Typography>
         )}
+        
         <List>
           {types.map((type, index) => (
             <ListItem
               key={index}
+              divider={index < types.length - 1}
               secondaryAction={
                 <IconButton edge="end" onClick={() => openEdit(type)}>
                   <EditIcon />
                 </IconButton>
               }
-              divider={index < types.length - 1}
             >
               <ListItemText primary={type} />
             </ListItem>
           ))}
         </List>
-      </Paper>
-
-      <Modal
-        open={openEditModal}
-        onClose={closeEditModal}
-        aria-labelledby="edit-type-modal"
-        aria-describedby="modal-to-edit-product-type"
-      >
-        <Box
-          sx={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            width: 400,
-            bgcolor: 'background.paper',
-            boxShadow: 24,
-            p: 4,
-            borderRadius: 1,
-          }}
-        >
-          <Typography variant="h6" component="h2" mb={2}>
-            Modifier le type
-          </Typography>
-          <Typography variant="body1" mb={2}>
-            Entrez le nouveau nom pour le type "{editingType.oldType}"
-          </Typography>
+      </Box>
+      
+      {/* Boîte de dialogue pour modifier un type */}
+      <Dialog open={openEditDialog} onClose={closeEditDialog}>
+        <DialogTitle>Modifier le type</DialogTitle>
+        <DialogContent>
           <TextField
             autoFocus
             margin="dense"
@@ -292,41 +223,18 @@ const ProductTypeManager = () => {
             fullWidth
             variant="outlined"
             value={editingType.newType}
-            onChange={(e) =>
-              setEditingType({ ...editingType, newType: e.target.value })
-            }
-            sx={{ mb: 3 }}
+            onChange={(e) => setEditingType({...editingType, newType: e.target.value})}
           />
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
-            <Button onClick={closeEditModal}>Annuler</Button>
-            <Button
-              onClick={handleEditType}
-              disabled={loading || editingType.newType.trim() === ''}
-              color="primary"
-              variant="contained"
-            >
-              {loading ? <CircularProgress size={24} /> : 'Enregistrer'}
-            </Button>
-          </Box>
-        </Box>
-      </Modal>
-
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={6000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbar.severity}
-          sx={{ width: '100%' }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeEditDialog}>Annuler</Button>
+          <Button onClick={handleEditType} color="primary">
+            Enregistrer
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
 
-export default ProductTypeManager;
+export default AddProductType;
