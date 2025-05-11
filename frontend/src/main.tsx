@@ -152,7 +152,10 @@ const router = createBrowserRouter([
       },
       {
         path: 'register/productType',
-        element: <AddProductType />,
+        element: (
+          <ProtectedRoute allowedRoles={['manager']}>
+            <AddProductType />
+          </ProtectedRoute>)
       },
     ],
   },
