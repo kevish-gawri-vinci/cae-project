@@ -9,18 +9,15 @@ import be.vinci.ipl.cae.models.dtos.ProductInReservationDto;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.dtos.ReservationProductLine;
 import be.vinci.ipl.cae.models.entities.Batch;
-import be.vinci.ipl.cae.models.entities.BatchStatus;
 import be.vinci.ipl.cae.models.entities.ProductReservation;
 import be.vinci.ipl.cae.models.entities.ProductReservationId;
 import be.vinci.ipl.cae.models.entities.Reservation;
 import be.vinci.ipl.cae.models.entities.ReservationStatus;
+import be.vinci.ipl.cae.models.entities.Sale;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.BatchRepository;
-import be.vinci.ipl.cae.repositories.BatchStatusRepository;
 import be.vinci.ipl.cae.repositories.ProductReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationRepository;
-import be.vinci.ipl.cae.repositories.ReservationStatusRepository;
-import be.vinci.ipl.cae.repositories.UserRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,9 +32,7 @@ public class ReservationService {
   private final ProductReservationRepository productReservationRepository;
   private final BatchRepository batchRepository;
   private final BatchService batchService;
-  private final UserRepository userRepository;
-  private final ReservationStatusRepository reservationStatusRepository;
-  private final BatchStatusRepository batchStatusRepository;
+  private final SaleService saleService;
 
   /**
    * Constructor of the service.
@@ -45,22 +40,16 @@ public class ReservationService {
    * @param reservationRepository        is the injected repository.
    * @param productReservationRepository is the injected repository.
    * @param batchRepository              is the injected repository.
-   * @param userRepository               is the injected repository.
-   * @param reservationStatusRepository  is the injected repository.
    */
   public ReservationService(ReservationRepository reservationRepository,
                             ProductReservationRepository productReservationRepository,
                             BatchRepository batchRepository, BatchService batchService,
-                            UserRepository userRepository,
-                            ReservationStatusRepository reservationStatusRepository,
-                            BatchStatusRepository batchStatusRepository) {
+                            SaleService saleService) {
     this.reservationRepository = reservationRepository;
     this.productReservationRepository = productReservationRepository;
     this.batchRepository = batchRepository;
     this.batchService = batchService;
-    this.userRepository = userRepository;
-    this.reservationStatusRepository = reservationStatusRepository;
-    this.batchStatusRepository = batchStatusRepository;
+    this.saleService = saleService;
   }
 
   /**
@@ -75,10 +64,9 @@ public class ReservationService {
     // Total price calculation
     List<ReservationProductLine> products = details.getProducts();
     for (ReservationProductLine product : products) {
-
       Batch batch = getBatchById(product.getId(), reservation);
       // Check if batch is in sale
-      if (!checkIfBatchInSale(batch)) {
+      if (!batchService.checkIfBatchInSale(batch)) {
         reservationRepository.delete(reservation);
         throw new InvalidStatusException();
       }
@@ -98,20 +86,13 @@ public class ReservationService {
       productReservationRepository.save(productReservation);
       // Update quantities in batch
       batch = updateQuantities(lineQuantity, batch);
-
       batchRepository.save(batch);
     }
     reservation.setTotalPrice(totalPrice);
     reservationRepository.save(reservation);
   }
 
-  private Batch checkAvailableQuantity(Batch batch) {
-    if (batch.getAvailableQuantity() == 0) {
-      BatchStatus newStatus = batchService.getStatus("sold_out");
-      batch.setStatus(newStatus);
-    }
-    return batch;
-  }
+
 
   private Batch updateQuantities(int quantity, Batch batch) {
     int updatedReservedQ = batch.getReservedQuantity() + quantity;
@@ -119,7 +100,7 @@ public class ReservationService {
     int updatedAvailableQ = batch.getAvailableQuantity() - quantity;
     batch.setAvailableQuantity(updatedAvailableQ);
     //Check if sold out
-    batch = checkAvailableQuantity(batch);
+    batch = batchService.checkAvailableQuantity(batch);
     return batch;
   }
 
@@ -156,7 +137,6 @@ public class ReservationService {
     return batchRepository.findById(id)
         .orElseThrow(() -> {
           reservationRepository.delete(reservation);
-          //TODO CHANGE FOR ITERATION 3
           return new ResourceNotFoundException();
         });
   }
@@ -165,16 +145,11 @@ public class ReservationService {
 
     if (quantity > batch.getAvailableQuantity()) {
       return -1;
-      //throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant.");
     }
 
     return quantity;
   }
 
-  private boolean checkIfBatchInSale(Batch batch) {
-    // reservationRepository.delete(reservation);
-    return "available".equals(batch.getStatus().getStatus());
-  }
 
   private ProductReservation createProductReservation(
       Batch batch,
@@ -281,7 +256,7 @@ public class ReservationService {
    * @param id id of the reservation
    * @param customer customer making the request
    */
-  public void cancelOneReservation(Long id, User customer) {
+  public void cancelMyReservation(Long id, User customer) {
     Reservation r = reservationRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException());
 
@@ -291,7 +266,12 @@ public class ReservationService {
     if (!"created".equals(r.getStatus().getStatus())) {
       throw new InvalidStatusException();
     }
-    ReservationStatus status = getReservationStatus("canceled");
+
+    cancelOrAbandonOneReservation(r, "canceled");
+  }
+
+  private void cancelOrAbandonOneReservation(Reservation r, String newStatus) {
+    ReservationStatus status = getReservationStatus(newStatus);
     r.setStatus(status);
 
     List<ProductReservation> productReservations =
@@ -306,5 +286,62 @@ public class ReservationService {
       batchRepository.save(b);
     });
     reservationRepository.save(r);
+  }
+
+
+  /**
+   * Marks a reservation as abandoned.
+   *
+   * @param resId said reservation
+   */
+  public void abandonReservation(Long resId) {
+    Reservation r = reservationRepository.findById(resId)
+        .orElseThrow(() -> new ResourceNotFoundException());
+    cancelOrAbandonOneReservation(r, "abandoned");
+  }
+
+  /**
+   * Marks a reservation as retrieved.
+   *
+   * @param resId reservation id
+   */
+  public void markReservationAsRetrieved(Long resId) {
+    Reservation r = reservationRepository.findById(resId)
+        .orElseThrow(() -> new ResourceNotFoundException());
+
+    String rawStatus = r.getStatus().getStatus();
+
+    if (!"created".equals(rawStatus)) {
+      throw new InvalidStatusException("La réservation ne peut pas être marquée comme récupérée.");
+    }
+
+    completeReservation(r);
+  }
+
+  private void completeReservation(Reservation reservation) {
+    // Save the sale
+    Sale sale = saleService.initiateSale();
+    // Get the products of the reservation
+    List<ProductReservation> products =
+        productReservationRepository.findAllByReservation(reservation);
+
+    if (products.isEmpty()) {
+      throw new ResourceNotFoundException("Aucun produit trouvé");
+    }
+
+    for (ProductReservation pr : products) {
+      saleService.createSaleLine(pr.getBatch(), sale, pr.getQuantity(), pr.getPrice());
+      // Update batch quantities
+      Batch b = pr.getBatch();
+      b.setReservedQuantity(b.getReservedQuantity() - pr.getQuantity());
+      b.setSoldQuantity(b.getSoldQuantity() + pr.getQuantity());
+      batchRepository.save(b);
+    }
+
+    // Update the reservation status
+    reservation.setStatus(getReservationStatus("retrieved"));
+    reservationRepository.save(reservation);
+    // Save the sale total price
+    saleService.saveSale(reservation.getTotalPrice(), sale);
   }
 }

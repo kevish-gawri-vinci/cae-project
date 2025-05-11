@@ -299,6 +299,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ batch }) => {
                 </Box>
               </Box>
             </Modal>
+          ) : batch.status === 'refused' || batch.status === 'sold_out' ? (
+            <></>
           ) : (
             <Button
               sx={{

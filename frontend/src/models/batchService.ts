@@ -1,3 +1,4 @@
+import { SaleLine } from '../types/basketTypes';
 import { BatchProposal, batchestatus } from '../types/batchTypes';
 
 const API_BASE_URL = '/api/batches';
@@ -270,5 +271,63 @@ export const deliveredBatchesService = async (id: number, token: string) => {
   } catch (error) {
     console.error('Erreur lors de la récupération des lots:', error);
     throw error;
+  }
+};
+
+export const fetchAllTimeSalesForOneProduct = async (
+  token: string,
+  productId: number,
+) => {
+  const response = await fetch(`${API_BASE_URL_PRODUCT}/${productId}/sales`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`${await response.text}`);
+  }
+  const data = await response.json();
+  return data;
+};
+
+export const fetchYearSalesForOneProduct = async (
+  token: string,
+  productId: number,
+  year: number,
+) => {
+  const param = `year=${encodeURIComponent(year)}`;
+  const response = await fetch(
+    `${API_BASE_URL_PRODUCT}/${productId}/sales?${param}`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`${await response.text}`);
+  }
+  const data = await response.json();
+  return data;
+};
+
+export const postCreateSale = async (token: string, saleLines: SaleLine[]) => {
+  const response = await fetch(`/api/sales/`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(saleLines),
+  });
+
+  if (!response.ok) {
+    throw new Error(`${await response.text}`);
   }
 };

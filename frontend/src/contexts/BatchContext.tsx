@@ -14,13 +14,18 @@ import {
   getProposedBatchesService,
   getAcceptedBatchesService,
   deliveredBatchesService,
+  fetchAllTimeSalesForOneProduct,
+  fetchYearSalesForOneProduct,
+  postCreateSale,
 } from '../models/batchService';
 
 import {
   BatchProposal,
   BatchContextType,
   batchestatus,
+  ProductSales,
 } from '../types/batchTypes';
+import { SaleLine } from '../types/basketTypes';
 
 const defaultBatchContext: BatchContextType = {
   createbatch: () => {},
@@ -34,6 +39,8 @@ const defaultBatchContext: BatchContextType = {
   getProposedBatches: async () => Promise.resolve([]),
   getAcceptedBatches: async () => Promise.resolve([]),
   deliveredBatch: async () => {},
+  getSales: async () => Promise.resolve(undefined),
+  finalizeSale: async () => {},
 };
 
 const BatchContext = createContext<BatchContextType>(defaultBatchContext);
@@ -222,6 +229,44 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const getSales = async (
+    productId: number | undefined,
+    year: number | undefined,
+  ) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (
+      authenticatedUser.role != 'manager' &&
+      authenticatedUser.role != 'volunteer'
+    ) {
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    }
+    const token = authenticatedUser.token;
+    let sales: ProductSales | undefined = undefined;
+    if (productId) {
+      if (year) {
+        sales = await fetchYearSalesForOneProduct(token, productId, year);
+      } else {
+        sales = await fetchAllTimeSalesForOneProduct(token, productId);
+      }
+    }
+    if (!sales) {
+      throw new Error();
+    }
+    return sales;
+  };
+
+  const finalizeSale = async (saleLines: SaleLine[]) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    const token = authenticatedUser.token;
+    try {
+      await postCreateSale(token, saleLines);
+    } catch (error) {
+      throw new Error();
+    }
+  };
+
   const myContext: BatchContextType = {
     createbatch,
     fetchProductsByName,
@@ -234,6 +279,8 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     refuseOrAcceptBatch,
     getAcceptedBatches,
     deliveredBatch,
+    getSales,
+    finalizeSale,
   };
 
   return (

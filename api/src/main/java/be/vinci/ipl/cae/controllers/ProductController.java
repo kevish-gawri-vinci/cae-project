@@ -1,14 +1,19 @@
 package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.ProductDto;
+import be.vinci.ipl.cae.models.dtos.ProductSale;
 import be.vinci.ipl.cae.services.ProductService;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 
 /**
@@ -56,10 +61,32 @@ public class ProductController {
    * @return the product
    */
   @GetMapping("/search")
-  @PreAuthorize("hasRole('ROLE_PRODUCER')")
-  // REFACTORED
+  @PreAuthorize("hasAnyRole('ROLE_PRODUCER', 'ROLE_MANAGER')")
   public List<ProductDto> getProductByName(@NotBlank @RequestParam(required = true) String name) {
     return productService.searchProductsByName(name);
+  }
+
+  /**
+   * Fetches the sales in the year (if present) or all time.
+   *
+   * @param id id of the product
+   * @param year filter parameter of year, optionnal
+   * @return product sale object containing sales by months.
+   */
+  @GetMapping("/{id}/sales")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public ProductSale getSalesForProduct(
+      @NotNull @PathVariable Long id,
+      @RequestParam(required = false, defaultValue = "0") int year
+  ) {
+    int currentYear = java.time.Year.now().getValue();
+    if (year > 2020 && year <= currentYear) {
+      return productService.getSalesForProductAndYear(id, year);
+    } else if (year == 0) {
+      return productService.getSalesForProductAllTime(id);
+    } else {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    }
   }
 }
 
