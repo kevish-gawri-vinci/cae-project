@@ -88,7 +88,6 @@ public class ProductController {
    * @return list of types (strings)
    */
   @GetMapping("/types")
-  @PreAuthorize("hasAnyRole('ROLE_PRODUCER', 'ROLE_MANAGER')")
   public List<ProductType> getTypes() {
     return productService.getAllProductTypes();
   }
