@@ -50,6 +50,7 @@ VALUES (3, 3);
 INSERT INTO producers(user_id, company)
 VALUES (2, 'Terroir & Cie');
 
+ 
 
 -- Insert products
 INSERT INTO products(description, name, type, unit)
@@ -62,7 +63,6 @@ VALUES
 ('Variété à chair jaune, ferme et très savoureuse', 'Pommes de terre Nicolas', 'vegetable', 'kg'),
 ('Se vend à la pièce, 500gr', 'Brocoli', 'vegetable', 'pc'),
 ('Texture craquante et goût prononcé', 'Chou-fleur d Erfurt Boule de Neige', 'vegetable', 'pc'),
-('Chou-fleur de couleur orange', 'Chou-fleur Cheddar', 'vegetable', 'pc'),
 ('Chou-fleur à la surprenante couleur violette', 'Chou-fleur Violet de Sicile', 'vegetable', 'pc'),
 
 
@@ -70,10 +70,8 @@ VALUES
 ( 'Lait entier de ferme', 'Lait entier', 'dairy', 'l'),
 ( 'Yaourt nature brassé', 'Yaourt nature', 'dairy', 'pc'),
 ( 'Fromage de chèvre affiné', 'Fromage de chèvre', 'dairy', 'kg'),
-('Fromage à pâte molle à croûte lavée, obtenu à partir de lait de vache cru ou pasteurisé
-', 'Fromage de Herve', 'dairy', 'pc'),
-('Fromage produit à base de lait cru. La croûte blanche est saupoudrée de charbon végétal salé et la pâte est onctueuse. Se vend par pièces de 100gr
-', 'Fromage de chèvre le Charpeau', 'dairy', 'pc'),
+('Fromage à pâte molle à croûte lavée, obtenu à partir de lait de vache cru ou pasteurisé', 'Fromage de Herve', 'dairy', 'pc'),
+('Fromage produit à base de lait cru. La croûte blanche est saupoudrée de charbon végétal salé et la pâte est onctueuse. Se vend par pièces de 100gr', 'Fromage de chèvre le Charpeau', 'dairy', 'pc'),
 
 -- Fruits
 ('Pommes rouges croquantes', 'Pommes rouges', 'fruit', 'kg'),
@@ -190,3 +188,55 @@ VALUES
 INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
 VALUES
     (6, 9, 4, 3.6);
+
+INSERT INTO users(address, email, first_name, inscription_date, last_name, password, phone_number, title, role)
+VALUES
+    ('Rue de roger 13, 4000 Liège', 'roger.maerckx@prod1.com', 'Roger', '2025-04-03', 'Maerckx', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'producer'),
+    ('Rue de amandine 13, 4000 Liège', 'amandine.tasset@prod1.com', 'Amandine', '2025-04-03', 'Tasset', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'producer'),
+    ('Rue de manuel 13, 4000 Liège', 'manu.dubois@prod1.com', 'Manu', '2025-04-03', 'Dubois', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'manager'),
+    ('Rue de suzanne 13, 4000 Liège', 'suzanne.droity@prod1.com', 'Suzanne', '2025-04-03', 'Droity', '$2a$12$yzBgPzeKg9vbyy7dKb/yo.KmvIDQYTvKW8lm1UNvQiAbX3i/GqVny', '+32456987563', 'none', 'customer');
+
+INSERT INTO producers(user_id, company)
+VALUES
+    (5, 'Ferme bel air'),
+    (6, 'Coop local');
+
+INSERT INTO managers(user_id, created_by)
+VALUES
+    (7, 3);
+
+INSERT INTO products(description, name, type, unit)
+VALUES
+    ('Excellente laitue de printemps, d’été et d’automne verte clair, pommée, ondulée et croquante', 'Laitue blonde de Paris', 'vegetable', 'pc'),
+    ('Courgette ventrue à peau vert très pâle', 'Courgette blanche d Egypte', 'vegetable', 'kg' ),
+    ('Carottes à la saveur sucrée, de couleur pourpre violet dont la chair est orangée', 'Carottes Cosmic Purple', 'vegetable', 'kg'),
+    ('Texture onctueuse cristallisée, arômes rappellent la richesse florale des prairies printanières', 'Miel de Pissenlit BIO 250gr', 'other', 'pc'),
+    ('Cerise de couleur jaune marbrée de rouge, ferme et croquante', 'Cerise Napoléon', 'fruit', 'kg');
+    
+
+INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
+VALUES
+    (10, 5, 1, 'available', 0.73, '2025-04-10', '2025-04-15', 40, 17, 10),
+    (11, 5, 2, 'available', 3.75, '2025-04-12', '2025-04-17', 185, 95,20 ),
+    (12, 5, 1, 'sold_out', 3.22, '2025-04-15', '2025-04-20', 0, 185, 0),
+    (13, 5, 2, 'available', 11.9, '2025-04-18', '2025-04-22', 6, 0, 2),
+    (14, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0);
+
+INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
+VALUES
+    (8, 'created', '2025-05-13', '2025-04-22', 24.83),
+    (8, 'created', '2025-05-13', '2025-04-21', 15.00),
+    (8, 'retrieved', '2025-05-06', '2025-04-20', 10.00),
+    (8, 'abandoned', '2025-04-29', '2025-04-19', 5.00),
+    (8, 'canceled', '2025-04-28', '2025-05-20', 0.00);
+
+INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
+VALUES
+    (7, 10, 3, 0.73),
+    (7, 13, 2, 11.9),
+    (8, 11, 4, 3.75),
+    (9, 10, 2, 0.73),
+    (9, 11, 1, 3.75),
+    (9, 13, 1, 11.9),
+    (10, 13, 1, 5.00);
+
