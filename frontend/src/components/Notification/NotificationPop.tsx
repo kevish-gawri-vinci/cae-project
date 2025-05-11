@@ -62,6 +62,7 @@ const NotificationPop = () => {
 
   const handleOpenNotification = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
+    setNotificationLength(0);
   };
   const handleCloseNotification = () => {
     setAnchorEl(null);
