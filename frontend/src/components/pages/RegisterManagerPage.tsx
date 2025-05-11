@@ -117,7 +117,6 @@ const RegisterManagerPage = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log('handleSubmit appelé');
     setError(false);
 
     const newErrorFields: { [key: string]: boolean } = {};
@@ -160,7 +159,6 @@ const RegisterManagerPage = () => {
       address,
     };
 
-    console.log('Utilisateur enregistré:', userData);
     try {
       if (!authenticatedUser?.token) {
         throw new Error('User token is missing.');
@@ -171,7 +169,6 @@ const RegisterManagerPage = () => {
         navigate('/');
       }, 2000);
     } catch (error) {
-      console.error("Erreur lors de l'inscription :", error);
       setError(true);
       setErrorMessage(String(error));
     }

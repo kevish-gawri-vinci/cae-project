@@ -46,7 +46,6 @@ const LoginPage = () => {
         navigate('/');
       }
     } catch (err) {
-      console.error('LoginPage::error: ', err);
       if (err instanceof Error) {
         setError('Une erreur est survenue. Veuillez réessayer.');
         setPassword('');

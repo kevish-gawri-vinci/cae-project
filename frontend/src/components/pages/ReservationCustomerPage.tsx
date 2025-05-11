@@ -88,7 +88,6 @@ export const ReservatiosCustomerPage = () => {
 
         setReservations(sortedReservations);
       } catch (err) {
-        console.error('Erreur:', err);
         setError(
           err instanceof Error ? err.message : 'Une erreur est survenue',
         );
@@ -140,7 +139,6 @@ export const ReservatiosCustomerPage = () => {
       );
       showSuccessMessage('La réservation a bien été annulée');
     } catch (err) {
-      console.error("Erreur lors de l'annulation:", err);
       setError(
         err instanceof Error ? err.message : "Erreur lors de l'annulation",
       );

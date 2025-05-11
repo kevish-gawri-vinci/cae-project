@@ -71,6 +71,7 @@ interface BatchContextType {
   getMybatches: (filtre: batchestatus) => Promise<ProducerBatch[] | []>;
   getAllImages: (name: string) => Promise<string[] | []>;
   uploadNewImage: (name: number, file: File) => Promise<void>;
+  removeFromSale: (batchId: number, quantity: number) => Promise<void>;
   updateImage: (name: number, pictureUrl: string) => void;
   getAllbatches: () => Promise<Batch[] | []>;
   refuseOrAcceptBatch: (

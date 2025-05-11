@@ -19,31 +19,25 @@ export const refreshTokenService = async (token: string) => {
 };
 
 export const registerUserService = async (newUser: User) => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/register`, {
-      method: 'POST',
-      body: JSON.stringify(newUser),
-      headers: { 'Content-Type': 'application/json' },
-    });
+  const response = await fetch(`${API_BASE_URL}/register`, {
+    method: 'POST',
+    body: JSON.stringify(newUser),
+    headers: { 'Content-Type': 'application/json' },
+  });
 
-    if (!response.ok) {
-      if (response.status == 409) {
-        throw new Error(
-          `${response.status} : Un compte avec cette adresse email existe déjà`,
-        );
-      }
-      throw new Error(`${response.status} : ${response.statusText}`);
+  if (!response.ok) {
+    if (response.status == 409) {
+      throw new Error(
+        `${response.status} : Un compte avec cette adresse email existe déjà`,
+      );
     }
-  } catch (err) {
-    console.error('registerUser::error:', err);
-    throw err;
+    throw new Error(`${response.status} : ${response.statusText}`);
   }
 };
 
 export const loginUserService = async (
   user: User,
 ): Promise<AuthenticatedUser> => {
-  console.log('loginUser utilisé');
 
   const response = await fetch(`${API_BASE_URL}/login`, {
     method: 'POST',
@@ -52,8 +46,6 @@ export const loginUserService = async (
   });
 
   if (!response.ok) {
-    const errorMessage = await response.text();
-    console.error('loginUser::errorMessage:', errorMessage);
     throw new Error(
       response.status === 404
         ? 'Utilisateur non trouvé'
@@ -71,21 +63,16 @@ export const changePasswordService = async (
   newPassword: string,
   token: string,
 ) => {
-  try {
-    const response = await fetch(`${apiBaseUrlUsers}/change-password`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
+  const response = await fetch(`${apiBaseUrlUsers}/change-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
 
-    if (!response.ok) throw new Error(await response.text());
-  } catch (error) {
-    console.error('Erreur lors du changement de mot de passe:', error);
-    throw error;
-  }
+  if (!response.ok) throw new Error(await response.text());
 };
 
 export const getProfileService = async (token: string): Promise<Profile> => {
@@ -96,7 +83,6 @@ export const getProfileService = async (token: string): Promise<Profile> => {
       Authorization: `Bearer ${token}`,
     },
   });
-  console.log(response);
   if (!response.ok) throw new Error(await response.text());
 
   const profile = await response.json();

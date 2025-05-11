@@ -37,7 +37,6 @@ const ReceptionBatchPage = () => {
           : 'Lot livré avec succès !',
       );
     } catch (error) {
-      console.error('Error delivering batch:', error);
       setError((prev) => ({
         ...prev,
         [id]: 'Erreur lors de la livraison du lot. Veuillez réessayer.',

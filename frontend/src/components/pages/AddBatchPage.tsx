@@ -142,7 +142,6 @@ const AddProductBatch = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log('Données du lot de produit :', formData);
     const reqBody: BatchProposal = {
       product: {
         name: formData.productName,
@@ -247,7 +246,6 @@ const AddProductBatch = () => {
                     const response = await fetchProductsByName(
                       formData.productName,
                     );
-                    console.log(products);
                     setProducts(response);
                     if (products[0].name === newInputValue) {
                       setIsProductFieldsDisabled(true);
@@ -273,7 +271,6 @@ const AddProductBatch = () => {
                       }
                     | null,
                 ) => {
-                  console.log(value);
                   if (typeof value === 'string') {
                     setFormData((prev) => ({
                       ...prev,

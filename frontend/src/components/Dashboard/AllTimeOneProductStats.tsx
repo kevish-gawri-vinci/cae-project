@@ -27,7 +27,6 @@ const AllTimeOneProductStats: React.FC<AllTimeOneProductStatsProps> = ({
     const checkIfOneYear = monthlySales?.find(
       (ms) => ms.year != monthlySales[0].year,
     );
-    console.log('Check if One year ' + checkIfOneYear);
     if (!checkIfOneYear) {
       setHasOneYearResults(true);
       return;

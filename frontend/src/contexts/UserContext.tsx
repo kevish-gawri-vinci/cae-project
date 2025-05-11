@@ -47,10 +47,8 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const storedUser = localStorage.getItem('authenticatedUser');
     if (!storedUser) {
-      console.log('UserContextProvider::no user found in localStorage');
       const storedUserSession = sessionStorage.getItem('authenticatedUser');
       if (!storedUserSession) {
-        console.log('UserContextProvider::no user found in sessionStorage');
         setIsReady(true);
         return;
       }
@@ -83,19 +81,14 @@ const UserContextProvider = ({ children }: { children: ReactNode }) => {
     user: User,
     rememberMe: boolean,
   ): Promise<AuthenticatedUser> => {
-    try {
-      const authenticatedUser = await loginUserService(user);
-      if (!authenticatedUser) {
-        throw new Error('Utilisateur non trouvé');
-      }
-      setAuthenticatedUser(authenticatedUser);
-      storeAuthenticatedUser(authenticatedUser, rememberMe);
-      localStorage.removeItem('basket');
-      return authenticatedUser;
-    } catch (err) {
-      console.error('loginUser::error:', err);
-      throw err;
+    const authenticatedUser = await loginUserService(user);
+    if (!authenticatedUser) {
+      throw new Error('Utilisateur non trouvé');
     }
+    setAuthenticatedUser(authenticatedUser);
+    storeAuthenticatedUser(authenticatedUser, rememberMe);
+    localStorage.removeItem('basket');
+    return authenticatedUser;
   };
 
   const changePassword = async (

@@ -31,7 +31,6 @@ const OneProduit: React.FC<OneProduitProps> = ({ batch }) => {
   }, [basket, batch.id]);
 
   if (!batch) {
-    console.warn('Données batch invalides :', batch);
     return <Typography variant="body1">Produit non disponible</Typography>;
   }
 

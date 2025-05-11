@@ -394,7 +394,6 @@ public class BatchService {
    * @param newUrl url of the new photo.
    * @param requester producer making the request.
    */
-  //Todo change exceptions for iteration 3
   public void updatePhotoWithExistingOne(Long batchId, String newUrl, User requester) {
     Batch batch = getBatchByIdIfExists(batchId);
     checkIfProducerIsOwner(batch, requester);
@@ -434,23 +433,44 @@ public class BatchService {
 
   private void checkIfProducerIsOwner(Batch batch, User producer) {
     if (!batch.getProducer().getId().equals(producer.getId())) {
-      //TODO UPDATE FOR ITERATION 3
       throw new UnauthorizedActionException();
     }
   }
 
   private void checkIfIsValidBatchStatus(Batch batch) {
     String status = batch.getStatus().getStatus();
-    //TODO UPDATE FOR ITERATION 3
     if ("refused".equals(status) || "sold_out".equals(status)) {
       throw new InvalidStatusException();
     }
   }
 
   private Batch getBatchByIdIfExists(Long batchId) {
-    //TODO UPDATE FOR ITERATION 3
     return batchRepository.findById(batchId)
         .orElseThrow(() -> new ResourceNotFoundException());
   }
 
+  /**
+   * Removes stock from a batch if the user has the proper role.
+   *
+   * <p>This operation fails if the quantity is invalid or the batch is not found.
+   *
+   * @param batchId the ID of the batch
+   * @param quantity the quantity to remove
+   */
+  public void removeFromStock(Long batchId, int quantity) {
+    System.out.println("🔍 Tentative de récupération du batch ID = " + batchId);
+    Batch batch = getBatchByIdIfExists(batchId);
+
+    if (quantity > batch.getAvailableQuantity()) {
+      throw new InvalidStatusException("Quantité invalide");
+    }
+    int quantiteRestante  = batch.getAvailableQuantity() - quantity;
+
+    if (quantiteRestante  <= 0) {
+      batch.setStatus(getStatus("sold_out"));
+    }
+
+    batch.setAvailableQuantity(quantiteRestante);
+    batchRepository.save(batch);
+  }
 }
