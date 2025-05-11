@@ -7,6 +7,11 @@ import {
   TextField,
   Typography,
   Stack,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  SelectChangeEvent,
 } from '@mui/material';
 import { UserContextType } from '../../types/types';
 import { UserContext } from '../../contexts/UserContext';
@@ -80,6 +85,13 @@ const RegisterPage = () => {
 
   const handleConfirmPassword = (e: ChangeEvent<HTMLInputElement>) => {
     setConfirmPassword(e.target.value);
+  };
+
+  const handleSelectChange = (e: SelectChangeEvent<string>) => {
+    const { name, value } = e.target;
+    if (name) {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -177,15 +189,22 @@ const RegisterPage = () => {
         <form onSubmit={handleSubmit}>
           <Stack spacing={1.5}>
             {/* Civilité */}
-            <TextField
-              fullWidth
-              label="Civilité"
-              color="secondary"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              error={errorFields.title}
-            />
+            <FormControl fullWidth color="secondary" error={errorFields.title}>
+              <InputLabel id="title-label">Civilité</InputLabel>
+              <Select
+                labelId="title-label"
+                id="title"
+                name="title"
+                value={formData.title}
+                label="Civilité"
+                data-testid="title"
+                onChange={handleSelectChange}
+              >
+                <MenuItem value="Monsieur">Monsieur</MenuItem>
+                <MenuItem value="Madame">Madame</MenuItem>
+                <MenuItem value="Autre">Autre</MenuItem>
+              </Select>
+            </FormControl>
             <Stack direction="row" spacing={1.5}>
               {/* Nom */}
               <TextField
@@ -327,7 +346,7 @@ const RegisterPage = () => {
 
             {/* Informations sur les critères de mot de passe */}
             <Typography variant="caption" color="text.secondary">
-              Le mot de passe doit contenir au moins 8 caractères, une
+              Votre mot de passe doit contenir au moins 8 caractères dont une
               majuscule, une minuscule, un chiffre et un caractère spécial.
             </Typography>
 
@@ -352,6 +371,8 @@ const RegisterPage = () => {
           </Stack>
         </form>
       </Box>
+      <br />
+      <br />
     </>
   );
 };

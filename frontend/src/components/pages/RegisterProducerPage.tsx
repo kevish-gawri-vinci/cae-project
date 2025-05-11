@@ -7,6 +7,11 @@ import {
   TextField,
   Typography,
   Stack,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  SelectChangeEvent,
 } from '@mui/material';
 import './index.css';
 import { UserContext } from '../../contexts/UserContext';
@@ -88,6 +93,13 @@ const RegisterProducerPage = () => {
 
   const handleConfirmPassword = (e: ChangeEvent<HTMLInputElement>) => {
     setConfirmPassword(e.target.value);
+  };
+
+  const handleSelectChange = (e: SelectChangeEvent<string>) => {
+    const { name, value } = e.target;
+    if (name) {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -196,15 +208,26 @@ const RegisterProducerPage = () => {
           <Stack spacing={1.5}>
             {/* Civilité */}
             <Stack direction="row" spacing={1.5}>
-              <TextField
+              <FormControl
                 fullWidth
-                label="Civilité"
                 color="secondary"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
                 error={errorFields.title}
-              />
+              >
+                <InputLabel id="title-label">Civilité</InputLabel>
+                <Select
+                  labelId="title-label"
+                  id="title"
+                  name="title"
+                  value={formData.title}
+                  data-testid="title"
+                  label="Civilité"
+                  onChange={handleSelectChange}
+                >
+                  <MenuItem value="Monsieur">Monsieur</MenuItem>
+                  <MenuItem value="Madame">Madame</MenuItem>
+                  <MenuItem value="Autre">Autre</MenuItem>
+                </Select>
+              </FormControl>
               <TextField
                 fullWidth
                 label="Nom de l'entreprise"

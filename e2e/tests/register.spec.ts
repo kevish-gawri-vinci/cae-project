@@ -22,7 +22,7 @@ test.describe("Register", () => {
     test.setTimeout(90000);
     // Generate dynamic user data before each test
     userData = {
-      title: faker.helpers.arrayElement(["Monsieur", "Madame"]),
+      title: faker.helpers.arrayElement(["Monsieur", "Madame","Autre"]),
       lastName: faker.person.lastName(),
       firstName: faker.person.firstName(),
       street: faker.location.streetAddress(),

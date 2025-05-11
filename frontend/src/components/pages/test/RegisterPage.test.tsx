@@ -3,6 +3,7 @@ import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
 import RegisterPage from '../RegisterPage';
 import { UserContext } from '../../../contexts/UserContext';
+import userEvent from '@testing-library/user-event';
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -49,53 +50,22 @@ describe('RegisterPage', () => {
     const numberInput = screen.getByPlaceholderText(/^Numéro$/i);
     const zipCodeInput = screen.getByPlaceholderText(/^Code Postal$/i);
     const cityInput = screen.getByPlaceholderText(/^Ville$/i);
-    const countryInput = screen.getByPlaceholderText(/^Pays$/i);
 
     fireEvent.click(screen.getByRole('button', { name: /Créer le compte/i }));
 
     await waitFor(() => {
-      expect(nameInput).not.toBeNull();
-      expect(nameInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(lastNameInput).not.toBeNull();
-      expect(lastNameInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(titleInput).not.toBeNull();
-      expect(titleInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(emailInput).not.toBeNull();
-      expect(emailInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(passwordInput).not.toBeNull();
-      expect(passwordInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(confirmPasswordInput).not.toBeNull();
-      expect(confirmPasswordInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(streetInput).not.toBeNull();
-      expect(streetInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(zipCodeInput).not.toBeNull();
-      expect(zipCodeInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(cityInput).not.toBeNull();
-      expect(cityInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(countryInput).not.toBeNull();
-      expect(countryInput.classList.contains('Mui-error')).toBe(false);
-    });
-    await waitFor(() => {
-      expect(numberInput).not.toBeNull();
-      expect(numberInput.classList.contains('Mui-error')).toBe(false);
+      expect(nameInput.getAttribute('aria-invalid')).to.equal('true');
+      expect(lastNameInput.getAttribute('aria-invalid')).to.equal('true');
+      expect(titleInput.getAttribute('aria-invalid')).to.equal('true');
+      expect(emailInput.getAttribute('aria-invalid')).to.equal('true');
+      expect(passwordInput.getAttribute('aria-invalid')).to.equal('true');
+      expect(confirmPasswordInput.getAttribute('aria-invalid')).to.equal(
+        'true',
+      );
+      expect(streetInput.getAttribute('aria-invalid')).to.equal('true');
+      expect(numberInput.getAttribute('aria-invalid')).to.equal('true');
+      expect(zipCodeInput.getAttribute('aria-invalid')).to.equal('true');
+      expect(cityInput.getAttribute('aria-invalid')).to.equal('true');
     });
   });
 
@@ -272,9 +242,9 @@ describe('RegisterPage', () => {
         </MemoryRouter>,
       );
 
-      fireEvent.change(screen.getByLabelText(/^Civilité$/i), {
-        target: { value: 'Monsieur' },
-      });
+      const user = userEvent.setup();
+      await user.click(screen.getByLabelText(/^Civilité$/i));
+      await user.click(screen.getByRole('option', { name: 'Monsieur' }));
       fireEvent.change(screen.getByLabelText(/^Nom$/i), {
         target: { value: 'Doe' },
       });
