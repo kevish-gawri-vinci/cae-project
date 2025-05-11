@@ -44,8 +44,7 @@ const defaultDate = dayjs().add(3, 'day').startOf('day');
 const AddProductBatch = () => {
   const { fetchProductsByName, createbatch } =
     useContext<BatchContextType>(BatchContext);
-  const { isReady, authenticatedUser } =
-    useContext<UserContextType>(UserContext);
+  const { isReady } = useContext<UserContextType>(UserContext);
   const { showSuccessMessage } = useContext(AlertContext);
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
@@ -71,7 +70,9 @@ const AddProductBatch = () => {
       try {
         const response = await fetch('/api/products/types');
         if (!response.ok) {
-          throw new Error('Erreur lors de la récupération des types de produits');
+          throw new Error(
+            'Erreur lors de la récupération des types de produits',
+          );
         }
         const data = await response.json();
         setProductTypes(data);

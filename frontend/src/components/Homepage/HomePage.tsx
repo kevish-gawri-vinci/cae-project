@@ -33,7 +33,7 @@ const HomePage = () => {
   const [recentBatchs, setRecentBatches] = useState<Batch[]>([]);
   const [productTypes, setProductTypes] = useState<ProductType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(''); // Correction ici
 
   useEffect(() => {
     const fetchProductTypes = async () => {
@@ -92,6 +92,17 @@ const HomePage = () => {
         }}
       >
         <CircularProgress />
+      </Container>
+    );
+  }
+
+  // Afficher l'erreur si elle existe
+  if (error) {
+    return (
+      <Container>
+        <Typography color="error" variant="h6" align="center" sx={{ my: 4 }}>
+          {error}
+        </Typography>
       </Container>
     );
   }
