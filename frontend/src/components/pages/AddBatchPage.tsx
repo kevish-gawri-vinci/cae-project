@@ -44,7 +44,8 @@ const defaultDate = dayjs().add(3, 'day').startOf('day');
 const AddProductBatch = () => {
   const { fetchProductsByName, createbatch } =
     useContext<BatchContextType>(BatchContext);
-  const { isReady } = useContext<UserContextType>(UserContext);
+  const { isReady, authenticatedUser } =
+    useContext<UserContextType>(UserContext);
   const { showSuccessMessage } = useContext(AlertContext);
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
@@ -70,9 +71,7 @@ const AddProductBatch = () => {
       try {
         const response = await fetch('/api/products/types');
         if (!response.ok) {
-          throw new Error(
-            'Erreur lors de la récupération des types de produits',
-          );
+          throw new Error('Erreur lors de la récupération des types de produits');
         }
         const data = await response.json();
         setProductTypes(data);
@@ -152,6 +151,7 @@ const AddProductBatch = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    console.log('Données du lot de produit :', formData);
     const reqBody: BatchProposal = {
       product: {
         name: formData.productName,
@@ -178,12 +178,6 @@ const AddProductBatch = () => {
       setError('Champs invalides');
       return;
     }
-
-    if (formData.description.length > 120) {
-      setError('La description ne peut pas dépasser 120 caractères.');
-      return;
-    }
-
     try {
       await createbatch(reqBody);
       setError('');
@@ -221,7 +215,6 @@ const AddProductBatch = () => {
           boxShadow: 2,
           borderRadius: 2,
           borderColor: 'black',
-          marginBottom: 3,
         }}
       >
         <Typography variant="h5" fontWeight="bold" gutterBottom align="center">
@@ -238,9 +231,7 @@ const AddProductBatch = () => {
                   ...FieldStyle,
                 }}
                 freeSolo
-                renderInput={(product) => (
-                  <TextField label="Nom du produit" {...product} />
-                )}
+                renderInput={(product) => <TextField {...product} />}
                 getOptionLabel={(option) => {
                   return typeof option === 'string'
                     ? option
@@ -256,6 +247,7 @@ const AddProductBatch = () => {
                     const response = await fetchProductsByName(
                       formData.productName,
                     );
+                    console.log(products);
                     setProducts(response);
                     if (products[0].name === newInputValue) {
                       setIsProductFieldsDisabled(true);
@@ -281,6 +273,7 @@ const AddProductBatch = () => {
                       }
                     | null,
                 ) => {
+                  console.log(value);
                   if (typeof value === 'string') {
                     setFormData((prev) => ({
                       ...prev,
@@ -332,16 +325,7 @@ const AddProductBatch = () => {
                 cursor: isProductFieldsDisabled ? 'not-allowed' : 'default',
               }}
               disabled={isProductFieldsDisabled}
-              inputProps={{ maxLength: 120 }}
             />
-            <Typography
-              variant="caption"
-              color={
-                formData.description.length > 120 ? 'error' : 'textSecondary'
-              }
-            >
-              {formData.description.length} / 120 caractères
-            </Typography>
             {/* Unité et Date */}
             <FormControl fullWidth sx={{ ...FieldStyle }}>
               <InputLabel>Unité</InputLabel>
@@ -369,7 +353,7 @@ const AddProductBatch = () => {
               minDate={defaultDate}
               format="YYYY-MM-DD"
               shouldDisableDate={shouldDisableDate}
-              sx={{ marginTop: 2, width: 155 }}
+              sx={{ marginTop: 2, width: 150 }}
               slotProps={{
                 textField: {
                   fullWidth: true,
