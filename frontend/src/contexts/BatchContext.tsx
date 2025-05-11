@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useContext } from 'react';
-
+import { removeStockService } from '../models/batchService';
 import { UserContext } from './UserContext';
 import { UserContextType } from '../types/types';
 import {
@@ -16,6 +16,7 @@ import {
   deliveredBatchesService,
   fetchAllTimeSalesForOneProduct,
   fetchYearSalesForOneProduct,
+  postCreateSale,
 } from '../models/batchService';
 
 import {
@@ -24,6 +25,7 @@ import {
   batchestatus,
   ProductSales,
 } from '../types/batchTypes';
+import { SaleLine } from '../types/basketTypes';
 
 const defaultBatchContext: BatchContextType = {
   createbatch: () => {},
@@ -31,6 +33,7 @@ const defaultBatchContext: BatchContextType = {
   getMybatches: async () => Promise.resolve([]),
   getAllImages: () => Promise.resolve([]),
   uploadNewImage: async () => Promise.resolve(),
+  removeFromSale: async () => Promise.resolve(),
   updateImage: () => {},
   getAllbatches: async () => Promise.resolve([]),
   refuseOrAcceptBatch: async () => {},
@@ -38,6 +41,7 @@ const defaultBatchContext: BatchContextType = {
   getAcceptedBatches: async () => Promise.resolve([]),
   deliveredBatch: async () => {},
   getSales: async () => Promise.resolve(undefined),
+  finalizeSale: async () => {},
 };
 
 const BatchContext = createContext<BatchContextType>(defaultBatchContext);
@@ -56,7 +60,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
     try {
       await createbatcheservice(data, authenticatedUser.token);
-      // alert('Lot créé avec succès !'); // in success message context
     } catch (error) {
       throw new Error('Erreur lors de la création du lot. Veuillez réessayer.');
     }
@@ -69,7 +72,6 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       authenticatedUser.token,
     );
     if (!products) {
-      console.error('Erreur lors de la récupération des produits');
       return;
     }
     return products;
@@ -254,7 +256,29 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     return sales;
   };
 
+  const removeFromSale = async (batchId: number, quantity: number) => {
+    if (!authenticatedUser) {
+      throw new Error('Utilisateur non authentifié');
+    }
+    try {
+      await removeStockService(batchId, quantity, authenticatedUser.token);
+    } catch (error) {
+      throw new Error('Erreur lors du retrait de stock');
+    }
+  };
+
+  const finalizeSale = async (saleLines: SaleLine[]) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    const token = authenticatedUser.token;
+    try {
+      await postCreateSale(token, saleLines);
+    } catch (error) {
+      throw new Error();
+    }
+  };
+
   const myContext: BatchContextType = {
+    removeFromSale,
     createbatch,
     fetchProductsByName,
     getMybatches,
@@ -267,6 +291,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     getAcceptedBatches,
     deliveredBatch,
     getSales,
+    finalizeSale,
   };
 
   return (

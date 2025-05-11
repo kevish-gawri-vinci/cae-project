@@ -9,7 +9,6 @@ import be.vinci.ipl.cae.models.dtos.ProductInReservationDto;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.dtos.ReservationProductLine;
 import be.vinci.ipl.cae.models.entities.Batch;
-import be.vinci.ipl.cae.models.entities.BatchStatus;
 import be.vinci.ipl.cae.models.entities.ProductReservation;
 import be.vinci.ipl.cae.models.entities.ProductReservationId;
 import be.vinci.ipl.cae.models.entities.Reservation;
@@ -17,11 +16,8 @@ import be.vinci.ipl.cae.models.entities.ReservationStatus;
 import be.vinci.ipl.cae.models.entities.Sale;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.BatchRepository;
-import be.vinci.ipl.cae.repositories.BatchStatusRepository;
 import be.vinci.ipl.cae.repositories.ProductReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationRepository;
-import be.vinci.ipl.cae.repositories.ReservationStatusRepository;
-import be.vinci.ipl.cae.repositories.UserRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,9 +32,6 @@ public class ReservationService {
   private final ProductReservationRepository productReservationRepository;
   private final BatchRepository batchRepository;
   private final BatchService batchService;
-  private final UserRepository userRepository;
-  private final ReservationStatusRepository reservationStatusRepository;
-  private final BatchStatusRepository batchStatusRepository;
   private final SaleService saleService;
 
   /**
@@ -47,22 +40,15 @@ public class ReservationService {
    * @param reservationRepository        is the injected repository.
    * @param productReservationRepository is the injected repository.
    * @param batchRepository              is the injected repository.
-   * @param userRepository               is the injected repository.
-   * @param reservationStatusRepository  is the injected repository.
    */
   public ReservationService(ReservationRepository reservationRepository,
                             ProductReservationRepository productReservationRepository,
                             BatchRepository batchRepository, BatchService batchService,
-                            UserRepository userRepository,
-                            ReservationStatusRepository reservationStatusRepository,
-                            BatchStatusRepository batchStatusRepository, SaleService saleService) {
+                            SaleService saleService) {
     this.reservationRepository = reservationRepository;
     this.productReservationRepository = productReservationRepository;
     this.batchRepository = batchRepository;
     this.batchService = batchService;
-    this.userRepository = userRepository;
-    this.reservationStatusRepository = reservationStatusRepository;
-    this.batchStatusRepository = batchStatusRepository;
     this.saleService = saleService;
   }
 
@@ -80,7 +66,7 @@ public class ReservationService {
     for (ReservationProductLine product : products) {
       Batch batch = getBatchById(product.getId(), reservation);
       // Check if batch is in sale
-      if (!checkIfBatchInSale(batch)) {
+      if (!batchService.checkIfBatchInSale(batch)) {
         reservationRepository.delete(reservation);
         throw new InvalidStatusException();
       }
@@ -106,13 +92,44 @@ public class ReservationService {
     reservationRepository.save(reservation);
   }
 
-  private Batch checkAvailableQuantity(Batch batch) {
-    if (batch.getAvailableQuantity() == 0) {
-      BatchStatus newStatus = batchService.getStatus("sold_out");
-      batch.setStatus(newStatus);
-    }
-    return batch;
+  /**
+   * Gets all reservations of the customer in parameter.
+   *
+   * @param customer the customer user
+   * @return a list of objects containing the details of every reservation
+   */
+  public List<OneReservationDto> getReservations(User customer) {
+    List<Reservation> reservations = reservationRepository.findAllByCustomer(customer);
+    return buildReservationsList(reservations);
   }
+
+  /**
+   * get all reservations.
+   *
+   * @return list of object containing oneReservationDto
+   */
+  public List<OneReservationDto> getAllReservations() {
+    ReservationStatus status = getReservationStatus("created");
+    return buildReservationsList(reservationRepository.findAllByStatus(status));
+  }
+
+  /**
+   * Service method to get one reservation.
+   *
+   * @param reservationId id of the reservation
+   * @return List listing every product in the reservation
+   */
+  public List<ProductInReservationDto> getOneReservation(
+      Long reservationId
+  ) {
+    Reservation reservation = reservationRepository.findById(reservationId)
+        .orElseThrow(() -> new ResourceNotFoundException("La réservation n'existe pas"));
+
+    List<ProductReservation> productReservationList =
+        productReservationRepository.findAllByReservation(reservation);
+    return buildOneReservationDetailsList(productReservationList);
+  }
+
 
   private Batch updateQuantities(int quantity, Batch batch) {
     int updatedReservedQ = batch.getReservedQuantity() + quantity;
@@ -120,7 +137,7 @@ public class ReservationService {
     int updatedAvailableQ = batch.getAvailableQuantity() - quantity;
     batch.setAvailableQuantity(updatedAvailableQ);
     //Check if sold out
-    batch = checkAvailableQuantity(batch);
+    batch = batchService.checkAvailableQuantity(batch);
     return batch;
   }
 
@@ -170,10 +187,6 @@ public class ReservationService {
     return quantity;
   }
 
-  private boolean checkIfBatchInSale(Batch batch) {
-    // reservationRepository.delete(reservation);
-    return "available".equals(batch.getStatus().getStatus());
-  }
 
   private ProductReservation createProductReservation(
       Batch batch,
@@ -204,17 +217,6 @@ public class ReservationService {
     return id;
   }
 
-  /**
-   * Gets all reservations of the customer in parameter.
-   *
-   * @param customer the customer user
-   * @return a list of objects containing the details of every reservation
-   */
-  public List<OneReservationDto> getReservations(User customer) {
-    List<Reservation> reservations = reservationRepository.findAllByCustomer(customer);
-    return buildReservationsList(reservations);
-  }
-
   private List<OneReservationDto> buildReservationsList(List<Reservation> reservations) {
     List<OneReservationDto> reservationList = new ArrayList<>();
     reservations.forEach((r) -> {
@@ -228,32 +230,11 @@ public class ReservationService {
       oneReservation.setId(r.getId());
       oneReservation.setRetrievalDate(r.getRetrievalDate());
       oneReservation.setTotalPrice(r.getTotalPrice());
+      oneReservation.setFirstName(r.getCustomer().getFirstName());
+      oneReservation.setLastName(r.getCustomer().getLastName());
       reservationList.add(oneReservation);
     });
     return reservationList;
-  }
-
-  /**
-   * Service method to get one reservation.
-   *
-   * @param customer user making the request
-   * @param reservationId id of the reservation
-   * @return List listing every product in the reservation
-   */
-  public List<ProductInReservationDto> getOneReservation(
-      User customer,
-      Long reservationId
-  ) {
-    Reservation reservation = reservationRepository.findById(reservationId)
-        .orElseThrow(() -> new ResourceNotFoundException("La réservation n'existe pas"));
-
-    if (!reservation.getCustomer().equals(customer)) {
-      throw new UnauthorizedActionException();
-    }
-
-    List<ProductReservation> productReservationList =
-        productReservationRepository.findAllByReservation(reservation);
-    return buildOneReservationDetailsList(productReservationList);
   }
 
   private List<ProductInReservationDto> buildOneReservationDetailsList(

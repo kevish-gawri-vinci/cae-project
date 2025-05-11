@@ -26,6 +26,7 @@ const NotificationPop = () => {
     useContext<NotificationContextType>(NotificationContext);
   const navigate = useNavigate();
   const [notificationLenght, setNotificationLength] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isReady) {
@@ -49,6 +50,9 @@ const NotificationPop = () => {
           'Erreur lors de la récupération des notifications:',
           error,
         );
+        setError(
+          'Une erreur est survenue lors de la récupération des notifications.',
+        );
       }
     };
     fetchNotifications();
@@ -58,6 +62,7 @@ const NotificationPop = () => {
 
   const handleOpenNotification = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
+    setNotificationLength(0);
   };
   const handleCloseNotification = () => {
     setAnchorEl(null);
@@ -102,7 +107,11 @@ const NotificationPop = () => {
       >
         <Box sx={{ padding: 2, width: 300 }}>
           <Typography variant="h6">Notifications</Typography>
-          {loading ? (
+          {error ? (
+            <Typography variant="body2" color="error">
+              {error}
+            </Typography>
+          ) : loading ? (
             <Container
               maxWidth="sm"
               sx={{

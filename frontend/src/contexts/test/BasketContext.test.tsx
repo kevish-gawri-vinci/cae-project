@@ -1,6 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BasketContext, BasketContextProvider } from '../BasketContext';
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 import { beforeEach, describe, expect, Mock, test, vi } from 'vitest';
 import { BasketContextType, Reservation } from '../../types/basketTypes';
 import { Batch } from '../../types/batchTypes';
@@ -32,66 +32,87 @@ const TestComponent = () => {
     updateQuantity,
     finalizeBasket,
   } = useContext<BasketContextType>(BasketContext);
-  const [quantityInput, setQuantityInput] = useState(1);
-  const [deliveryDate, setDeliveryDate] = useState('2025-05-01');
-  const [finalizeMessage, setFinalizeMessage] = useState('');
-
-  const handleAdd = () => {
-    addToBasket(sampleBatch, quantityInput);
-  };
-  const handleRemove = () => {
-    removeFromBasket(sampleBatch.id);
-  };
-  const handleUpdateQuantity = () => {
-    updateQuantity(sampleBatch.id, quantityInput);
-  };
-  const handleClear = () => {
-    clearBasket();
-  };
-  const handleFinalize = async () => {
-    const bookingData: Reservation = {
-      retrievalDate: deliveryDate,
-      products: basket.map((item) => ({
-        id: item.batch.id.toString(),
-        quantity: item.quantity.toString(),
-      })),
-    };
-    console.log('Finalizing basket with data:', bookingData);
-    try {
-      await finalizeBasket(bookingData);
-      setFinalizeMessage('Panier finalisé avec succès !');
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        setFinalizeMessage('Erreur lors de la finalisation : ' + error.message);
-      } else {
-        setFinalizeMessage('Erreur inconnue lors de la finalisation.');
-      }
-    }
-  };
   return (
     <div>
       <h2>Test BasketContext</h2>
 
-      <input
-        type="number"
-        value={quantityInput}
-        onChange={(e) => setQuantityInput(Number(e.target.value))}
-        placeholder="Quantité"
-      />
-      <button onClick={handleAdd}>Ajouter au panier</button>
-      <button onClick={handleRemove}>Retirer du panier</button>
-      <button onClick={handleUpdateQuantity}>Mettre à jour quantité</button>
-      <button onClick={handleClear}>Vider le panier</button>
+      <input data-testid="quantity-input" type="number" defaultValue="1" />
+      <button
+        data-testid="add-button"
+        onClick={() => {
+          const quantity = parseInt(
+            (
+              document.querySelector(
+                '[data-testid="quantity-input"]',
+              ) as HTMLInputElement
+            ).value,
+          );
+          addToBasket(sampleBatch, quantity);
+        }}
+      >
+        Ajouter au panier
+      </button>
+      <button
+        data-testid="remove-button"
+        onClick={() => removeFromBasket(sampleBatch.id)}
+      >
+        Retirer du panier
+      </button>
+      <button
+        data-testid="update-button"
+        onClick={() => {
+          const quantity = parseInt(
+            (
+              document.querySelector(
+                '[data-testid="quantity-input"]',
+              ) as HTMLInputElement
+            ).value,
+          );
+          updateQuantity(sampleBatch.id, quantity);
+        }}
+      >
+        Mettre à jour quantité
+      </button>
+      <button data-testid="clear-button" onClick={() => clearBasket()}>
+        Vider le panier
+      </button>
 
       <h3>Finalisation du panier</h3>
       <input
+        data-testid="delivery-date-input"
         type="date"
-        value={deliveryDate}
-        onChange={(e) => setDeliveryDate(e.target.value)}
+        defaultValue="2025-05-01"
       />
-      <button onClick={handleFinalize}>Finaliser le panier</button>
-
-      {finalizeMessage && <p>{finalizeMessage}</p>}
+      <button
+        data-testid="finalize-button"
+        onClick={async () => {
+          const bookingData: Reservation = {
+            retrievalDate: (
+              document.querySelector(
+                '[data-testid="delivery-date-input"]',
+              ) as HTMLInputElement
+            ).value,
+            products: basket.map((item) => ({
+              id: item.batch.id.toString(),
+              quantity: item.quantity.toString(),
+            })),
+          };
+          try {
+            await finalizeBasket(bookingData);
+            const messageDiv = document.createElement('div');
+            messageDiv.setAttribute('data-testid', 'message');
+            messageDiv.textContent = 'Panier finalisé avec succès !';
+            document.body.appendChild(messageDiv);
+          } catch (error) {
+            const messageDiv = document.createElement('div');
+            messageDiv.setAttribute('data-testid', 'message');
+            messageDiv.textContent = 'Erreur lors de la finalisation';
+            document.body.appendChild(messageDiv);
+          }
+        }}
+      >
+        Finaliser le panier
+      </button>
 
       <ul data-testid="basket">
         {basket.map((item) => (
@@ -132,23 +153,21 @@ describe('BasketContext', () => {
         <BasketContextProvider>
           <TestComponent />
         </BasketContextProvider>
-        ,
       </UserContext.Provider>,
     );
 
-    const quantityInput = screen.getByPlaceholderText('Quantité');
-    fireEvent.change(quantityInput, { target: { value: '2' } });
+    const quantityInput = screen.getByTestId('quantity-input');
+    fireEvent.change(quantityInput, { target: { value: '3' } });
 
-    const addButton = screen.getByText('Ajouter au panier');
+    const addButton = screen.getByTestId('add-button');
     fireEvent.click(addButton);
 
     const basketItems = screen
       .getAllByTestId('basket')[0]
       .querySelectorAll('li');
-
     expect(basketItems.length).toBe(1);
     expect(basketItems[0].textContent).toContain('Test Batch'); // nom du sampleBatch
-    expect(basketItems[0].textContent).toContain('2');
+    expect(basketItems[0].textContent).toContain('3');
   });
 
   test('should remove a batch from the basket', () => {
@@ -177,19 +196,13 @@ describe('BasketContext', () => {
       </UserContext.Provider>,
     );
 
-    const quantityInput = screen.getByPlaceholderText('Quantité');
-    fireEvent.change(quantityInput, { target: { value: '2' } });
+    fireEvent.change(screen.getByTestId('quantity-input'), {
+      target: { value: '2' },
+    });
+    fireEvent.click(screen.getByTestId('add-button'));
+    fireEvent.click(screen.getByTestId('remove-button'));
 
-    const addButton = screen.getByText('Ajouter au panier');
-    fireEvent.click(addButton);
-
-    const removeButton = screen.getByText('Retirer du panier');
-    fireEvent.click(removeButton);
-
-    const basketItems = screen
-      .getAllByTestId('basket')[0]
-      .querySelectorAll('li');
-
+    const basketItems = screen.getByTestId('basket').querySelectorAll('li');
     expect(basketItems.length).toBe(0);
   });
 
@@ -219,19 +232,13 @@ describe('BasketContext', () => {
       </UserContext.Provider>,
     );
 
-    const quantityInput = screen.getByPlaceholderText('Quantité');
-    fireEvent.change(quantityInput, { target: { value: '2' } });
+    fireEvent.change(screen.getByTestId('quantity-input'), {
+      target: { value: '2' },
+    });
+    fireEvent.click(screen.getByTestId('add-button'));
+    fireEvent.click(screen.getByTestId('clear-button'));
 
-    const addButton = screen.getByText('Ajouter au panier');
-    fireEvent.click(addButton);
-
-    const clearButton = screen.getByText('Vider le panier');
-    fireEvent.click(clearButton);
-
-    const basketItems = screen
-      .getAllByTestId('basket')[0]
-      .querySelectorAll('li');
-
+    const basketItems = screen.getByTestId('basket').querySelectorAll('li');
     expect(basketItems.length).toBe(0);
   });
 
@@ -261,22 +268,16 @@ describe('BasketContext', () => {
       </UserContext.Provider>,
     );
 
-    const quantityInput = screen.getByPlaceholderText('Quantité');
-    fireEvent.change(quantityInput, { target: { value: '2' } });
+    fireEvent.change(screen.getByTestId('quantity-input'), {
+      target: { value: '2' },
+    });
+    fireEvent.click(screen.getByTestId('add-button'));
+    fireEvent.change(screen.getByTestId('quantity-input'), {
+      target: { value: '5' },
+    });
+    fireEvent.click(screen.getByTestId('update-button'));
 
-    const addButton = screen.getByText('Ajouter au panier');
-    fireEvent.click(addButton);
-
-    fireEvent.change(quantityInput, { target: { value: '5' } });
-
-    const updateButton = screen.getByText('Mettre à jour quantité');
-    fireEvent.click(updateButton);
-
-    const basketItems = screen
-      .getAllByTestId('basket')[0]
-      .querySelectorAll('li');
-
-    expect(basketItems.length).toBe(1);
+    const basketItems = screen.getByTestId('basket').querySelectorAll('li');
     expect(basketItems[0].textContent).toContain('5');
   });
 
@@ -310,34 +311,26 @@ describe('BasketContext', () => {
       </UserContext.Provider>,
     );
 
-    const quantityInput = screen.getByPlaceholderText('Quantité');
-    fireEvent.change(quantityInput, { target: { value: '2' } });
-
-    const addButton = screen.getByText('Ajouter au panier');
-    fireEvent.click(addButton);
-
-    const deliveryDateInput = screen.getByDisplayValue('2025-05-01');
-    fireEvent.change(deliveryDateInput, {
+    fireEvent.change(screen.getByTestId('quantity-input'), {
+      target: { value: '2' },
+    });
+    fireEvent.click(screen.getByTestId('add-button'));
+    fireEvent.change(screen.getByTestId('delivery-date-input'), {
       target: { value: '2025-06-01' },
     });
+    fireEvent.click(screen.getByTestId('finalize-button'));
 
-    const finalizeButton = screen.getByText('Finaliser le panier');
-    fireEvent.click(finalizeButton);
-
-    expect(postFinalizeService).toHaveBeenCalledWith(
-      {
-        retrievalDate: '2025-06-01',
-        products: [
-          {
-            id: '1',
-            quantity: '2',
-          },
-        ],
-      },
-      'fake-token',
-    );
-
-    const message = await screen.findByText('Panier finalisé avec succès !');
-    expect(message).toBeInTheDocument();
+    await waitFor(() => {
+      expect(postFinalizeService).toHaveBeenCalledWith(
+        {
+          retrievalDate: '2025-06-01',
+          products: [{ id: '1', quantity: '2' }],
+        },
+        'fake-token',
+      );
+      expect(screen.getByTestId('message').textContent).toBe(
+        'Panier finalisé avec succès !',
+      );
+    });
   });
 });

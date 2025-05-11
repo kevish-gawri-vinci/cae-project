@@ -1,3 +1,5 @@
+import { SaleLine } from './basketTypes';
+
 interface Photo {
   url?: string | undefined;
   imageFile?: File | undefined;
@@ -69,6 +71,7 @@ interface BatchContextType {
   getMybatches: (filtre: batchestatus) => Promise<ProducerBatch[] | []>;
   getAllImages: (name: string) => Promise<string[] | []>;
   uploadNewImage: (name: number, file: File) => Promise<void>;
+  removeFromSale: (batchId: number, quantity: number) => Promise<void>;
   updateImage: (name: number, pictureUrl: string) => void;
   getAllbatches: () => Promise<Batch[] | []>;
   refuseOrAcceptBatch: (
@@ -83,6 +86,7 @@ interface BatchContextType {
     productId: number | undefined,
     year: number | undefined,
   ) => Promise<ProductSales | undefined>;
+  finalizeSale: (saleLines: SaleLine[]) => Promise<void>;
 }
 
 export interface ProductType {

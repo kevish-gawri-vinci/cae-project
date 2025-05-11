@@ -111,7 +111,6 @@ public class UserService {
     checkIfUserExists(credentials.getEmail());
     User newUser = registerNewUser(credentials, "producer");
     createOneProducer(newUser, credentials.getCompanyName());
-    //TODO CHECK IF EXCEPTION NEEDED
   }
 
   /**

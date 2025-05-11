@@ -48,11 +48,9 @@ const SalesDashboard: React.FC = () => {
           <Autocomplete
             options={products}
             onInputChange={(_event, newInputValue) => {
-              console.log('Search input ' + newInputValue);
               setSearchInput(newInputValue);
               setTimeout(async () => {
                 const response = await fetchProductsByName(searchInput);
-                console.log(products);
                 setProducts(response);
               }, 1000);
             }}

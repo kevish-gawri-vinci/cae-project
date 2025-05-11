@@ -109,9 +109,11 @@ test.describe("Batches", () => {
     await disconnect(page);
     await goFromHomePageToLoginPage(page);
     await loginWith(page, "manager@terroir.com", "Mdp.1234");
+    await page.getByText("Lots").click();
     await page.getByText("Demande de lots").click();
     const batchName = await page.getByTestId("product-name").first().innerText();
     await page.getByText("accepter").first().click();
+    await page.getByText("Lots").click();
     await page.getByText("Réception de lot").click();
     await page.getByText(batchName).first().scrollIntoViewIfNeeded();
     await expect(page.getByText(batchName).first()).toBeVisible({ timeout: 60000 });
@@ -122,6 +124,7 @@ test.describe("Batches", () => {
     await disconnect(page);
     await goFromHomePageToLoginPage(page);
     await loginWith(page, "manager@terroir.com", "Mdp.1234");
+    await page.getByText("Lots").click();
     await page.getByText("Demande de lots").click();
     const batchName = await page.getByTestId("product-name").first().innerText();
     await page.getByText("refuser").first().click();
@@ -136,6 +139,7 @@ test.describe("Batches", () => {
     await disconnect(page);
     await goFromHomePageToLoginPage(page);
     await loginWith(page, "manager@terroir.com", "Mdp.1234");
+    await page.getByText("Lots").click();
     await page.getByText("Réception de lot").click();
     const batchDescription = await page.getByTestId("description").first().innerText();
     await page.getByText("Confirmer la livraison").first().click();

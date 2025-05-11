@@ -69,15 +69,17 @@ const HomePage = () => {
     fetchBatches();
   }, [getAllbatches]);
 
-  console.log('Batch récupéré ' + allProducts);
   const filteredProducts = allProducts.filter((batch) => {
-    console.log('Batch analysé ' + batch);
     const matchesSearch = batch.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
     const matchesType = selectedType ? batch.type === selectedType : true;
     return matchesSearch && matchesType;
   });
+
+  const handleRemoveBatch = (id: number) => {
+    setAllProducts((prev) => prev.filter((batch) => batch.id !== id));
+  };
 
   if (loading) {
     return (
@@ -96,6 +98,8 @@ const HomePage = () => {
 
   return (
     <Container sx={{ marginTop: '20px' }}>
+      <Carrousel batches={recentBatchs} />
+
       <Stack direction="row" spacing={2} alignItems="center">
         <FormControl fullWidth>
           <InputLabel id="select-product-type" color="secondary">
@@ -135,15 +139,13 @@ const HomePage = () => {
         />
       </Stack>
 
-      {error && <Typography color="error">{error}</Typography>}
-
       <Carrousel batches={recentBatchs} />
 
       <Grid container spacing={2} sx={{ marginTop: 2 }}>
         {filteredProducts.length > 0 ? (
           filteredProducts.map((batch) => (
             <Grid item xs={12} sm={6} md={4} key={batch.id}>
-              <ProductCardHomepage batch={batch} />
+              <ProductCardHomepage batch={batch} onRemove={handleRemoveBatch} />
             </Grid>
           ))
         ) : (
@@ -154,7 +156,12 @@ const HomePage = () => {
       {/* Carte centrée avec les horaires */}
       <Box display="flex" justifyContent="center" mt={4}>
         <Card
-          sx={{ maxWidth: 345, bgcolor: 'primary.main', color: 'secondary' }}
+          sx={{
+            maxWidth: 345,
+            bgcolor: 'primary.main',
+            color: 'secondary',
+            marginBottom: 5,
+          }}
         >
           <CardHeader title="Terroir & Cie" subheader="Adresse et Horaire" />
           <CardContent>
@@ -174,6 +181,8 @@ const HomePage = () => {
             </Typography>
           </CardContent>
         </Card>
+        <br />
+        <br />
       </Box>
     </Container>
   );

@@ -32,6 +32,8 @@ const sampleReservationBatch: ReservationBatch = {
   totalPrice: 100,
   status: 'created',
   totalQuantity: 10,
+  firstName: 'John',
+  lastName: 'Doe',
 };
 
 const sampleProductReservation: ProductReservation = {

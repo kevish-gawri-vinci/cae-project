@@ -7,6 +7,11 @@ import {
   TextField,
   Typography,
   Stack,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  SelectChangeEvent,
 } from '@mui/material';
 import './index.css';
 import { UserContext } from '../../contexts/UserContext';
@@ -90,6 +95,13 @@ const RegisterProducerPage = () => {
     setConfirmPassword(e.target.value);
   };
 
+  const handleSelectChange = (e: SelectChangeEvent<string>) => {
+    const { name, value } = e.target;
+    if (name) {
+      setFormData({ ...formData, [name]: value });
+    }
+  };
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
@@ -115,7 +127,6 @@ const RegisterProducerPage = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log('handleSubmit appelé');
     setError(false);
 
     const newErrorFields: { [key: string]: boolean } = {};
@@ -159,7 +170,6 @@ const RegisterProducerPage = () => {
       companyName: formData.companyName,
     };
 
-    console.log('Utilisateur enregistré:', userData);
     try {
       await registerNewProducer(userData);
       showSuccessMessage('Producteur crée avec succès');
@@ -167,7 +177,6 @@ const RegisterProducerPage = () => {
         navigate('/');
       }, 2000);
     } catch (error) {
-      console.error("Erreur lors de l'inscription :", error);
       setError(true);
       setErrorMessage(String(error));
     }
@@ -196,15 +205,26 @@ const RegisterProducerPage = () => {
           <Stack spacing={1.5}>
             {/* Civilité */}
             <Stack direction="row" spacing={1.5}>
-              <TextField
+              <FormControl
                 fullWidth
-                label="Civilité"
                 color="secondary"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
                 error={errorFields.title}
-              />
+              >
+                <InputLabel id="title-label">Civilité</InputLabel>
+                <Select
+                  labelId="title-label"
+                  id="title"
+                  name="title"
+                  value={formData.title}
+                  data-testid="title"
+                  label="Civilité"
+                  onChange={handleSelectChange}
+                >
+                  <MenuItem value="Monsieur">Monsieur</MenuItem>
+                  <MenuItem value="Madame">Madame</MenuItem>
+                  <MenuItem value="Autre">Autre</MenuItem>
+                </Select>
+              </FormControl>
               <TextField
                 fullWidth
                 label="Nom de l'entreprise"

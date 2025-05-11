@@ -152,7 +152,6 @@ const AddProductBatch = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log('Données du lot de produit :', formData);
     const reqBody: BatchProposal = {
       product: {
         name: formData.productName,
@@ -179,6 +178,12 @@ const AddProductBatch = () => {
       setError('Champs invalides');
       return;
     }
+
+    if (formData.description.length > 120) {
+      setError('La description ne peut pas dépasser 120 caractères.');
+      return;
+    }
+
     try {
       await createbatch(reqBody);
       setError('');
@@ -216,6 +221,7 @@ const AddProductBatch = () => {
           boxShadow: 2,
           borderRadius: 2,
           borderColor: 'black',
+          marginBottom: 3,
         }}
       >
         <Typography variant="h5" fontWeight="bold" gutterBottom align="center">
@@ -232,7 +238,9 @@ const AddProductBatch = () => {
                   ...FieldStyle,
                 }}
                 freeSolo
-                renderInput={(product) => <TextField {...product} />}
+                renderInput={(product) => (
+                  <TextField label="Nom du produit" {...product} />
+                )}
                 getOptionLabel={(option) => {
                   return typeof option === 'string'
                     ? option
@@ -248,7 +256,6 @@ const AddProductBatch = () => {
                     const response = await fetchProductsByName(
                       formData.productName,
                     );
-                    console.log(products);
                     setProducts(response);
                     if (products[0].name === newInputValue) {
                       setIsProductFieldsDisabled(true);
@@ -274,7 +281,6 @@ const AddProductBatch = () => {
                       }
                     | null,
                 ) => {
-                  console.log(value);
                   if (typeof value === 'string') {
                     setFormData((prev) => ({
                       ...prev,
@@ -326,7 +332,16 @@ const AddProductBatch = () => {
                 cursor: isProductFieldsDisabled ? 'not-allowed' : 'default',
               }}
               disabled={isProductFieldsDisabled}
+              inputProps={{ maxLength: 120 }}
             />
+            <Typography
+              variant="caption"
+              color={
+                formData.description.length > 120 ? 'error' : 'textSecondary'
+              }
+            >
+              {formData.description.length} / 120 caractères
+            </Typography>
             {/* Unité et Date */}
             <FormControl fullWidth sx={{ ...FieldStyle }}>
               <InputLabel>Unité</InputLabel>
@@ -354,7 +369,7 @@ const AddProductBatch = () => {
               minDate={defaultDate}
               format="YYYY-MM-DD"
               shouldDisableDate={shouldDisableDate}
-              sx={{ marginTop: 2, width: 150 }}
+              sx={{ marginTop: 2, width: 155 }}
               slotProps={{
                 textField: {
                   fullWidth: true,

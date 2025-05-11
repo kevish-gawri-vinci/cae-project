@@ -135,7 +135,10 @@ const BasketPopover = () => {
               data-testid="Finaliser la réservation"
               fullWidth
               sx={{ marginTop: 2 }}
-              onClick={() => navigate('/booking')}
+              onClick={() => {
+                navigate('/booking');
+                handleCloseBasket();
+              }}
             >
               Finaliser la réservation
             </Button>

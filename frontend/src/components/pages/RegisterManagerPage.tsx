@@ -7,6 +7,11 @@ import {
   TextField,
   Typography,
   Stack,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  SelectChangeEvent,
 } from '@mui/material';
 import './index.css';
 import { UserContext } from '../../contexts/UserContext';
@@ -89,6 +94,12 @@ const RegisterManagerPage = () => {
   const handleConfirmPassword = (e: ChangeEvent<HTMLInputElement>) => {
     setConfirmPassword(e.target.value);
   };
+  const handleSelectChange = (e: SelectChangeEvent<string>) => {
+    const { name, value } = e.target;
+    if (name) {
+      setFormData({ ...formData, [name]: value });
+    }
+  };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -106,7 +117,6 @@ const RegisterManagerPage = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log('handleSubmit appelé');
     setError(false);
 
     const newErrorFields: { [key: string]: boolean } = {};
@@ -149,7 +159,6 @@ const RegisterManagerPage = () => {
       address,
     };
 
-    console.log('Utilisateur enregistré:', userData);
     try {
       if (!authenticatedUser?.token) {
         throw new Error('User token is missing.');
@@ -160,7 +169,6 @@ const RegisterManagerPage = () => {
         navigate('/');
       }, 2000);
     } catch (error) {
-      console.error("Erreur lors de l'inscription :", error);
       setError(true);
       setErrorMessage(String(error));
     }
@@ -188,15 +196,22 @@ const RegisterManagerPage = () => {
         <form onSubmit={handleSubmit}>
           <Stack spacing={1.5}>
             {/* Civilité */}
-            <TextField
-              fullWidth
-              label="Civilité"
-              color="secondary"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              error={errorFields.title}
-            />
+            <FormControl fullWidth color="secondary" error={errorFields.title}>
+              <InputLabel id="title-label">Civilité</InputLabel>
+              <Select
+                labelId="title-label"
+                id="title"
+                name="title"
+                value={formData.title}
+                data-testid="title"
+                label="Civilité"
+                onChange={handleSelectChange}
+              >
+                <MenuItem value="Monsieur">Monsieur</MenuItem>
+                <MenuItem value="Madame">Madame</MenuItem>
+                <MenuItem value="Autre">Autre</MenuItem>
+              </Select>
+            </FormControl>
             <Stack direction="row" spacing={1.5}>
               {/* Nom */}
               <TextField

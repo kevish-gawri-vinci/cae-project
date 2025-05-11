@@ -14,14 +14,26 @@ import {
   Alert,
 } from '@mui/material';
 import { Batch } from '../../types/batchTypes';
+import { BatchContext } from '../../contexts/BatchContext.tsx';
+import { BatchContextType } from '../../types/batchTypes.ts';
+import { AlertContext } from '../../contexts/AlertContext';
 
 interface ProductCardProps {
   batch: Batch;
+  onRemove?: (id: number) => void;
 }
 
-const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
+const ProductCardHomePage: React.FC<ProductCardProps> = ({
+  batch,
+  onRemove,
+}) => {
+  const { showSuccessMessage } = useContext(AlertContext);
+  const { removeFromSale } = useContext<BatchContextType>(BatchContext);
   const { authenticatedUser } = useContext<UserContextType>(UserContext);
   const { addToBasket } = useContext<BasketContextType>(BasketContext);
+  const [availableQuantity, setAvailableQuantity] = useState(
+    batch.availableQuantity,
+  );
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState('');
 
@@ -30,6 +42,24 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
       setQuantity(1);
     } else if (newQuantity <= batch.availableQuantity) {
       setQuantity(newQuantity);
+    }
+  };
+
+  const handleRemoveFromSale = async () => {
+    setError('');
+    try {
+      await removeFromSale(batch.id, quantity);
+      setAvailableQuantity((prev) => {
+        const newValue = prev - quantity;
+        if (newValue === 0 && onRemove) {
+          onRemove(batch.id);
+        }
+        return newValue;
+      });
+      setQuantity(1);
+      showSuccessMessage('Stock retiré avec succès');
+    } catch {
+      setError('Erreur lors du retrait');
     }
   };
 
@@ -56,7 +86,6 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
       try {
         addToBasket(batch, quantity);
       } catch (e) {
-        console.error(e);
         setError(e instanceof Error ? e.message : String(e));
         return;
       }
@@ -107,7 +136,9 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
           Prix: {batch.unitPrice}€
         </Typography>
 
-        {authenticatedUser?.role === 'customer' && (
+        {['customer', 'volunteer', 'manager'].includes(
+          authenticatedUser?.role || '',
+        ) && (
           <>
             <ButtonGroup
               variant="outlined"
@@ -145,12 +176,12 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
                 }}
                 inputProps={{
                   min: 1,
-                  max: batch.availableQuantity,
+                  max: availableQuantity,
                 }}
               />
               <Button
                 onClick={increaseQuantity}
-                disabled={quantity >= batch.availableQuantity}
+                disabled={quantity >= availableQuantity}
                 sx={{
                   bgcolor: 'primary.main',
                   color: 'black',
@@ -165,25 +196,43 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({ batch }) => {
               </Button>
             </ButtonGroup>
 
-            <Button
-              variant="contained"
-              color="primary"
-              data-testid="add-to-basket"
-              fullWidth
-              sx={{ mt: 1, textTransform: 'none', fontWeight: 'bold' }}
-              onClick={() => handleAddToBasket()}
-            >
-              Ajouter au panier
-            </Button>
-            {error.length == 0 ? (
-              <></>
+            {authenticatedUser?.role === 'customer' ? (
+              <Button
+                variant="contained"
+                color="primary"
+                data-testid="add-to-basket"
+                fullWidth
+                sx={{ mt: 1, textTransform: 'none', fontWeight: 'bold' }}
+                onClick={handleAddToBasket}
+              >
+                Ajouter au panier
+              </Button>
             ) : (
-              <Alert severity="error">{error}</Alert>
+              <>
+                <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>
+                  Quantité disponible : {availableQuantity}
+                </Typography>
+                <Button
+                  variant="contained"
+                  color="error"
+                  fullWidth
+                  sx={{ mt: 1, textTransform: 'none', fontWeight: 'bold' }}
+                  onClick={handleRemoveFromSale}
+                >
+                  Retirer de la vente
+                </Button>
+              </>
+            )}
+
+            {error && (
+              <Alert severity="error" sx={{ mt: 1 }}>
+                {error}
+              </Alert>
             )}
           </>
         )}
       </CardContent>
-      {quantity === batch.availableQuantity && (
+      {quantity === availableQuantity && (
         <Typography
           variant="caption"
           color="error"

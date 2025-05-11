@@ -1,6 +1,7 @@
 package be.vinci.ipl.cae.repositories;
 
 import be.vinci.ipl.cae.models.entities.Reservation;
+import be.vinci.ipl.cae.models.entities.ReservationStatus;
 import be.vinci.ipl.cae.models.entities.User;
 import java.util.List;
 import org.springframework.data.repository.CrudRepository;
@@ -19,4 +20,12 @@ public interface ReservationRepository extends CrudRepository<Reservation, Long>
    * @return List of Reservation objects
    */
   List<Reservation> findAllByCustomer(User customer);
+
+  /**
+   * Fetches all instance by status.
+   *
+   * @param status of the reservation
+   * @return list of Reservation Objects
+   */
+  List<Reservation> findAllByStatus(ReservationStatus status);
 }

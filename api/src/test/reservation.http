@@ -1,5 +1,6 @@
 @BASE_URL = http://localhost:3000
 @CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDUxNjQwMzcsImV4cCI6MTc0NTI1MDQzN30.plrL1Izm7v9uD4n01Rm2Wg-hSCAzdtPb4vZJm87rSTU
+@ManagerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoibWFuYWdlckB0ZXJyb2lyLmNvbSIsImlhdCI6MTc0Njk3MDU5OCwiZXhwIjoxNzQ3MDU2OTk4fQ.U93KYQq6GSPT9wxouTrvFtLghgzdGF67zCZh4iMz9WQ
 
 ### Login of a customer to get a valid token [Expected 200]
 POST {{BASE_URL}}/auths/login
@@ -10,6 +11,14 @@ Content-Type: application/json
   "password": "Mdp.1234"
 }
 
+### Login of amanager to get a valid token [Expected 200]
+POST {{BASE_URL}}/auths/login
+Content-Type: application/json
+
+{
+  "email": "manager@terroir.com",
+  "password": "Mdp.1234"
+}
 
 
 ### Finalise a reservation [Expected 200]
@@ -69,3 +78,7 @@ Authorization: Bearer {{CustomerToken}}
 ### Cancels an already canceled reservation [Expected 409]
 POST {{BASE_URL}}/reservations/2/cancel
 Authorization: Bearer {{CustomerToken}}
+
+### Gets a list of reservations [Expected 200]
+GET {{BASE_URL}}/reservations
+Authorization: Bearer {{ManagerToken}}

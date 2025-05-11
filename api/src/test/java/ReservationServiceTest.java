@@ -114,6 +114,7 @@ class ReservationServiceTest {
 
         when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
         when(batchRepository.findById(3L)).thenReturn(Optional.of(batch));
+        when(batchService.checkIfBatchInSale(any(Batch.class))).thenReturn(true);
 
         assertThrows(
             ConflictingStateException.class,
@@ -134,6 +135,8 @@ class ReservationServiceTest {
         when(reservationRepository.save(any(Reservation.class)))
             .thenAnswer(invocation -> invocation.getArgument(0)); // Returns the first argument in the save
         when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
+        when(batchService.checkIfBatchInSale(any(Batch.class))).thenReturn(true);
+        when(batchService.checkAvailableQuantity(any(Batch.class))).thenReturn(batch);
 
         reservationService.finalizeReservation(details, client);
 
@@ -164,7 +167,8 @@ class ReservationServiceTest {
         when(reservationRepository.save(any(Reservation.class)))
             .thenAnswer(invocation -> invocation.getArgument(0)); // Returns the first argument in the save
         when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
-        when(batchService.getStatus("sold_out")).thenReturn(soldOuStatus);
+        when(batchService.checkIfBatchInSale(any(Batch.class))).thenReturn(true);
+        when(batchService.checkAvailableQuantity(any(Batch.class))).thenReturn(batch);
 
         reservationService.finalizeReservation(details, client);
 
@@ -255,7 +259,7 @@ class ReservationServiceTest {
         when(reservationRepository.findById(reservation.getId())).thenReturn(Optional.of(reservation));
         when(productReservationRepository.findAllByReservation(reservation)).thenReturn(new ArrayList<>(List.of(productReservation)));
 
-        List<ProductInReservationDto> result = reservationService.getOneReservation(customer, reservation.getId());
+        List<ProductInReservationDto> result = reservationService.getOneReservation( reservation.getId());
 
         assertEquals(quantity, result.getFirst().getQuantity());
         assertEquals(linePrice, result.getFirst().getLinePrice());
