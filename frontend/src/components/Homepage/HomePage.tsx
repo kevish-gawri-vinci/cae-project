@@ -13,6 +13,7 @@ import {
   Typography,
   Box,
   Grid,
+  CircularProgress,
 } from '@mui/material';
 import Carrousel from './Carrousel.tsx';
 import SearchIcon from '@mui/icons-material/Search';
@@ -20,7 +21,7 @@ import { useContext, useEffect, useState } from 'react';
 // import { UserContextType } from '../../types/types.ts';
 // import { UserContext } from '../../contexts/UserContext.tsx';
 import { BatchContext } from '../../contexts/BatchContext.tsx';
-import { Batch } from '../../types/batchTypes.ts';
+import { Batch, ProductType } from '../../types/batchTypes.ts';
 import ProductCardHomepage from '../Products/ProductCardHomepage.tsx';
 
 const HomePage = () => {
@@ -30,6 +31,31 @@ const HomePage = () => {
   const [selectedType, setSelectedType] = useState('');
   const [allProducts, setAllProducts] = useState<Batch[]>([]);
   const [recentBatchs, setRecentBatches] = useState<Batch[]>([]);
+  const [productTypes, setProductTypes] = useState<ProductType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchProductTypes = async () => {
+      try {
+        const response = await fetch('/api/products/types');
+        if (!response.ok) {
+          throw new Error(
+            'Erreur lors de la récupération des types de produits',
+          );
+        }
+        const data = await response.json();
+        setProductTypes(data);
+      } catch (error) {
+        console.error('Erreur:', error);
+        setError('Erreur lors du chargement des types de produits');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProductTypes();
+  }, []);
 
   useEffect(() => {
     const fetchBatches = async () => {
@@ -49,11 +75,24 @@ const HomePage = () => {
     const matchesSearch = batch.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
-    const matchesType = selectedType
-      ? batch.type.toLowerCase() === selectedType.toLowerCase()
-      : true;
+    const matchesType = selectedType ? batch.type === selectedType : true;
     return matchesSearch && matchesType;
   });
+
+  if (loading) {
+    return (
+      <Container
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '300px',
+        }}
+      >
+        <CircularProgress />
+      </Container>
+    );
+  }
 
   return (
     <Container sx={{ marginTop: '20px' }}>
@@ -71,13 +110,11 @@ const HomePage = () => {
             color="secondary"
           >
             <MenuItem value="">Tous</MenuItem>
-            <MenuItem value="vegetable">Légumes</MenuItem>
-            <MenuItem value="fruit">Fruits</MenuItem>
-            <MenuItem value="bakery">Boulangerie</MenuItem>
-            <MenuItem value="meat">Viandes</MenuItem>
-            <MenuItem value="dairy">Produits laitiers</MenuItem>
-            <MenuItem value="drink">Boissons</MenuItem>
-            <MenuItem value="other">Autres</MenuItem>
+            {productTypes.map((type) => (
+              <MenuItem key={type.id} value={type.id}>
+                {type.name}
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
 
@@ -97,6 +134,8 @@ const HomePage = () => {
           }}
         />
       </Stack>
+
+      {error && <Typography color="error">{error}</Typography>}
 
       <Carrousel batches={recentBatchs} />
 
