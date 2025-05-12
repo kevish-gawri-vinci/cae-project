@@ -2,10 +2,10 @@ package be.vinci.ipl.cae.services;
 
 import be.vinci.ipl.cae.exceptions.ConflictingStateException;
 import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
+import be.vinci.ipl.cae.models.dtos.EditProducTypeDto;
 import be.vinci.ipl.cae.models.dtos.MonthlySale;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.dtos.ProductSale;
-import be.vinci.ipl.cae.models.dtos.EditProducTypeDto;
 import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.Product;
 import be.vinci.ipl.cae.models.entities.ProductType;
@@ -13,9 +13,9 @@ import be.vinci.ipl.cae.models.entities.Sale;
 import be.vinci.ipl.cae.models.entities.SaleLine;
 import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.ProductRepository;
+import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.SaleLineRepository;
 import be.vinci.ipl.cae.repositories.SaleRepository;
-import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -85,13 +85,14 @@ public class ProductService {
    * @param editProductTypeDto contain new and old produc type
    */
   public void editProductType(EditProducTypeDto editProductTypeDto) {
-    ProductType productType = productTypeRepository.findByType(editProductTypeDto.getOldProductType());
+    ProductType productType = productTypeRepository
+        .findByType(editProductTypeDto.getOldProductType());
     productType.setType(editProductTypeDto.getNewProductType());
     productTypeRepository.save(productType);
   }
 
   /**
-   * get all product
+   * get all product.
    *
    * @return list of ProductType
    */

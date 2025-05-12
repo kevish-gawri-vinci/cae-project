@@ -21,6 +21,7 @@ import {
   BatchContextType,
   Product,
   BatchProposal,
+  ProductType,
 } from '../../types/batchTypes';
 import { UserContextType } from '../../types/types';
 import { BatchContext } from '../../contexts/BatchContext';
@@ -33,24 +34,16 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
 import { AlertContext } from '../../contexts/AlertContext';
 
-const productTypes = [
-  ['Fruit', 'fruit'],
-  ['Légume', 'vegetable'],
-  ['Produit laitier', 'dairy'],
-  ['Viande', 'meat'],
-  ['Boisson', 'drink'],
-  ['Boulangerie', 'bakery'],
-  ['Autres', 'other'],
-];
 const units = [
   ['Kilo', 'kg'],
   ['Litre', 'l'],
-  ['Unité', 'pc'],
+  ['Piéce', 'pc'],
 ];
 const defaultDate = dayjs().add(3, 'day').startOf('day');
 
 const AddProductBatch = () => {
-  const { fetchProductsByName, createbatch } =
+  const [types, setTypes] = useState<ProductType[]>([]);
+  const { fetchProductsByName, createbatch, getAllProductType } =
     useContext<BatchContextType>(BatchContext);
   const { isReady, authenticatedUser } =
     useContext<UserContextType>(UserContext);
@@ -82,6 +75,20 @@ const AddProductBatch = () => {
       setLoading(false);
     }
   }, [isReady]);
+
+  useEffect(() => {
+    const fetchProductTypes = async () => {
+      setLoading(true);
+      const allType = await getAllProductType();
+      console.log(allType);
+
+      if (allType) {
+        setTypes(allType);
+      }
+      setLoading(false);
+    };
+    fetchProductTypes();
+  }, [getAllProductType]);
 
   const FieldStyle = {
     '& .MuiInputBase-input': { color: 'black' },
@@ -299,9 +306,9 @@ const AddProductBatch = () => {
                   onChange={handleSelectChange}
                   disabled={isProductFieldsDisabled}
                 >
-                  {productTypes.map((type) => (
-                    <MenuItem key={type[1]} value={type[1]}>
-                      {type[0]}
+                  {types.map((type) => (
+                    <MenuItem key={type.id} value={type.type}>
+                      {type.type}
                     </MenuItem>
                   ))}
                 </Select>

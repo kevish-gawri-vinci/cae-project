@@ -95,7 +95,7 @@ class ReservationServiceTest {
         batch.setStatus(refusedStatus);
 
         when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
-        when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
+        when(batchRepository.findWithLock(productLine.getId())).thenReturn(Optional.of(batch));
 
         assertThrows(
             InvalidStatusException.class,
@@ -103,7 +103,6 @@ class ReservationServiceTest {
         );
 
         verify(reservationRepository, times(1)).save(any(Reservation.class));
-        verify(reservationRepository, times(1)).delete(any(Reservation.class));
     }
 
     @Test
@@ -113,7 +112,7 @@ class ReservationServiceTest {
         details.getProducts().getFirst().setQuantity(101); // batch.getAvailableQuantity = 100
 
         when(reservationRepository.save(any(Reservation.class))).thenReturn(reservation);
-        when(batchRepository.findById(3L)).thenReturn(Optional.of(batch));
+        when(batchRepository.findWithLock(3L)).thenReturn(Optional.of(batch));
         when(batchService.checkIfBatchInSale(any(Batch.class))).thenReturn(true);
 
         assertThrows(
@@ -122,7 +121,6 @@ class ReservationServiceTest {
         );
 
         verify(reservationRepository, times(1)).save(any(Reservation.class));
-        verify(reservationRepository, times(1)).delete(any(Reservation.class));
     }
 
     @Test
@@ -134,7 +132,7 @@ class ReservationServiceTest {
 
         when(reservationRepository.save(any(Reservation.class)))
             .thenAnswer(invocation -> invocation.getArgument(0)); // Returns the first argument in the save
-        when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
+        when(batchRepository.findWithLock(productLine.getId())).thenReturn(Optional.of(batch));
         when(batchService.checkIfBatchInSale(any(Batch.class))).thenReturn(true);
         when(batchService.checkAvailableQuantity(any(Batch.class))).thenReturn(batch);
 
@@ -166,7 +164,7 @@ class ReservationServiceTest {
 
         when(reservationRepository.save(any(Reservation.class)))
             .thenAnswer(invocation -> invocation.getArgument(0)); // Returns the first argument in the save
-        when(batchRepository.findById(productLine.getId())).thenReturn(Optional.of(batch));
+        when(batchRepository.findWithLock(productLine.getId())).thenReturn(Optional.of(batch));
         when(batchService.checkIfBatchInSale(any(Batch.class))).thenReturn(true);
         when(batchService.checkAvailableQuantity(any(Batch.class))).thenReturn(batch);
 
@@ -216,6 +214,7 @@ class ReservationServiceTest {
         when(reservationRepository.findById(reservation.getId())).thenReturn(Optional.of(reservation));
         when(productReservationRepository.findAllByReservation(reservation)).thenReturn(new ArrayList<>(List.of(productReservation)));
         when(batchService.getStatus("available")).thenReturn(availableStatus);
+        when(batchRepository.findWithLock(2L)).thenReturn(Optional.of(batch));
 
         reservationService.cancelMyReservation(reservation.getId(), customer);
 

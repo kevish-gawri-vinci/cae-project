@@ -25,11 +25,10 @@ import be.vinci.ipl.cae.repositories.ProducerRepository;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import be.vinci.ipl.cae.repositories.UnitRepository;
+import jakarta.persistence.OptimisticLockException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
-import jakarta.persistence.OptimisticLockException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -299,10 +298,13 @@ public class BatchService {
     Manager manager = managerRepository.findManagerById(userId);
     batch.setStatus(status);
     batch.setApprovedBy(manager);
-
+    String body = "votre batch a ete accepte avec sucess";
     if ("refused".equals(newStatus) && reason != null) {
       notificationService.createNotification(batch, reason, "Batch refusé");
+    } else {
+      notificationService.createNotification(batch, body, "Batch accepted");
     }
+
     batchRepository.save(batch);
   }
 
@@ -318,10 +320,7 @@ public class BatchService {
   public void acceptBatch(Long id, Long requesterId, BatchDecisionDto requestDto) {
     Batch batch = batchRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException());
-    if (!requestDto.getVersion().equals(batch.getVersion())) {
-      throw new OptimisticLockException("Conflit de version, veuillez raffraîchir la page");
-    }
-    // Check of versions
+    checkVersions(batch, requestDto.getVersion());
     updateBatchStatus(batch, requesterId, "accepted", null);
   }
 
@@ -336,11 +335,15 @@ public class BatchService {
   @Transactional
   public void refuseBatch(Long id, Long requesterId, BatchDecisionDto requestDto) {
     Batch batch = batchRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException());
-    if (!requestDto.getVersion().equals(batch.getVersion())) {
-      throw new OptimisticLockException("Conflit de version, veuillez raffraîchir la page");
-    }
+        .orElseThrow(ResourceNotFoundException::new);
+    checkVersions(batch, requestDto.getVersion());
     updateBatchStatus(batch, requesterId, "refused", requestDto.getReason());
+  }
+
+  private void checkVersions(Batch b, Long version) {
+    if (!version.equals(b.getVersion())) {
+      throw new OptimisticLockException("Conflit de version detecté");
+    }
   }
 
   /**
@@ -401,7 +404,9 @@ public class BatchService {
         .orElseThrow(() -> new ResourceNotFoundException());
 
     if (!batch.getVersion().equals(version)) {
-      throw new OptimisticLockException("Conflit de version détecté, veuillez raffraichir la page ");
+      throw new OptimisticLockException(
+          "Conflit de version détecté, veuillez raffraichir la page "
+      );
     }
 
     if (!checkIfBatchIsAccepted(batch)) {

@@ -106,7 +106,7 @@ VALUES
 
 
 -- Demo (Vegetables = 1)
-('Haricot venu de tibet', 'Haricot Mistik', 1, 'kg'),
+('Haricots extra-fins d''un beau pourpre foncé', 'Haricot Mistik', 1, 'kg'),
 ('Carotte long et souple venu de inde', 'Carotte Flakkée', 1, 'kg'),
 ('Chou-fleur cultive en Italy', 'Chou-fleur cheddar', 1, 'kg');
 

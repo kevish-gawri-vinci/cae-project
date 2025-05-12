@@ -376,7 +376,7 @@ class BatchServiceTest {
     @Test
     void shouldSetABatchAsDelivered() {
         Batch batch = createMockBatch("accepted", 1L);
-
+        batch.setVersion(0L);
         when(batchRepository.findById(batch.getId())).thenReturn(Optional.of(batch));
 
         batchService.deliveredBatch(batch.getId(), 0L);
