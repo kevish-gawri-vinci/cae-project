@@ -26,36 +26,30 @@ import ProductCardHomepage from '../Products/ProductCardHomepage.tsx';
 
 const HomePage = () => {
   // const { authenticatedUser } = useContext<UserContextType>(UserContext);
-  const { getAllbatches } = useContext(BatchContext);
+  const { getAllbatches, getAllProductType } = useContext(BatchContext);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('');
   const [allProducts, setAllProducts] = useState<Batch[]>([]);
   const [recentBatchs, setRecentBatches] = useState<Batch[]>([]);
   const [productTypes, setProductTypes] = useState<ProductType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(''); // Correction ici
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchProductTypes = async () => {
-      try {
-        const response = await fetch('/api/products/types');
-        if (!response.ok) {
-          throw new Error(
-            'Erreur lors de la récupération des types de produits',
-          );
-        }
-        const data = await response.json();
-        setProductTypes(data);
-      } catch (error) {
-        console.error('Erreur:', error);
-        setError('Erreur lors du chargement des types de produits');
-      } finally {
-        setLoading(false);
-      }
-    };
+      setLoading(true);
+      const allType = await getAllProductType();
+      console.log(allType);
 
+      if (allType) {
+        setProductTypes(allType);
+      } else {
+        setError('erreur lors que la liste des types de produits');
+      }
+      setLoading(false);
+    };
     fetchProductTypes();
-  }, []);
+  }, [getAllProductType]); // Correction ici
 
   useEffect(() => {
     const fetchBatches = async () => {
@@ -126,8 +120,8 @@ const HomePage = () => {
           >
             <MenuItem value="">Tous</MenuItem>
             {productTypes.map((type) => (
-              <MenuItem key={type.id} value={type.id}>
-                {type.name}
+              <MenuItem key={type.id} value={type.type}>
+                {type.type}
               </MenuItem>
             ))}
           </Select>
@@ -149,8 +143,6 @@ const HomePage = () => {
           }}
         />
       </Stack>
-
-      <Carrousel batches={recentBatchs} />
 
       <Grid container spacing={2} sx={{ marginTop: 2 }}>
         {filteredProducts.length > 0 ? (

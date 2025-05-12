@@ -1,5 +1,9 @@
 import { SaleLine } from '../types/basketTypes';
-import { BatchProposal, batchestatus } from '../types/batchTypes';
+import {
+  BatchProposal,
+  batchestatus,
+  EditProductType,
+} from '../types/batchTypes';
 
 const API_BASE_URL = '/api/batches';
 const API_BASE_URL_IMAGE = '/api/photos';
@@ -298,4 +302,47 @@ export const postCreateSale = async (token: string, saleLines: SaleLine[]) => {
   if (!response.ok) {
     throw new Error(`${await response.text}`);
   }
+};
+
+export const getAllProductTypesService = async () => {
+  const response = await fetch(`${API_BASE_URL_PRODUCT}/types`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  if (!response.ok) throw new Error(await response.text());
+
+  const data = await response.json();
+  return data;
+};
+
+export const createProductTypeService = async (
+  token: string,
+  productType: string,
+) => {
+  const response = await fetch(`${API_BASE_URL_PRODUCT}/type`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ productType }),
+  });
+  if (!response.ok) throw new Error(await response.text());
+};
+
+export const editProductTypeService = async (
+  token: string,
+  editProductType: EditProductType,
+) => {
+  const response = await fetch(`${API_BASE_URL_PRODUCT}/type/edit`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(editProductType),
+  });
+  if (!response.ok) throw new Error(await response.text());
 };

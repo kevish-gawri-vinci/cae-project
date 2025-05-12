@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import {
   Box,
   TextField,
@@ -21,109 +21,55 @@ import {
   CircularProgress,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
-
-// Interface pour l'objet d'édition
-interface EditingType {
-  oldType: string;
-  newType: string;
-}
+import { BatchContext } from '../../contexts/BatchContext';
+import {
+  BatchContextType,
+  ProductType,
+  EditProductType,
+} from '../../types/batchTypes';
+import { AlertContext } from '../../contexts/AlertContext';
 
 // Interface supprimée car non utilisée
 
 const ProductTypeManager: React.FC = () => {
   // États pour gérer les données et l'interface
   const [typeName, setTypeName] = useState<string>('');
-  const [types, setTypes] = useState<string[]>([]);
+  const [types, setTypes] = useState<ProductType[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [success, setSuccess] = useState<string>('');
   const [openEditDialog, setOpenEditDialog] = useState<boolean>(false);
-  const [openDeleteDialog, setOpenDeleteDialog] = useState<boolean>(false);
-  const [editingType, setEditingType] = useState<EditingType>({
-    oldType: '',
-    newType: '',
-  });
-  const [typeToDelete, setTypeToDelete] = useState<string>('');
+  const [oldType, setOldType] = useState<string>('');
+  const [newType, setNewType] = useState<string>('');
+  const { showSuccessMessage } = useContext(AlertContext);
+
   const [snackbarOpen, setSnackbarOpen] = useState<boolean>(false);
+  const { getAllProductType, createProductType, editProductType } =
+    useContext<BatchContextType>(BatchContext);
 
-  // Chargement des types au démarrage
   useEffect(() => {
-    fetchProductTypes();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const fetchProductTypes = async () => {
+      setLoading(true);
+      const allType = await getAllProductType();
+      console.log(allType);
 
-  // Fonction pour récupérer les types
-  const fetchProductTypes = async (): Promise<void> => {
-    setLoading(true);
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        throw new Error('Aucun token trouvé. Veuillez vous reconnecter.');
+      if (allType) {
+        setTypes(allType);
       }
-
-      const response = await fetch('/api/products/types', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Erreur ${response.status}: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      setTypes(Array.isArray(data) ? data : []);
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : 'Une erreur inconnue est survenue';
-      setError('Erreur de chargement: ' + errorMessage);
-      showSnackbar('error', 'Erreur de chargement des types de produits');
-    } finally {
       setLoading(false);
-    }
-  };
+    };
+    fetchProductTypes();
+  }, [getAllProductType]);
 
-  // Fonction pour ajouter un type
   const handleAddType = async (): Promise<void> => {
     if (typeName.trim() === '') {
       setError('Le nom du type ne peut pas être vide');
       return;
     }
-
-    setLoading(true);
-    setError('');
-
     try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        throw new Error('Aucun token trouvé. Veuillez vous reconnecter.');
-      }
-
-      const response = await fetch('/api/products/type', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ productType: typeName }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          errorData.message ||
-            `Erreur ${response.status}: ${response.statusText}`,
-        );
-      }
-
-      await fetchProductTypes();
+      await createProductType(typeName);
       setTypeName('');
-      setSuccess('Type de produit ajouté avec succès');
-      showSnackbar('success', 'Type de produit ajouté avec succès');
+      showSuccessMessage('Type de produit ajouté avec succès');
     } catch (error) {
       const errorMessage =
         error instanceof Error
@@ -136,55 +82,20 @@ const ProductTypeManager: React.FC = () => {
     }
   };
 
-  // Fonctions pour gérer la modification
-  const openEdit = (type: string): void => {
-    setEditingType({ oldType: type, newType: type });
-    setOpenEditDialog(true);
-  };
-
-  const closeEditDialog = (): void => {
-    setOpenEditDialog(false);
-  };
-
-  const handleEditType = async (): Promise<void> => {
-    if (editingType.newType.trim() === '') {
-      setError('Le nouveau nom du type ne peut pas être vide');
+  const hangleEditType = async (newT: string, oldT: string) => {
+    if (newT.trim() === '') {
+      setError('Le nom du type ne peut pas être vide');
       return;
     }
-
-    setLoading(true);
-    setError('');
-
+    const editProductTypeData: EditProductType = {
+      newProductType: newT,
+      oldProductType: oldT,
+    };
     try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        throw new Error('Aucun token trouvé. Veuillez vous reconnecter.');
-      }
-
-      const response = await fetch('/api/products/type/edit', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          oldProductType: editingType.oldType,
-          newProductType: editingType.newType,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          errorData.message ||
-            `Erreur ${response.status}: ${response.statusText}`,
-        );
-      }
-
-      await fetchProductTypes();
-      closeEditDialog();
-      setSuccess('Type de produit modifié avec succès');
-      showSnackbar('success', 'Type de produit modifié avec succès');
+      await editProductType(editProductTypeData);
+      setNewType('');
+      setOldType('');
+      showSuccessMessage('Type de produit modifié avec succès');
     } catch (error) {
       const errorMessage =
         error instanceof Error
@@ -195,37 +106,21 @@ const ProductTypeManager: React.FC = () => {
         'error',
         'Erreur lors de la modification du type de produit',
       );
-    } finally {
-      setLoading(false);
     }
   };
 
-  // Fonctions pour gérer la suppression (si nécessaire dans le futur)
-  const openDelete = (type: string): void => {
-    setTypeToDelete(type);
-    setOpenDeleteDialog(true);
+  const openEdit = (): void => {
+    setOpenEditDialog(true);
   };
 
-  const closeDeleteDialog = (): void => {
-    setOpenDeleteDialog(false);
+  const closeEditDialog = (): void => {
+    setOpenEditDialog(false);
   };
 
-  const handleDeleteType = async (): Promise<void> => {
-    // Cette fonction est préparée mais non implémentée car l'API de suppression
-    // n'est pas fournie dans vos exemples. Vous pouvez l'implémenter plus tard.
-    setOpenDeleteDialog(false);
-    showSnackbar(
-      'info',
-      "La fonctionnalité de suppression n'est pas encore implémentée",
-    );
-  };
-
-  // Gestion des snackbars
   const showSnackbar = (
     severity: 'success' | 'error' | 'warning' | 'info',
     message: string,
   ): void => {
-    setSuccess(severity === 'success' ? message : '');
     setError(severity === 'error' ? message : '');
     setSnackbarOpen(true);
   };
@@ -319,28 +214,21 @@ const ProductTypeManager: React.FC = () => {
                       <Box>
                         <IconButton
                           edge="end"
-                          onClick={() => openEdit(type)}
+                          onClick={() => {
+                            openEdit();
+                            setOldType(type.type);
+                          }}
                           color="primary"
                           size="small"
                           sx={{ mr: 1 }}
                         >
                           <EditIcon />
                         </IconButton>
-                        {/* Bouton de suppression désactivé car non implémenté dans l'API */}
-                        <IconButton
-                          edge="end"
-                          onClick={() => openDelete(type)}
-                          color="error"
-                          size="small"
-                          disabled={true}
-                        >
-                          <DeleteIcon />
-                        </IconButton>
                       </Box>
                     }
                   >
                     <ListItemText
-                      primary={type}
+                      primary={type.type}
                       primaryTypographyProps={{ fontWeight: 'medium' }}
                     />
                   </ListItem>
@@ -351,7 +239,6 @@ const ProductTypeManager: React.FC = () => {
         </Grid>
       </Paper>
 
-      {/* Boîte de dialogue pour modifier un type */}
       <Dialog
         open={openEditDialog}
         onClose={closeEditDialog}
@@ -367,10 +254,8 @@ const ProductTypeManager: React.FC = () => {
             type="text"
             fullWidth
             variant="outlined"
-            value={editingType.newType}
-            onChange={(e) =>
-              setEditingType({ ...editingType, newType: e.target.value })
-            }
+            value={newType}
+            onChange={(e) => setNewType(e.target.value)}
             error={!!error && error.includes('modification')}
             helperText={error && error.includes('modification') ? error : ''}
           />
@@ -380,10 +265,12 @@ const ProductTypeManager: React.FC = () => {
             Annuler
           </Button>
           <Button
-            onClick={handleEditType}
+            onClick={() => {
+              hangleEditType(newType, oldType);
+            }}
             color="primary"
             variant="contained"
-            disabled={loading || editingType.newType.trim() === ''}
+            disabled={loading || newType.trim() === ''}
             startIcon={loading ? <CircularProgress size={20} /> : null}
           >
             Enregistrer
@@ -391,50 +278,14 @@ const ProductTypeManager: React.FC = () => {
         </DialogActions>
       </Dialog>
 
-      {/* Boîte de dialogue pour supprimer un type (préparé pour une future implémentation) */}
-      <Dialog
-        open={openDeleteDialog}
-        onClose={closeDeleteDialog}
-        fullWidth
-        maxWidth="xs"
-      >
-        <DialogTitle>Confirmer la suppression</DialogTitle>
-        <DialogContent>
-          <Typography>
-            Êtes-vous sûr de vouloir supprimer le type "{typeToDelete}" ?
-          </Typography>
-          <Typography
-            variant="caption"
-            color="error"
-            sx={{ mt: 1, display: 'block' }}
-          >
-            Cette action est irréversible et pourrait affecter les produits
-            associés à ce type.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={closeDeleteDialog} color="inherit">
-            Annuler
-          </Button>
-          <Button onClick={handleDeleteType} color="error" variant="contained">
-            Supprimer
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Snackbar pour les notifications */}
       <Snackbar
         open={snackbarOpen}
         autoHideDuration={6000}
         onClose={handleSnackbarClose}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert
-          onClose={handleSnackbarClose}
-          severity={error ? 'error' : success ? 'success' : 'info'}
-          sx={{ width: '100%' }}
-        >
-          {error || success}
+        <Alert onClose={handleSnackbarClose} sx={{ width: '100%' }}>
+          {error}
         </Alert>
       </Snackbar>
     </Container>

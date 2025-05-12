@@ -106,7 +106,7 @@ VALUES
 
 
 -- Demo (Vegetables = 1)
-('Haricot venu de tibet', 'Haricot Mistik', 1, 'kg'),
+('Haricots extra-fins d''un beau pourpre foncé', 'Haricot Mistik', 1, 'kg'),
 ('Carotte long et souple venu de inde', 'Carotte Flakkée', 1, 'kg'),
 ('Chou-fleur cultive en Italy', 'Chou-fleur cheddar', 1, 'kg');
 
@@ -127,7 +127,6 @@ VALUES
     --limonade
     (28, 'https://projetcaegroup04.blob.core.windows.net/dev/8f465766-5d02-45ed-9c85-bfaa86358122');
 
--- Insert batches
 -- Insert batches with explicit IDs
 INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
 VALUES
@@ -141,9 +140,7 @@ VALUES
     ( 17, 2, 1, 'proposed', 0.6, '2025-04-20', NULL, 400, 0, 0),
     ( 22, 2, 4, 'sold_out', 0.9, '2025-04-14', NULL, 0, 120, 4),
     -- chou fleur
-    ( 35, 2, 7, 'available', 2.2, '2025-04-08', '2025-04-13', 100, 40, 10),
-    -- haricot
-    (33, 2, 5, 'accepted', 5, '2025-04-22', NULL, 100, 0, 0);
+    ( 35, 2, 7, 'available', 2.2, '2025-04-08', '2025-04-13', 100, 40, 10);
 
 -- INSERT reservations
 INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
@@ -209,7 +206,8 @@ VALUES
     ('Courgette ventrue à peau vert très pâle', 'Courgette blanche d Egypte', 1, 'kg' ),
     ('Carottes à la saveur sucrée, de couleur pourpre violet dont la chair est orangée', 'Carottes Cosmic Purple', 1, 'kg'),
     ('Texture onctueuse cristallisée, arômes rappellent la richesse florale des prairies printanières', 'Miel de Pissenlit BIO 250gr', 7, 'pc'),
-    ('Cerise de couleur jaune marbrée de rouge, ferme et croquante', 'Cerise Napoléon', 3, 'kg');
+    ('Cerise de couleur jaune marbrée de rouge, ferme et croquante', 'Cerise Napoléon', 3, 'kg'),
+    ('Tomate qui pour sur les motagne du nord','Tomate Voyage', 3, 'kg');
     
 
 INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
@@ -218,7 +216,9 @@ VALUES
     (37, 5, 2, 'available', 3.75, '2025-04-12', '2025-04-17', 185, 95,20 ),
     (38, 5, 1, 'sold_out', 3.22, '2025-04-15', '2025-04-20', 0, 185, 0),
     (39, 5, 2, 'available', 11.9, '2025-04-18', '2025-04-22', 6, 0, 2),
-    (40, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0);
+    (40, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0),
+    -- haricot
+    (33, 5, 5, 'sold_out', 2.99, '2025-04-22', '2025-05-12', 0, 220, 0);
 
 INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
 VALUES
@@ -238,6 +238,13 @@ VALUES
     (9, 15, 1, 11.9),
     (10, 15, 1, 5.00);
 
+INSERT INTO notifications(date_time, is_read, batch, message, reason)
+VALUES ('2025-05-12', false, 11, 'votre batch a ete accepte avec sucess', 'lot accepter'),
+       ('2025-05-12', false, 12,  'votre batch a ete accepte avec sucess', 'lot accepter'),
+       ('2025-05-12', false, 13,  'votre batch a ete accepte avec sucess', 'lot accepter'),
+       ('2025-05-12', false, 14, 'votre batch a ete accepte avec sucess', 'lot accepter'),
+       ('2025-05-12', false, 15,  'test pour refuser le lot pour demo', 'lot refusé'),
+       ('2025-05-12', false, 16,  'votre batch a ete accepte avec sucess', 'lot accepter');
 
 
 -- Additional sold_out batches for sales test
