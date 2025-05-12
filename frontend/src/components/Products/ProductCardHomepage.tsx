@@ -48,7 +48,7 @@ const ProductCardHomePage: React.FC<ProductCardProps> = ({
   const handleRemoveFromSale = async () => {
     setError('');
     try {
-      await removeFromSale(batch.id, quantity);
+      await removeFromSale(batch.id, quantity, batch.version);
       setAvailableQuantity((prev) => {
         const newValue = prev - quantity;
         if (newValue === 0 && onRemove) {

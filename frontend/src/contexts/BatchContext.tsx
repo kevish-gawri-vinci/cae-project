@@ -156,6 +156,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
   const refuseOrAcceptBatch = async (
     id: number,
     decision: 'refuse' | 'accept',
+    version: number | undefined,
     raison?: string,
   ) => {
     if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
@@ -170,6 +171,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
         id,
         authenticatedUser.token,
         decision,
+        version,
         raison || undefined,
       );
     } catch (error) {
@@ -209,7 +211,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const deliveredBatch = async (id: number) => {
+  const deliveredBatch = async (id: number, version: number | undefined) => {
     if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
     if (
       authenticatedUser.role != 'manager' &&
@@ -220,7 +222,7 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
       );
     }
     try {
-      await deliveredBatchesService(id, authenticatedUser.token);
+      await deliveredBatchesService(id, authenticatedUser.token, version);
     } catch (error) {
       throw new Error(
         'Erreur lors de enregistrement de la livraison du lot. Veuillez réessayer.',
@@ -256,12 +258,21 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     return sales;
   };
 
-  const removeFromSale = async (batchId: number, quantity: number) => {
+  const removeFromSale = async (
+    batchId: number,
+    quantity: number,
+    version: number | undefined,
+  ) => {
     if (!authenticatedUser) {
       throw new Error('Utilisateur non authentifié');
     }
     try {
-      await removeStockService(batchId, quantity, authenticatedUser.token);
+      await removeStockService(
+        batchId,
+        quantity,
+        authenticatedUser.token,
+        version,
+      );
     } catch (error) {
       throw new Error('Erreur lors du retrait de stock');
     }

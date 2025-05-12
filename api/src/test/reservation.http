@@ -1,6 +1,6 @@
 @BASE_URL = http://localhost:3000
-@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDUxNjQwMzcsImV4cCI6MTc0NTI1MDQzN30.plrL1Izm7v9uD4n01Rm2Wg-hSCAzdtPb4vZJm87rSTU
-@ManagerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoibWFuYWdlckB0ZXJyb2lyLmNvbSIsImlhdCI6MTc0Njk3MDU5OCwiZXhwIjoxNzQ3MDU2OTk4fQ.U93KYQq6GSPT9wxouTrvFtLghgzdGF67zCZh4iMz9WQ
+@CustomerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoiY3VzdG9tZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDcwNTk5MjgsImV4cCI6MTc0NzE0NjMyOH0.0ku0Gb1le2ED-gY9qX9ydSDzVfAC06eOmlpY5KhXiM8
+@ManagerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoibWFuYWdlckB0ZXJyb2lyLmNvbSIsImlhdCI6MTc0NzA1OTk5MiwiZXhwIjoxNzQ3MTQ2MzkyfQ.Y_AD2Vl3NM_IbLLh-ElXy5DD35FTuno87CdO_UDJ_6w
 
 ### Login of a customer to get a valid token [Expected 200]
 POST {{BASE_URL}}/auths/login
@@ -62,6 +62,10 @@ Authorization: Bearer {{CustomerToken}}
 ### Gets a list of reservations [Expected 200]
 GET {{BASE_URL}}/reservations
 Authorization: Bearer {{CustomerToken}}
+
+### Gets a list of reservations [Expected 200]
+GET {{BASE_URL}}/reservations
+Authorization: Bearer {{ManagerToken}}
 
 ### Gets the infos of one reservation [Expected 200]
 GET {{BASE_URL}}/reservations/20

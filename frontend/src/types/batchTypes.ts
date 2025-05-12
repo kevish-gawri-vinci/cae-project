@@ -23,6 +23,7 @@ interface Batch {
   description: string;
   unit: string;
   type: string;
+  version?: number;
 }
 // producter page
 interface ProducerBatch {
@@ -71,17 +72,22 @@ interface BatchContextType {
   getMybatches: (filtre: batchestatus) => Promise<ProducerBatch[] | []>;
   getAllImages: (name: string) => Promise<string[] | []>;
   uploadNewImage: (name: number, file: File) => Promise<void>;
-  removeFromSale: (batchId: number, quantity: number) => Promise<void>;
+  removeFromSale: (
+    batchId: number,
+    quantity: number,
+    version: number | undefined,
+  ) => Promise<void>;
   updateImage: (name: number, pictureUrl: string) => void;
   getAllbatches: () => Promise<Batch[] | []>;
   refuseOrAcceptBatch: (
     id: number,
     decision: 'refuse' | 'accept',
+    version: number | undefined,
     raison?: string,
   ) => void;
   getProposedBatches: () => Promise<Batch[] | []>;
   getAcceptedBatches: () => Promise<Batch[] | []>;
-  deliveredBatch: (id: number) => void;
+  deliveredBatch: (id: number, version: number | undefined) => void;
   getSales: (
     productId: number | undefined,
     year: number | undefined,

@@ -153,9 +153,14 @@ export const refuseOrAcceptBatchService = async (
   id: number,
   token: string,
   decision: 'refuse' | 'accept',
+  version: number | undefined,
   reason?: string,
 ) => {
-  const body: { decision: 'accept' | 'refuse'; reason?: string } = { decision };
+  const body: {
+    decision: 'accept' | 'refuse';
+    version: number;
+    reason?: string;
+  } = { decision, version: version ?? 0 };
   if (decision === 'refuse' && reason) {
     body.reason = reason;
   }
@@ -198,13 +203,18 @@ export const getAcceptedBatchesService = async (token: string) => {
   return data;
 };
 
-export const deliveredBatchesService = async (id: number, token: string) => {
+export const deliveredBatchesService = async (
+  id: number,
+  token: string,
+  version: number | undefined,
+) => {
   const response = await fetch(`${API_BASE_URL}/${id}/delivered`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
+    body: version?.toString(),
   });
   if (!response.ok) throw new Error(await response.text());
 
@@ -259,6 +269,7 @@ export const removeStockService = async (
   batchId: number,
   quantity: number,
   token: string,
+  version: number | undefined,
 ): Promise<void> => {
   const response = await fetch(`${API_BASE_URL}/${batchId}/remove-stock`, {
     method: 'POST',
@@ -266,7 +277,7 @@ export const removeStockService = async (
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ quantity }),
+    body: JSON.stringify({ quantity, version }),
   });
   if (!response.ok) {
     const errorText = await response.text();

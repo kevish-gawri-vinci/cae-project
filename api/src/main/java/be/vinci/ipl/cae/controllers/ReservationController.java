@@ -7,6 +7,8 @@ import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.ReservationService;
 import jakarta.validation.Valid;
 import java.util.List;
+
+import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -96,8 +98,8 @@ public class ReservationController {
    */
   @PostMapping("/{id}/retrieve")
   @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
-  public void markResAsRetrieved(@PathVariable Long id) {
-    reservationService.markReservationAsRetrieved(id);
+  public void markResAsRetrieved(@PathVariable Long id, @NotNull @RequestBody Long version) {
+    reservationService.markReservationAsRetrieved(id, version);
   }
 
   /**
@@ -107,7 +109,7 @@ public class ReservationController {
    */
   @PostMapping("/{id}/abandon")
   @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
-  public void abandonReservation(@PathVariable Long id) {
-    reservationService.abandonReservation(id);
+  public void abandonReservation(@PathVariable Long id, @NotNull @RequestBody Long version) {
+    reservationService.abandonReservation(id, version);
   }
 }

@@ -1,5 +1,6 @@
 package be.vinci.ipl.cae.exceptions;
 
+import jakarta.persistence.OptimisticLockException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -223,6 +224,18 @@ public class GlobalExceptionHandler {
     logger.info("Forbidden access: {}", errorDetailsLog);
     return new ResponseEntity<>(errorDetailsClient, HttpStatus.FORBIDDEN);
   }
+
+  /**
+   * Handle AccessDeniedException.
+   *
+   * @param ex      the exception.
+   * @return the response entity.
+   */
+  @ExceptionHandler(OptimisticLockException.class)
+  public ResponseEntity<String> handleOptimisticLockException(OptimisticLockException ex) {
+    return ResponseEntity.status(HttpStatus.CONFLICT).body("Conflit de version détecté");
+  }
+
 
   /**
    * Handle every exception thrown by jakarta validators (@NotBlank, @NotNull, ...).

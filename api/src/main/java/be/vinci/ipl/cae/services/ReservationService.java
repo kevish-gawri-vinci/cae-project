@@ -21,6 +21,8 @@ import be.vinci.ipl.cae.repositories.ReservationRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import jakarta.persistence.OptimisticLockException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -100,7 +102,7 @@ public class ReservationService {
    */
   public List<OneReservationDto> getReservations(User customer) {
     List<Reservation> reservations = reservationRepository.findAllByCustomer(customer);
-    return buildReservationsList(reservations);
+    return buildReservationsList(reservations, true);
   }
 
   /**
@@ -110,7 +112,7 @@ public class ReservationService {
    */
   public List<OneReservationDto> getAllReservations() {
     ReservationStatus status = getReservationStatus("created");
-    return buildReservationsList(reservationRepository.findAllByStatus(status));
+    return buildReservationsList(reservationRepository.findAllByStatus(status), false);
   }
 
   /**
@@ -170,7 +172,7 @@ public class ReservationService {
    * @return the batch if found
    */
   private Batch getBatchById(Long id) {
-    return batchRepository.findById(id)
+    return batchRepository.findWithLock(id)
         .orElseThrow(() -> {
           return new ResourceNotFoundException();
         });
@@ -215,7 +217,7 @@ public class ReservationService {
     return id;
   }
 
-  private List<OneReservationDto> buildReservationsList(List<Reservation> reservations) {
+  private List<OneReservationDto> buildReservationsList(List<Reservation> reservations, boolean forCustomer) {
     List<OneReservationDto> reservationList = new ArrayList<>();
     reservations.forEach((r) -> {
       OneReservationDto oneReservation = new OneReservationDto();
@@ -230,6 +232,9 @@ public class ReservationService {
       oneReservation.setTotalPrice(r.getTotalPrice());
       oneReservation.setFirstName(r.getCustomer().getFirstName());
       oneReservation.setLastName(r.getCustomer().getLastName());
+      if (!forCustomer) {
+        oneReservation.setVersion(r.getVersion());
+      }
       reservationList.add(oneReservation);
     });
     return reservationList;
@@ -299,9 +304,14 @@ public class ReservationService {
    * @param resId said reservation
    */
   @Transactional(timeout = 10)
-  public void abandonReservation(Long resId) {
+  public void abandonReservation(Long resId, Long version) {
     Reservation r = reservationRepository.findById(resId)
         .orElseThrow(() -> new ResourceNotFoundException());
+
+    if (!r.getVersion().equals(version)) {
+      throw new OptimisticLockException("Conflits de version détecté.");
+    }
+
     cancelOrAbandonOneReservation(r, "abandoned");
   }
 
@@ -311,9 +321,13 @@ public class ReservationService {
    * @param resId reservation id
    */
   @Transactional(timeout = 10)
-  public void markReservationAsRetrieved(Long resId) {
+  public void markReservationAsRetrieved(Long resId, Long version) {
     Reservation r = reservationRepository.findById(resId)
         .orElseThrow(() -> new ResourceNotFoundException());
+
+    if (!r.getVersion().equals(version)) {
+      throw new OptimisticLockException("Conflits de version détecté.");
+    }
 
     String status = r.getStatus().getStatus();
 

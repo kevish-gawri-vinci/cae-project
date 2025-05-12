@@ -129,7 +129,7 @@ const router = createBrowserRouter([
       {
         path: 'receptionBatch',
         element: (
-          <ProtectedRoute allowedRoles={['manager']}>
+          <ProtectedRoute allowedRoles={['manager', 'volunteer']}>
             <ReceptionBatchPage />
           </ProtectedRoute>
         ),

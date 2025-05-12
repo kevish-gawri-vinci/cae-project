@@ -17,4 +17,5 @@ public class OneReservationDto {
   private int totalQuantity;
   private String firstName;
   private String lastName;
+  private Long version;
 }

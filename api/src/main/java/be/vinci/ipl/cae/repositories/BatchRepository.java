@@ -11,7 +11,9 @@ import java.util.Optional;
 import jakarta.persistence.LockModeType;
 import lombok.NonNull;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 
@@ -21,15 +23,14 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface BatchRepository extends CrudRepository<Batch, Long> {
   /**
-   * Retrieves the batch by its id.
+   * Retrieves the batch by its id with the pessimistic lock.
    *
    * @param id id of the batch
    * @return Optional of the batch
    */
-  @Override
-  @NonNull
   @Lock(LockModeType.PESSIMISTIC_WRITE)
-  Optional<Batch> findById(@NonNull Long id);
+  @Query("SELECT b FROM Batch b WHERE b.id = :id")
+  Optional<Batch> findWithLock(@Param("id") Long id);
 
   /**
    * Finds the batch of the producer and the status.

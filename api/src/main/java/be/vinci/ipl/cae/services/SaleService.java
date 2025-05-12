@@ -104,7 +104,7 @@ public class SaleService {
     Sale sale = initiateSale();
     double totalPrice = 0;
     for (FinalizeSaleDto saleLine : list) {
-      Batch batch = batchRepository.findById(saleLine.getBatchId())
+      Batch batch = batchRepository.findWithLock(saleLine.getBatchId())
           .orElseThrow(() -> new ResourceNotFoundException("Le produit séléctionné n'existe pas"));
       // Check if batch is in sale
       if (!batchService.checkIfBatchInSale(batch)) {

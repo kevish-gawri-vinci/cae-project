@@ -344,3 +344,4 @@ VALUES
 
 -- ADD VERSIONS TO BATCHES
 UPDATE batches SET version = 0 WHERE version IS NULL;
+UPDATE reservations SET version = 0 WHERE version IS NULL;

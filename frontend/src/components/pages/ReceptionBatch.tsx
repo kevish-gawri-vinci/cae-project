@@ -27,9 +27,12 @@ const ReceptionBatchPage = () => {
     setBatches((prevBatches) => prevBatches.filter((batch) => batch.id !== id));
   };
 
-  const handleDeliverBatch = async (id: number) => {
+  const handleDeliverBatch = async (
+    id: number,
+    version: number | undefined,
+  ) => {
     try {
-      await deliveredBatch(id);
+      await deliveredBatch(id, version);
       const productName = batches.find((b) => b.id == id)?.name;
       showSuccessMessage(
         productName
@@ -112,7 +115,7 @@ const ReceptionBatchPage = () => {
               variant="contained"
               color="success"
               onClick={() => {
-                handleDeliverBatch(batch.id);
+                handleDeliverBatch(batch.id, batch.version);
                 handleRemoveBatch(batch.id);
               }}
             >

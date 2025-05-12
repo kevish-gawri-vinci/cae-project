@@ -17,4 +17,5 @@ public class InSaleBatchDto {
   private String unit;
   private String type;
   private String description;
+  private Long version;
 }

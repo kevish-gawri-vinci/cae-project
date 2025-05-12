@@ -1,6 +1,7 @@
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import be.vinci.ipl.cae.models.dtos.BatchDecisionDto;
 import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
@@ -325,16 +326,20 @@ class BatchServiceTest {
     void shouldAcceptBatchProposal() {
         Long batchId = 1L;
         Batch batch = createMockBatch("proposed", batchId);
+        batch.setVersion(0L);
         Manager acceptedBy = new Manager();
         User user = new User();
         Long userId = 4L;
         user.setId(userId);
         acceptedBy.setId(userId);
+        BatchDecisionDto reqData = new BatchDecisionDto();
+        reqData.setVersion(0L);
+        reqData.setReason("Reason of refusal x");
 
         when(batchRepository.findById(batchId)).thenReturn(Optional.of(batch));
         when(managerRepository.findManagerById(any(Long.class))).thenReturn(acceptedBy);
 
-        batchService.acceptBatch(batchId, user.getId());
+        batchService.acceptBatch(batchId, user.getId(), reqData);
 
         assertEquals("accepted", batch.getStatus().getStatus());
 
@@ -345,18 +350,22 @@ class BatchServiceTest {
     void shouldRefuseBatchProposal() {
         Long batchId = 1L;
         Batch batch = createMockBatch("proposed", batchId);
+        batch.setVersion(0L);
         Manager acceptedBy = new Manager();
         User user = new User();
         Long userId = 4L;
         user.setId(userId);
         acceptedBy.setId(userId);
+        BatchDecisionDto reqData = new BatchDecisionDto();
+        reqData.setVersion(0L);
+        reqData.setReason("Reason of refusal x");
 
 
         when(batchRepository.findById(batchId)).thenReturn(Optional.of(batch));
         when(managerRepository.findManagerById(any(Long.class))).thenReturn(acceptedBy);
         doNothing().when(notificationService).createNotification(any(Batch.class), anyString(), anyString());
 
-        batchService.refuseBatch(batchId, user.getId(), "Reason of refusal");
+        batchService.refuseBatch(batchId, user.getId(), reqData);
 
         assertEquals("refused", batch.getStatus().getStatus());
 

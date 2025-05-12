@@ -1,12 +1,12 @@
 @BASE_URL = http://localhost:3000
-@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoicHJvZHVjZXJAdGVycm9pci5jb20iLCJpYXQiOjE3NDY4ODA2NDEsImV4cCI6MTc0Njk2NzA0MX0.nT9aBL8zzwlbqC8jIdc-XhRKMpaFdpSkcIBxyRpJVlY
+@ProducerToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoMCIsImVtYWlsIjoibWFuYWdlckB0ZXJyb2lyLmNvbSIsImlhdCI6MTc0NzA1NDE2NywiZXhwIjoxNzQ3MTQwNTY3fQ.GYWLS_YtW_yYTdE20A3HhuScDhiLDM1791NO0suejqI
 
 ### Login of a producer to get a valid token
 POST {{BASE_URL}}/auths/login
 Content-Type: application/json
 
 {
-  "email": "producer@terroir.com",
+  "email": "manager@terroir.com",
   "password": "Mdp.1234"
 }
 
@@ -21,6 +21,18 @@ Authorization: Bearer {{ProducerToken}}
 ### Get all reservations
 GET {{BASE_URL}}/batches?type=all
 Authorization: Bearer {{ProducerToken}}
+
+### Get all reservations
+GET {{BASE_URL}}/batches/accepted
+Authorization: Bearer {{ProducerToken}}
+
+### Get all reservations
+POST {{BASE_URL}}/batches/2/delivered
+Content-Type: application/json
+Authorization: Bearer {{ProducerToken}}
+
+0
+
 
 ### Get every product in sale
 GET {{BASE_URL}}/batches/in-sale

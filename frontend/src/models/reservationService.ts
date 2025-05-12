@@ -54,6 +54,7 @@ export const cancelReservationService = async (
 export const retrieveReservationService = async (
   token: string,
   reservationId: number,
+  version: number | undefined,
 ) => {
   const response = await fetch(
     `${API_BASE_URL}/reservations/${reservationId}/retrieve`,
@@ -63,6 +64,7 @@ export const retrieveReservationService = async (
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
+      body: version?.toString(),
     },
   );
   if (!response.ok) throw new Error(await response.text());
@@ -71,6 +73,7 @@ export const retrieveReservationService = async (
 export const abandonReservationService = async (
   token: string,
   reservationId: number,
+  version: number | undefined,
 ) => {
   const response = await fetch(
     `${API_BASE_URL}/reservations/${reservationId}/abandon`,
@@ -80,6 +83,7 @@ export const abandonReservationService = async (
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
+      body: version?.toString(),
     },
   );
   if (!response.ok) throw new Error(await response.text());

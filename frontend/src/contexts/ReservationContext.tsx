@@ -66,7 +66,10 @@ const ReservationContextProvider: React.FC<{ children: ReactNode }> = ({
     }
   };
 
-  const retrieveReservation = async (reservationId: number) => {
+  const retrieveReservation = async (
+    reservationId: number,
+    version: number | undefined,
+  ) => {
     if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
     if (
       authenticatedUser.role !== 'manager' &&
@@ -75,13 +78,20 @@ const ReservationContextProvider: React.FC<{ children: ReactNode }> = ({
       throw new Error('utilisateur non autorisé à effectuer cette action');
     }
     try {
-      await retrieveReservationService(authenticatedUser.token, reservationId);
+      await retrieveReservationService(
+        authenticatedUser.token,
+        reservationId,
+        version,
+      );
     } catch (error) {
       throw new Error('Erreur lors de la récupération de la réservation');
     }
   };
 
-  const abandonReservation = async (reservationId: number) => {
+  const abandonReservation = async (
+    reservationId: number,
+    version: number | undefined,
+  ) => {
     if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
     if (
       authenticatedUser.role !== 'manager' &&
@@ -90,7 +100,11 @@ const ReservationContextProvider: React.FC<{ children: ReactNode }> = ({
       throw new Error('utilisateur non autorisé à effectuer cette action');
     }
     try {
-      await abandonReservationService(authenticatedUser.token, reservationId);
+      await abandonReservationService(
+        authenticatedUser.token,
+        reservationId,
+        version,
+      );
     } catch (error) {
       throw new Error("Erreur lors de l'abandon de la réservation");
     }

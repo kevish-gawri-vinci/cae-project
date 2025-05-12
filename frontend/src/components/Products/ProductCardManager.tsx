@@ -31,7 +31,7 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
 
   const handleAccept = async () => {
     try {
-      await refuseOrAcceptBatch(batch.id, 'accept');
+      await refuseOrAcceptBatch(batch.id, 'accept', batch.version);
       handleRemoveBatch(batch.id);
       showSuccessMessage(
         batch.name
@@ -49,7 +49,7 @@ const ProductCardManager: React.FC<ProductCardProps> = ({
     const text = reason.trim();
 
     try {
-      await refuseOrAcceptBatch(batch.id, 'refuse', text);
+      await refuseOrAcceptBatch(batch.id, 'refuse', batch.version, text);
       showSuccessMessage(
         batch.name
           ? `Lot de ${batch.name} refusé avec succès`

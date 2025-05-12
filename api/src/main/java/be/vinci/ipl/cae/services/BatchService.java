@@ -3,6 +3,7 @@ package be.vinci.ipl.cae.services;
 import be.vinci.ipl.cae.exceptions.InvalidStatusException;
 import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
 import be.vinci.ipl.cae.exceptions.UnauthorizedActionException;
+import be.vinci.ipl.cae.models.dtos.BatchDecisionDto;
 import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
@@ -27,6 +28,8 @@ import be.vinci.ipl.cae.repositories.UnitRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import jakarta.persistence.OptimisticLockException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -245,15 +248,15 @@ public class BatchService {
    * @return a list of batches that are currently in sale
    */
   public List<InSaleBatchDto> getInSaleBatches() {
-    return getBatchesByStatus("available");
+    return getBatchesByStatus("available", true);
   }
 
-  private List<InSaleBatchDto> getBatchesByStatus(String statusName) {
+  private List<InSaleBatchDto> getBatchesByStatus(String statusName, boolean hasVersion) {
     BatchStatus status = getStatus(statusName);
     Iterable<Batch> batches = batchRepository.findByStatus(status);
     List<InSaleBatchDto> list = new ArrayList<>();
     batches.forEach(batch -> {
-      list.add(buildInSaleBatch(batch));
+      list.add(buildInSaleBatch(batch, hasVersion));
     });
     return list;
   }
@@ -264,7 +267,7 @@ public class BatchService {
    * @param batch of inSaleBatchDto
    * @return InSaleBatchDto
    */
-  public InSaleBatchDto buildInSaleBatch(Batch batch) {
+  public InSaleBatchDto buildInSaleBatch(Batch batch, boolean hasVersion) {
     InSaleBatchDto inSaleBatch = new InSaleBatchDto();
     inSaleBatch.setName(batch.getProduct().getName());
     inSaleBatch.setDescription(batch.getProduct().getDescription());
@@ -274,6 +277,9 @@ public class BatchService {
     inSaleBatch.setUnit(batch.getProduct().getUnit().getUnit());
     inSaleBatch.setId(batch.getId());
     inSaleBatch.setType(batch.getProduct().getType().getType());
+    if (hasVersion) {
+      inSaleBatch.setVersion(batch.getVersion());
+    }
     return inSaleBatch;
   }
 
@@ -285,9 +291,7 @@ public class BatchService {
     return "accepted".equals(batch.getStatus().getStatus());
   }
 
-  private void updateBatchStatus(Long id, Long userId, String newStatus, String reason) {
-    Batch batch = batchRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException());
+  private void updateBatchStatus(Batch batch, Long userId, String newStatus, String reason) {
     if (!checkIfBatchIsProposed(batch)) {
       throw new InvalidStatusException();
     }
@@ -310,8 +314,15 @@ public class BatchService {
    * @param id id of the batch
    * @param requesterId if of the manager
    */
-  public void acceptBatch(Long id, Long requesterId) {
-    updateBatchStatus(id, requesterId, "accepted", null);
+  @Transactional
+  public void acceptBatch(Long id, Long requesterId, BatchDecisionDto requestDto) {
+    Batch batch = batchRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException());
+    if (!requestDto.getVersion().equals(batch.getVersion())) {
+      throw new OptimisticLockException("Conflit de version, veuillez raffraîchir la page");
+    }
+    // Check of versions
+    updateBatchStatus(batch, requesterId, "accepted", null);
   }
 
   /**
@@ -322,8 +333,14 @@ public class BatchService {
    * @param id id of the batch
    * @param requesterId if of the manager
    */
-  public void refuseBatch(Long id, Long requesterId, String reason) {
-    updateBatchStatus(id, requesterId, "refused", reason);
+  @Transactional
+  public void refuseBatch(Long id, Long requesterId, BatchDecisionDto requestDto) {
+    Batch batch = batchRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException());
+    if (!requestDto.getVersion().equals(batch.getVersion())) {
+      throw new OptimisticLockException("Conflit de version, veuillez raffraîchir la page");
+    }
+    updateBatchStatus(batch, requesterId, "refused", requestDto.getReason());
   }
 
   /**
@@ -332,7 +349,7 @@ public class BatchService {
    * @return a list of batches that are currently proposed
    */
   public List<InSaleBatchDto> getProposedBatchesManager() {
-    return getBatchesByStatus("proposed");
+    return getBatchesByStatus("proposed", true);
   }
 
 
@@ -342,7 +359,7 @@ public class BatchService {
    * @return a list of batches that are currently accepted
    */
   public List<InSaleBatchDto> getAcceptedBatchesManager() {
-    return getBatchesByStatus("accepted");
+    return getBatchesByStatus("accepted", true);
   }
 
   /**
@@ -376,11 +393,17 @@ public class BatchService {
    * check if batch status id accepted.
    *
    * @param id if oh the batch
-   * @param requesterId if of the manager or volunteer
+   * @param version versionof the received batch
    */
-  public void deliveredBatch(Long id, Long requesterId) {
+  @Transactional
+  public void deliveredBatch(Long id, Long version) {
     Batch batch = batchRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException());
+
+    if (!batch.getVersion().equals(version)) {
+      throw new OptimisticLockException("Conflit de version détecté, veuillez raffraichir la page ");
+    }
+
     if (!checkIfBatchIsAccepted(batch)) {
       throw new InvalidStatusException();
     }
@@ -462,8 +485,8 @@ public class BatchService {
    * @param quantity the quantity to remove
    */
   public void removeFromStock(Long batchId, int quantity) {
-    System.out.println("🔍 Tentative de récupération du batch ID = " + batchId);
-    Batch batch = getBatchByIdIfExists(batchId);
+    Batch batch = batchRepository.findWithLock(batchId)
+        .orElseThrow(() -> new ResourceNotFoundException());
 
     if (quantity > batch.getAvailableQuantity()) {
       throw new InvalidStatusException("Quantité invalide");

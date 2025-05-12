@@ -137,9 +137,9 @@ public class BatchController {
       @Valid @RequestBody BatchDecisionDto requestDto) {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     if ("accept".equals(requestDto.getDecision())) {
-      batchService.acceptBatch(id, requester.getId());
+      batchService.acceptBatch(id, requester.getId(), requestDto);
     } else if ("refuse".equals(requestDto.getDecision())) {
-      batchService.refuseBatch(id, requester.getId(), requestDto.getReason());
+      batchService.refuseBatch(id, requester.getId(), requestDto);
     }
   }
 
@@ -161,9 +161,10 @@ public class BatchController {
    */
   @PostMapping("/{id}/delivered")
   @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
-  public void deliverBatch(@PathVariable Long id) {
+  public void deliverBatch(@PathVariable Long id, @RequestBody @NotNull Long version) {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    batchService.deliveredBatch(id, requester.getId());
+    System.out.println("VERSIOOOOON " + version);
+    batchService.deliveredBatch(id, version);
   }
 
   /**

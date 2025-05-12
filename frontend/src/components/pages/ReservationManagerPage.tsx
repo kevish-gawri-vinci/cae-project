@@ -111,7 +111,7 @@ export const ReservatiosManagerPage = () => {
 
       for (const res of todayReservations) {
         try {
-          await abandonReservation(res.id);
+          await abandonReservation(res.id, res.version);
           setReservations((prev) => prev.filter((r) => r.id !== res.id));
           successCount++;
         } catch (err) {
@@ -138,10 +138,13 @@ export const ReservatiosManagerPage = () => {
     setSelectedReservation(null);
   };
 
-  const handleRecrieveReservation = async (reservationId: number) => {
+  const handleRecrieveReservation = async (
+    reservationId: number,
+    version: number | undefined,
+  ) => {
     try {
       setRecrievingId(reservationId);
-      await retrieveReservation(reservationId);
+      await retrieveReservation(reservationId, version);
       setReservations((prev) => prev.filter((res) => res.id !== reservationId));
       showSuccessMessage('La réservation a bien été recupérée par le client');
     } catch (err) {
@@ -320,7 +323,10 @@ export const ReservatiosManagerPage = () => {
                             data-testid="recrieve-reservation"
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleRecrieveReservation(reservation.id);
+                              handleRecrieveReservation(
+                                reservation.id,
+                                reservation.version,
+                              );
                             }}
                             disabled={recrievingId === reservation.id}
                           >
