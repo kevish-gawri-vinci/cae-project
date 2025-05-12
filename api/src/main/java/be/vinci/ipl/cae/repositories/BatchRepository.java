@@ -6,6 +6,11 @@ import be.vinci.ipl.cae.models.entities.Producer;
 import be.vinci.ipl.cae.models.entities.Product;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
+import lombok.NonNull;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,6 +20,17 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface BatchRepository extends CrudRepository<Batch, Long> {
+  /**
+   * Retrieves the batch by its id.
+   *
+   * @param id id of the batch
+   * @return Optional of the batch
+   */
+  @Override
+  @NonNull
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  Optional<Batch> findById(@NonNull Long id);
+
   /**
    * Finds the batch of the producer and the status.
    *

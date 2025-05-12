@@ -59,24 +59,22 @@ public class ReservationService {
    * @param details    details of the reservation.
    * @param customer is the user making the reservation.
    */
-  @Transactional
+  @Transactional(timeout = 10)
   public void finalizeReservation(ReservationDetails details, User customer) {
     Reservation reservation = createReservation(customer, details.getRetrievalDate());
     double totalPrice = 0;
     // Total price calculation
     List<ReservationProductLine> products = details.getProducts();
     for (ReservationProductLine product : products) {
-      Batch batch = getBatchById(product.getId(), reservation);
+      Batch batch = getBatchById(product.getId());
       // Check if batch is in sale
       if (!batchService.checkIfBatchInSale(batch)) {
-        reservationRepository.delete(reservation);
         throw new InvalidStatusException();
       }
 
       //Validate Quantity
       int lineQuantity = getAndCheckQuantity(product.getQuantity(), batch);
       if (lineQuantity == -1) {
-        reservationRepository.delete(reservation);
         throw new ConflictingStateException("Quantité invalide");
       }
       // Insert ProductReservation
@@ -132,13 +130,11 @@ public class ReservationService {
    * Gets the batch by its id, if it doesn't find, it will delete the reservation.
    *
    * @param id id of the batch to be found
-   * @param reservation reservation to be deleted if not found
    * @return the batch if found
    */
-  private Batch getBatchById(Long id, Reservation reservation) {
+  private Batch getBatchById(Long id) {
     return batchRepository.findById(id)
         .orElseThrow(() -> {
-          reservationRepository.delete(reservation);
           return new ResourceNotFoundException();
         });
   }
@@ -258,6 +254,7 @@ public class ReservationService {
    * @param id id of the reservation
    * @param customer customer making the request
    */
+  @Transactional(timeout = 10)
   public void cancelMyReservation(Long id, User customer) {
     Reservation r = reservationRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException());
@@ -279,7 +276,7 @@ public class ReservationService {
     List<ProductReservation> productReservations =
         productReservationRepository.findAllByReservation(r);
     productReservations.forEach((pr) -> {
-      Batch b = pr.getBatch();
+      Batch b = getBatchById(pr.getBatch().getId());
       b.setAvailableQuantity(b.getAvailableQuantity() + pr.getQuantity());
       b.setReservedQuantity(b.getReservedQuantity() - pr.getQuantity());
       if ("sold_out".equals(b.getStatus().getStatus())) {
@@ -296,6 +293,7 @@ public class ReservationService {
    *
    * @param resId said reservation
    */
+  @Transactional(timeout = 10)
   public void abandonReservation(Long resId) {
     Reservation r = reservationRepository.findById(resId)
         .orElseThrow(() -> new ResourceNotFoundException());
@@ -307,13 +305,14 @@ public class ReservationService {
    *
    * @param resId reservation id
    */
+  @Transactional(timeout = 10)
   public void markReservationAsRetrieved(Long resId) {
     Reservation r = reservationRepository.findById(resId)
         .orElseThrow(() -> new ResourceNotFoundException());
 
-    String rawStatus = r.getStatus().getStatus();
+    String status = r.getStatus().getStatus();
 
-    if (!"created".equals(rawStatus)) {
+    if (!"created".equals(status)) {
       throw new InvalidStatusException("La réservation ne peut pas être marquée comme récupérée.");
     }
 
@@ -334,7 +333,7 @@ public class ReservationService {
     for (ProductReservation pr : products) {
       saleService.createSaleLine(pr.getBatch(), sale, pr.getQuantity(), pr.getPrice());
       // Update batch quantities
-      Batch b = pr.getBatch();
+      Batch b = getBatchById(pr.getBatch().getId());
       b.setReservedQuantity(b.getReservedQuantity() - pr.getQuantity());
       b.setSoldQuantity(b.getSoldQuantity() + pr.getQuantity());
       batchRepository.save(b);

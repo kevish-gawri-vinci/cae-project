@@ -274,3 +274,6 @@ VALUES
     (28, 15, 3, 6.6), (28, 16, 1, 2.0), (28, 17, 2, 3.1),
     (29, 18, 2, 4.1), (29, 19, 1, 2.0), (29, 20, 1, 3.2),
     (30, 12, 1, 3.0), (30, 13, 2, 6.6), (30, 14, 1, 4.0);
+
+-- ADD VERSIONS TO BATCHES
+UPDATE batches SET version = 0 WHERE version IS NULL;

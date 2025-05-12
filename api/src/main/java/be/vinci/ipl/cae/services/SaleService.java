@@ -99,7 +99,7 @@ public class SaleService {
    *
    * @param list list of saleLines.
    */
-  @Transactional
+  @Transactional(timeout = 10)
   public void finalizeSale(List<FinalizeSaleDto> list) {
     Sale sale = initiateSale();
     double totalPrice = 0;
