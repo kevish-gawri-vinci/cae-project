@@ -150,8 +150,6 @@ const HomePage = () => {
         />
       </Stack>
 
-      <Carrousel batches={recentBatchs} />
-
       <Grid container spacing={2} sx={{ marginTop: 2 }}>
         {filteredProducts.length > 0 ? (
           filteredProducts.map((batch) => (

@@ -118,16 +118,43 @@ VALUES
     ( 15, 'https://projetcaegroup04.blob.core.windows.net/dev/e695a85a-3a89-49ff-a444-dab804980b96'),
     ( 16, 'https://projetcaegroup04.blob.core.windows.net/dev/pommes-multis.jpg'),
     ( 14, 'https://projetcaegroup04.blob.core.windows.net/dev/pexels-pixabay-209439.jpg'),
+    -- potetos
+    (2, 'https://projetcaegroup04.blob.core.windows.net/dev/potatoes.jpg'),
+    (3, 'https://projetcaegroup04.blob.core.windows.net/dev/spinach.jpg'),
+    (4, 'https://projetcaegroup04.blob.core.windows.net/dev/potatoes-frieslander.jpg'),
+    (5, 'https://projetcaegroup04.blob.core.windows.net/dev/potato-nicola.jpeg'),
+    (6, 'https://projetcaegroup04.blob.core.windows.net/dev/broccoli.jpg'),
+    (7, 'https://projetcaegroup04.blob.core.windows.net/dev/chou-fleur-erfurt.jpg'),
+    (8, 'https://projetcaegroup04.blob.core.windows.net/dev/chou-fleur-sicile.jpg'),
+    (9, 'https://projetcaegroup04.blob.core.windows.net/dev/milk.jpg'),
+    (10, 'https://projetcaegroup04.blob.core.windows.net/dev/yogurt.jpg'),
+    (11, 'https://projetcaegroup04.blob.core.windows.net/dev/sheep-cheese.jpg'),
+    (12, 'https://projetcaegroup04.blob.core.windows.net/dev/Fromage-de-herve.jpg'),
+    (13, 'https://projetcaegroup04.blob.core.windows.net/dev/cheese-charpeau.jpg'),
+    (17, 'https://projetcaegroup04.blob.core.windows.net/dev/bananas-1642706_1280.jpg'),
+    (18, 'https://projetcaegroup04.blob.core.windows.net/dev/strawberry-3449461_1280.jpg'),
+    (19, 'https://projetcaegroup04.blob.core.windows.net/dev/apples-3433812_1280.jpg'),
+    (22, 'https://projetcaegroup04.blob.core.windows.net/dev/bread.jpg'),
+    (23,'https://projetcaegroup04.blob.core.windows.net/dev/bread-1761197_1280.jpg' ),
+    (24, 'https://projetcaegroup04.blob.core.windows.net/dev/tartare-steak-1273085_1280.jpg'),
+    (25, 'https://projetcaegroup04.blob.core.windows.net/dev/chicken-4055653_1280.jpg'),
+    (26, 'https://projetcaegroup04.blob.core.windows.net/dev/orange-juice-4896003_1280.jpg'),
+    (27, 'https://projetcaegroup04.blob.core.windows.net/dev/water.jpg'),
+    (29, 'https://projetcaegroup04.blob.core.windows.net/dev/eggsjpg.jpg'),
+    (30,'https://projetcaegroup04.blob.core.windows.net/dev/rice.jpg' ),
+    (31, 'https://projetcaegroup04.blob.core.windows.net/dev/pasta-2093_1280.jpg'),
+    (32, 'https://projetcaegroup04.blob.core.windows.net/dev/salt-6728600_1280.jpg'),
+
     -- haricot
     ( 33, 'https://projetcaegroup04.blob.core.windows.net/dev/images.jpeg'),
     -- carotte
+    (1, 'https://projetcaegroup04.blob.core.windows.net/dev/carrot-1077298_640.jpg'),
     (34, 'https://projetcaegroup04.blob.core.windows.net/dev/carrot-1077298_640.jpg'),
     --chou-fleur
     (35,'https://projetcaegroup04.blob.core.windows.net/dev/cauliflower-1465732_1280.jpg'),
     --limonade
     (28, 'https://projetcaegroup04.blob.core.windows.net/dev/8f465766-5d02-45ed-9c85-bfaa86358122');
 
--- Insert batches
 -- Insert batches with explicit IDs
 INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
 VALUES
@@ -141,9 +168,7 @@ VALUES
     ( 17, 2, 1, 'proposed', 0.6, '2025-04-20', NULL, 400, 0, 0),
     ( 22, 2, 4, 'sold_out', 0.9, '2025-04-14', NULL, 0, 120, 4),
     -- chou fleur
-    ( 35, 2, 7, 'available', 2.2, '2025-04-08', '2025-04-13', 100, 40, 10),
-    -- haricot
-    (33, 2, 5, 'accepted', 5, '2025-04-22', NULL, 100, 0, 0);
+    ( 35, 2, 7, 'available', 2.2, '2025-04-08', '2025-04-13', 100, 40, 10);
 
 -- INSERT reservations
 INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
@@ -209,36 +234,49 @@ VALUES
     ('Courgette ventrue à peau vert très pâle', 'Courgette blanche d Egypte', 1, 'kg' ),
     ('Carottes à la saveur sucrée, de couleur pourpre violet dont la chair est orangée', 'Carottes Cosmic Purple', 1, 'kg'),
     ('Texture onctueuse cristallisée, arômes rappellent la richesse florale des prairies printanières', 'Miel de Pissenlit BIO 250gr', 7, 'pc'),
-    ('Cerise de couleur jaune marbrée de rouge, ferme et croquante', 'Cerise Napoléon', 3, 'kg');
-    
+    ('Cerise de couleur jaune marbrée de rouge, ferme et croquante', 'Cerise Napoléon', 3, 'kg'),
+    ('Tomate qui pour sur les motagne du nord','Tomate Voyage', 3, 'kg');
 
 INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
 VALUES
     (36, 5, 1, 'available', 0.73, '2025-04-10', '2025-04-15', 40, 17, 10),
     (37, 5, 2, 'available', 3.75, '2025-04-12', '2025-04-17', 185, 95,20 ),
     (38, 5, 1, 'sold_out', 3.22, '2025-04-15', '2025-04-20', 0, 185, 0),
-    (39, 5, 2, 'available', 11.9, '2025-04-18', '2025-04-22', 6, 0, 2),
-    (40, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0);
-
+    (39, 5, 2, 'available', 11.9, '2025-04-18', '2025-04-22', 8, 0, 2),
+    (40, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0),
+    -- haricot
+    (33, 2, 5, 'sold_out', 5, '2025-04-22', '2025-05-03', 0, 220, 0);
 INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
 VALUES
     (8, 'created', '2025-05-13', '2025-04-22', 24.83),
-    (8, 'created', '2025-05-13', '2025-04-21', 15.00),
+    (8, 'created', '2025-05-13', '2025-05-13', 15.00),
     (8, 'retrieved', '2025-05-06', '2025-04-20', 10.00),
     (8, 'abandoned', '2025-04-29', '2025-04-19', 5.00),
     (8, 'canceled', '2025-04-28', '2025-05-20', 0.00);
 
 INSERT INTO product_reservation(reservation_id, batch_id, quantity, price)
 VALUES
-    (7, 12, 3, 0.73),
-    (7, 15, 2, 11.9),
-    (8, 13, 4, 3.75),
-    (9, 12, 2, 0.73),
-    (9, 13, 1, 3.75),
-    (9, 15, 1, 11.9),
-    (10, 15, 1, 5.00);
+    (7, 11, 3, 0.73),
+    (7, 14, 2, 11.9),
+    (8, 12, 4, 3.75),
+    (9, 11, 2, 0.73),
+    (9, 12, 1, 3.75);
 
+INSERT INTO notifications(date_time, is_read, batch, message, reason)
+VALUES ('2025-05-12', false, 11, 'votre batch a ete accepte avec sucess', 'lot accepter'),
+       ('2025-05-12', false, 12,  'votre batch a ete accepte avec sucess', 'lot accepter'),
+       ('2025-05-12', false, 13,  'votre batch a ete accepte avec sucess', 'lot accepter'),
+       ('2025-05-12', false, 14, 'votre batch a ete accepte avec sucess', 'lot accepter'),
+       ('2025-05-12', false, 15,  'test pour refuser le lot pour demo', 'lot refusé'),
+       ('2025-05-12', false, 16,  'votre batch a ete accepte avec sucess', 'lot accepter');
 
+INSERT INTO photos(product, url)
+VALUES     (36, 'https://projetcaegroup04.blob.core.windows.net/dev/laitue-blonde-de-paris.jpg'),
+           (37, 'https://projetcaegroup04.blob.core.windows.net/dev/courgette-egypte.jpg'),
+           (38, 'https://projetcaegroup04.blob.core.windows.net/dev/carotte-cosmic-purple.jpg'),
+           (39,'https://projetcaegroup04.blob.core.windows.net/dev/miel.jpeg' ),
+           (40, 'https://projetcaegroup04.blob.core.windows.net/dev/cerises.jpeg'),
+           (41, 'https://projetcaegroup04.blob.core.windows.net/dev/tomate-voyage.jpeg');
 
 -- Additional sold_out batches for sales test
 
@@ -341,6 +379,25 @@ VALUES
     (28, 15, 3, 6.6), (28, 16, 1, 2.0), (28, 17, 2, 3.1),
     (29, 18, 2, 4.1), (29, 19, 1, 2.0), (29, 20, 1, 3.2),
     (30, 12, 1, 3.0), (30, 13, 2, 6.6), (30, 14, 1, 4.0);
+
+-- data for dashboard demo
+INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
+VALUES (19, 2, 1, 'available', 1, '2024-04-10', '2024-04-23', 10, 90, 8),
+       (19, 2, 1, 'available', 1, '2024-05-01', '2024-05-09', 50, 50, 8),
+       (19, 2, 1, 'sold_out', 1, '2025-04-01', '2025-04-06', 0, 150, 8);
+
+INSERT INTO sales(date_time, total_price)
+VALUES ('2024-04-12 10:00:00.000000', 100),
+       ('2024-04-17 10:00:00.000000', 50),
+       ('2024-04-26 10:00:00.000000', 40),
+       ('2024-05-02 11:30:00.000000', 50),
+       ('2025-05-12 14:15:00.000000', 50);
+
+INSERT INTO sale_lines(sale_id, batch_id, quantity, line_price)
+VALUES
+    (31, 37, 100, 100), (32, 37, 50, 50),
+    (33, 38, 40, 40), (34, 38, 50, 50),
+    (35, 39, 50, 50);
 
 -- ADD VERSIONS TO BATCHES
 UPDATE batches SET version = 0 WHERE version IS NULL;

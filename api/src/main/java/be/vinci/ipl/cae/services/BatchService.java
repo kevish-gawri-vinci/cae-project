@@ -484,6 +484,7 @@ public class BatchService {
    * @param batchId the ID of the batch
    * @param quantity the quantity to remove
    */
+  @Transactional(timeout = 10)
   public void removeFromStock(Long batchId, int quantity) {
     Batch batch = batchRepository.findWithLock(batchId)
         .orElseThrow(() -> new ResourceNotFoundException());

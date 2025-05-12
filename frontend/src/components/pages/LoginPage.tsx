@@ -39,7 +39,7 @@ const LoginPage = () => {
       );
       showSuccessMessage('Vous êtes connectés');
       if (authenticatedUser?.role === 'volunteer') {
-        navigate('/volunteer');
+        navigate('/vente-libre');
       } else if (authenticatedUser?.role === 'producer') {
         navigate('/productPage');
       } else {
