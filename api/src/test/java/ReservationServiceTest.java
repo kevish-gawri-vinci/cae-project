@@ -259,7 +259,7 @@ class ReservationServiceTest {
         when(reservationRepository.findById(reservation.getId())).thenReturn(Optional.of(reservation));
         when(productReservationRepository.findAllByReservation(reservation)).thenReturn(new ArrayList<>(List.of(productReservation)));
 
-        List<ProductInReservationDto> result = reservationService.getOneReservation(customer, reservation.getId());
+        List<ProductInReservationDto> result = reservationService.getOneReservation( reservation.getId());
 
         assertEquals(quantity, result.getFirst().getQuantity());
         assertEquals(linePrice, result.getFirst().getLinePrice());

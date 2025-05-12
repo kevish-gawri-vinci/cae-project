@@ -71,7 +71,7 @@ const FreeSaleBasketPop = ({
         sx={{
           position: 'fixed',
           bottom: 180,
-          right: 24,
+          right: 23,
           width: 70,
           height: 70,
           zIndex: 1500,

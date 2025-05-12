@@ -16,7 +16,8 @@ const registerWith = async (page: Page, title: string,lastName: string, firstNam
   if(title !== "") {
     errors.TimeoutError;
   }
-  await page.locator('input[name="title"]').fill(title);
+  await page.click('[data-testid="title"]');
+  await page.click('.MuiMenuItem-root:has-text("Monsieur")');
   if(lastName !== "") {
     errors.TimeoutError;
   }
@@ -94,16 +95,18 @@ const goToProfilePage = async (page: Page) => {
 const goToMyReservationPage = async (page: Page) => {
   await page.getByTestId('profile-menu-button').click();
   await page.getByText("Mes réservations").click();
-  await expect(page).toHaveURL("/reservation"); 
+  await expect(page).toHaveURL("/reservation/customer"); 
 };
 
 
 const goToResgiterManagerPage = async (page: Page) => {
+  await page.getByTestId('add-button').click();
   await page.getByText('Nouveau gestionnaire').click();
   await expect(page).toHaveURL("/register/manager"); 
 }
 
 const goToRegisterProducerPage = async (page: Page) => {
+  await page.getByTestId('add-button').click();
   await page.getByText('Nouveau producteur').click();
   await expect(page).toHaveURL("/register/producer");
 }

@@ -2,6 +2,7 @@ package be.vinci.ipl.cae.controllers;
 
 import be.vinci.ipl.cae.models.dtos.BatchDecisionDto;
 import be.vinci.ipl.cae.models.dtos.BatchProposalDto;
+import be.vinci.ipl.cae.models.dtos.BatchRemoveDto;
 import be.vinci.ipl.cae.models.dtos.BatchResponse;
 import be.vinci.ipl.cae.models.dtos.InSaleBatchDto;
 import be.vinci.ipl.cae.models.dtos.UpdateImageRequest;
@@ -70,11 +71,10 @@ public class BatchController {
    *
    * @return a list of past batches
    */
-  //TODO UPDATE DOCUMENTATION FOR NEW REQUEST PARAM TYPE
   @GetMapping({"", "/"})
   @PreAuthorize("hasRole('ROLE_PRODUCER')")
   // REFACTORED
-  public List<BatchResponse> getPastBatches(@RequestParam String type) {
+  public List<BatchResponse> getBatches(@RequestParam String type) {
     User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     switch (type) {
       case "all":
@@ -84,7 +84,6 @@ public class BatchController {
       case "active":
         return batchService.getActiveBatches(requester);
       default:
-        //TODO CHECK FOR ITERATION 3
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Requête invalide.");
     }
   }
@@ -178,4 +177,15 @@ public class BatchController {
     return batchService.getAcceptedBatchesManager();
   }
 
+  /**
+   * Retrieves the id of a batch to remove his quantity.
+   *
+   * @param id of the batch
+   * @param request quantity of batch
+   */
+  @PostMapping("/{id}/remove-stock")
+  @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
+  public void removeStock(@PathVariable Long id, @RequestBody BatchRemoveDto request) {
+    batchService.removeFromStock(id, request.getQuantity());
+  }
 }

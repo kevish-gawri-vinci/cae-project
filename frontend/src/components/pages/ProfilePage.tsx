@@ -47,7 +47,6 @@ const ProfilePage = () => {
         setUser(user);
         setLoading(false);
       } catch (err) {
-        console.error('Erreur lors de la récupération du profil:', err);
         setError('Erreur lors de la récupération du profil');
         setLoading(false);
       }
@@ -95,7 +94,6 @@ const ProfilePage = () => {
       setShowPasswordForm(false);
       showSuccessMessage('Mot de passe changé avec succès');
     } catch (error) {
-      console.error('Erreur lors du changement de mot de passe:', error);
       setError(
         'Echec lors du changement de mot de passe : ' +
           JSON.stringify(

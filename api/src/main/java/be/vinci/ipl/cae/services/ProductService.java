@@ -1,17 +1,21 @@
 package be.vinci.ipl.cae.services;
 
+import be.vinci.ipl.cae.exceptions.ConflictingStateException;
 import be.vinci.ipl.cae.exceptions.ResourceNotFoundException;
 import be.vinci.ipl.cae.models.dtos.MonthlySale;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.dtos.ProductSale;
+import be.vinci.ipl.cae.models.dtos.EditProducTypeDto;
 import be.vinci.ipl.cae.models.entities.Batch;
 import be.vinci.ipl.cae.models.entities.Product;
+import be.vinci.ipl.cae.models.entities.ProductType;
 import be.vinci.ipl.cae.models.entities.Sale;
 import be.vinci.ipl.cae.models.entities.SaleLine;
 import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.ProductRepository;
 import be.vinci.ipl.cae.repositories.SaleLineRepository;
 import be.vinci.ipl.cae.repositories.SaleRepository;
+import be.vinci.ipl.cae.repositories.ProductTypeRepository;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -30,6 +34,7 @@ public class ProductService {
   private final SaleRepository saleRepository;
   private final SaleLineRepository saleLineRepository;
   private final BatchRepository batchRepository;
+  private final ProductTypeRepository productTypeRepository;
 
   /**
    * Contructor of the service.
@@ -38,11 +43,14 @@ public class ProductService {
    */
   public ProductService(ProductRepository productRepository,
                         SaleRepository saleRepository,
-                        SaleLineRepository saleLineRepository, BatchRepository batchRepository) {
+                        SaleLineRepository saleLineRepository,
+                        BatchRepository batchRepository,
+                        ProductTypeRepository productTypeRepository) {
     this.productRepository = productRepository;
     this.saleRepository = saleRepository;
     this.saleLineRepository = saleLineRepository;
     this.batchRepository = batchRepository;
+    this.productTypeRepository = productTypeRepository;
   }
 
   /**
@@ -54,6 +62,41 @@ public class ProductService {
   public List<ProductDto> searchProductsByName(String name) {
     List<Product> products = searchByName(name);
     return buildProductsDto(products);
+  }
+
+  /**
+   * creat a new product if not exist.
+   *
+   * @param productType is the new product type.
+   */
+  public void createNewProductType(String productType) {
+    ProductType type = productTypeRepository.findByType(productType);
+    if (type != null) {
+      throw new ConflictingStateException();
+    }
+    ProductType newProductType = new ProductType();
+    newProductType.setType(productType);
+    productTypeRepository.save(newProductType);
+  }
+
+  /**
+   * change the string of old productType.
+   *
+   * @param editProductTypeDto contain new and old produc type
+   */
+  public void editProductType(EditProducTypeDto editProductTypeDto) {
+    ProductType productType = productTypeRepository.findByType(editProductTypeDto.getOldProductType());
+    productType.setType(editProductTypeDto.getNewProductType());
+    productTypeRepository.save(productType);
+  }
+
+  /**
+   * get all product
+   *
+   * @return list of ProductType
+   */
+  public List<ProductType> getAllProductTypes() {
+    return productTypeRepository.findAll();
   }
 
   private List<ProductDto> buildProductsDto(List<Product> products) {

@@ -1,20 +1,24 @@
 package be.vinci.ipl.cae.controllers;
 
+import be.vinci.ipl.cae.models.dtos.EditProducTypeDto;
 import be.vinci.ipl.cae.models.dtos.ProductDto;
 import be.vinci.ipl.cae.models.dtos.ProductSale;
+import be.vinci.ipl.cae.models.entities.ProductType;
 import be.vinci.ipl.cae.services.ProductService;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-
 
 /**
  * Controller to handle requests related to users.
@@ -43,17 +47,6 @@ public class ProductController {
   public String getAllProducts() {
     return "GET Products";
   }
-
-  /**
-   * Gets all the types in the database.
-   *
-   * @return list of types (strings)
-   */
-  @GetMapping("/types")
-  public String getTypes() {
-    return "GET Types";
-  }
-
 
   /**
    * Fetches a product by its name.
@@ -87,6 +80,38 @@ public class ProductController {
     } else {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
+  }
+
+  /**
+   * Gets all the types in the database.
+   *
+   * @return list of types (strings)
+   */
+  @GetMapping("/types")
+  public List<ProductType> getTypes() {
+    return productService.getAllProductTypes();
+  }
+
+  /**
+   * get request to creat a new product type.
+   *
+   * @param productType is the new product type
+   */
+  @PostMapping("/type")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public void createProductType(@RequestBody Map<String, String> productType) {
+    productService.createNewProductType(productType.get("productType"));
+  }
+
+  /**
+   * change the type of one old productType.
+   *
+   * @param editProductTypeDto contain new and old product type
+   */
+  @PostMapping("/type/edit")
+  @PreAuthorize("hasRole('ROLE_MANAGER')")
+  public void editProductType(@RequestBody EditProducTypeDto editProductTypeDto) {
+    productService.editProductType(editProductTypeDto);
   }
 }
 

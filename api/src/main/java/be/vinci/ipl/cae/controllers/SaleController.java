@@ -34,11 +34,11 @@ public class SaleController {
    * Creates a new sale.
    *
    * @param list request body containing an array
-   * @return list of notificationDto
+   *
    */
   @PostMapping({"/", ""})
   @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
-  public void getNotifications(@Valid @RequestBody List<FinalizeSaleDto> list) {
+  public void createSale(@Valid @RequestBody List<FinalizeSaleDto> list) {
     saleService.finalizeSale(list);
   }
 

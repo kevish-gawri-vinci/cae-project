@@ -95,7 +95,6 @@ const ProductModalReservation: React.FC<ProductModalProps> = ({
         const info = await getReservationInfo(reservation.id);
         setReservationInfo(info);
       } catch (error) {
-        console.error('Error fetching reservation info:', error);
         setError(
           "Une erreur s'est produite lors de la récupération des détails de la commande.",
         );
@@ -151,8 +150,6 @@ const ProductModalReservation: React.FC<ProductModalProps> = ({
               day: 'numeric',
               month: 'long',
               year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
             })}
           </Typography>
         </Box>
@@ -224,5 +221,4 @@ const ProductModalReservation: React.FC<ProductModalProps> = ({
     </Modal>
   );
 };
-
 export default ProductModalReservation;

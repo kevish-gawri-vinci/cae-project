@@ -49,7 +49,7 @@ const AuthenticatedUserButtons = ({
             data-testid="go-to-reservation"
             onClick={() => {
               handleClose();
-              navigate('/reservation');
+              navigate('/reservation/customer');
             }}
             sx={{
               fontSize: '1.15rem',

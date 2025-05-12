@@ -16,7 +16,7 @@ const SelectedPhoto = () => {
   const { photoUrl, photoFile } = useContext(PhotoInputContext);
   const [errorMessage, setErrorMessage] = useState('');
   if (!photoUrl && !photoFile) {
-    console.error("SelectedPhoto component: il manque l'image");
+    setErrorMessage("SelectedPhoto component: il manque l'image");
   }
   if (photoUrl && photoFile) {
     setErrorMessage(

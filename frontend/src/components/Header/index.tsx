@@ -12,7 +12,6 @@ const Header = ({ title, handleHeaderClick }: HeaderProps) => {
   const [menuPrinted, setMenuPrinted] = useState(false);
 
   const handleClick = () => {
-    console.log(`value of menuPrinted before click: ${menuPrinted}`);
     setMenuPrinted(!menuPrinted);
     handleHeaderClick();
   };

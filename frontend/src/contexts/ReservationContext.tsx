@@ -9,12 +9,16 @@ import {
   cancelReservationService,
   getReservationInfoService,
   getReservationsService,
+  retrieveReservationService,
+  abandonReservationService,
 } from '../models/reservationService';
 
 const defaultReservationContext: ReservationContextType = {
   getReservations: async () => [],
   getReservationInfo: async () => [],
   cancelReservation: async () => {},
+  retrieveReservation: async () => {},
+  abandonReservation: async () => {},
 };
 
 const ReservationContext = createContext<ReservationContextType>(
@@ -62,9 +66,45 @@ const ReservationContextProvider: React.FC<{ children: ReactNode }> = ({
     }
   };
 
+  const retrieveReservation = async (reservationId: number) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (
+      authenticatedUser.role !== 'manager' &&
+      authenticatedUser.role !== 'volunteer'
+    ) {
+      throw new Error('utilisateur non autorisé à effectuer cette action');
+    }
+    try {
+      await retrieveReservationService(authenticatedUser.token, reservationId);
+    } catch (error) {
+      throw new Error('Erreur lors de la récupération de la réservation');
+    }
+  };
+
+  const abandonReservation = async (reservationId: number) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (
+      authenticatedUser.role !== 'manager' &&
+      authenticatedUser.role !== 'volunteer'
+    ) {
+      throw new Error('utilisateur non autorisé à effectuer cette action');
+    }
+    try {
+      await abandonReservationService(authenticatedUser.token, reservationId);
+    } catch (error) {
+      throw new Error("Erreur lors de l'abandon de la réservation");
+    }
+  };
+
   return (
     <ReservationContext.Provider
-      value={{ getReservations, getReservationInfo, cancelReservation }}
+      value={{
+        getReservations,
+        getReservationInfo,
+        cancelReservation,
+        retrieveReservation,
+        abandonReservation,
+      }}
     >
       {children}
     </ReservationContext.Provider>

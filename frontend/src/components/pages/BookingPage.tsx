@@ -78,7 +78,6 @@ const BookingPage: React.FC = () => {
       })),
       retrievalDate: pickupDate.format('YYYY-MM-DD'),
     };
-    console.log(reservation);
     if (!authenticatedUser?.token) {
       setErrorMessage(
         'Une erreur est survenue. Vous allez être rediriger vers notre formulaire de connexion',

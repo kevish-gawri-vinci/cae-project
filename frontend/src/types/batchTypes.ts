@@ -71,6 +71,7 @@ interface BatchContextType {
   getMybatches: (filtre: batchestatus) => Promise<ProducerBatch[] | []>;
   getAllImages: (name: string) => Promise<string[] | []>;
   uploadNewImage: (name: number, file: File) => Promise<void>;
+  removeFromSale: (batchId: number, quantity: number) => Promise<void>;
   updateImage: (name: number, pictureUrl: string) => void;
   getAllbatches: () => Promise<Batch[] | []>;
   refuseOrAcceptBatch: (
@@ -86,6 +87,11 @@ interface BatchContextType {
     year: number | undefined,
   ) => Promise<ProductSales | undefined>;
   finalizeSale: (saleLines: SaleLine[]) => Promise<void>;
+}
+
+export interface ProductType {
+  id: string; // L'identifiant du type (ex: '1', '2')
+  name: string; // Le nom affiché (ex: 'Fruit', 'Légume')
 }
 
 export type {

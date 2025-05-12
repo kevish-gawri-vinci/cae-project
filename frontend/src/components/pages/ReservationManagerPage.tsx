@@ -13,32 +13,17 @@ import {
   Button,
   ListItemButton,
   Skeleton,
-  Badge,
-  CircularProgress,
   Stack,
-  IconButton,
   FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
+  TextField,
+  Checkbox,
 } from '@mui/material';
 import {
   Receipt,
   ShoppingBasket,
   ErrorOutline,
-  Cancel,
-  CheckCircle,
   Pending,
-  DeleteOutline,
-  FilterList,
 } from '@mui/icons-material';
-import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined';
 import { ReservationContext } from '../../contexts/ReservationContext';
 import { UserContext } from '../../contexts/UserContext';
 import ProductModalReservation from '../Products/ProductModalReservation';
@@ -46,10 +31,11 @@ import { ReservationBatch } from '../../types/reservationTypes';
 import { UserContextType } from '../../types/types';
 import { AlertContext } from '../../contexts/AlertContext';
 
-export const ReservationPage = () => {
+export const ReservatiosManagerPage = () => {
   const { authenticatedUser, isReady } =
     useContext<UserContextType>(UserContext);
-  const { getReservations, cancelReservation } = useContext(ReservationContext);
+  const { getReservations, retrieveReservation, abandonReservation } =
+    useContext(ReservationContext);
   const { showSuccessMessage } = useContext(AlertContext);
 
   const [selectedReservation, setSelectedReservation] =
@@ -58,12 +44,10 @@ export const ReservationPage = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [reservations, setReservations] = useState<ReservationBatch[]>([]);
-  const [cancelingId, setCancelingId] = useState<number | null>(null);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [openDialog, setOpenDialog] = useState(false);
-  const [reservationToCancel, setReservationToCancel] = useState<number | null>(
-    null,
-  );
+  const [recrievingId, setRecrievingId] = useState<number | null>(null);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [showTodayOnly, setShowTodayOnly] = useState<boolean>(false);
+  const today = new Date().toISOString().split('T')[0];
 
   useEffect(() => {
     const loadData = async () => {
@@ -100,14 +84,49 @@ export const ReservationPage = () => {
     loadData();
   }, [isReady, authenticatedUser, getReservations]);
 
-  const handleFilterChange = (event: SelectChangeEvent) => {
-    setStatusFilter(event.target.value);
+  const filteredReservations = reservations.filter((reservation) => {
+    const matchesSearch = reservation.firstName
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+    if (!showTodayOnly) {
+      return matchesSearch;
+    }
+    return matchesSearch && reservation.retrievalDate === today;
+  });
+
+  const handleTodayFilterChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    setShowTodayOnly(event.target.checked);
   };
 
-  const filteredReservations = reservations.filter((reservation) => {
-    if (statusFilter === 'all') return true;
-    return reservation.status.toLowerCase() === statusFilter.toLowerCase();
-  });
+  const handleAbandonReservation = async () => {
+    let successCount = 0;
+    let errorCount = 0;
+    try {
+      const todayReservations = reservations.filter(
+        (res) => res.retrievalDate === today,
+      );
+
+      for (const res of todayReservations) {
+        try {
+          await abandonReservation(res.id);
+          setReservations((prev) => prev.filter((r) => r.id !== res.id));
+          successCount++;
+        } catch (err) {
+          errorCount++;
+        }
+      }
+      showSuccessMessage(
+        `${successCount} réservations du jour abandonnées avec succès`,
+      );
+    } catch (err) {
+      setError(
+        `${errorCount}erreur(s) lors de l'abandon des réservations du jour`,
+      );
+    }
+  };
 
   const handleOpen = (reservation: ReservationBatch) => {
     setSelectedReservation(reservation);
@@ -119,63 +138,20 @@ export const ReservationPage = () => {
     setSelectedReservation(null);
   };
 
-  const handleOpenDialog = () => {
-    setOpenDialog(true);
-  };
-
-  const handleCloseDialog = () => {
-    setOpenDialog(false);
-  };
-
-  const handleCancelReservation = async (reservationId: number) => {
-    if (!authenticatedUser) return;
-
+  const handleRecrieveReservation = async (reservationId: number) => {
     try {
-      setCancelingId(reservationId);
-      await cancelReservation(reservationId);
-      setReservations((prev) =>
-        prev.map((res) =>
-          res.id === reservationId ? { ...res, status: 'canceled' } : res,
-        ),
-      );
-      showSuccessMessage('La réservation a bien été annulée');
+      setRecrievingId(reservationId);
+      await retrieveReservation(reservationId);
+      setReservations((prev) => prev.filter((res) => res.id !== reservationId));
+      showSuccessMessage('La réservation a bien été recupérée par le client');
     } catch (err) {
-      console.error("Erreur lors de l'annulation:", err);
       setError(
-        err instanceof Error ? err.message : "Erreur lors de l'annulation",
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la recuperation de la réservation',
       );
     } finally {
-      setCancelingId(null);
-    }
-  };
-
-  const getStatusConfig = (status: string) => {
-    switch (status.toLowerCase()) {
-      case 'canceled':
-        return {
-          color: 'error' as const,
-          icon: <Cancel fontSize="small" />,
-          label: 'Annulée',
-        };
-      case 'abandoned':
-        return {
-          color: 'error' as const,
-          icon: <EventBusyOutlinedIcon fontSize="small" />,
-          label: 'Abandonnée',
-        };
-      case 'retrieved':
-        return {
-          color: 'warning' as const,
-          icon: <CheckCircle fontSize="small" />,
-          label: 'Récupérée',
-        };
-      case 'created':
-      default:
-        return {
-          color: 'primary' as const,
-          icon: <Pending fontSize="small" />,
-          label: 'En attente',
-        };
+      setRecrievingId(null);
     }
   };
 
@@ -209,15 +185,7 @@ export const ReservationPage = () => {
           <Typography variant="h6" color="error" gutterBottom>
             Erreur de chargement
           </Typography>
-          <Typography paragraph>{error}</Typography>
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ mt: 2 }}
-            onClick={() => window.location.reload()}
-          >
-            Réessayer
-          </Button>
+          <Typography>{error}</Typography>
         </Paper>
       </Container>
     );
@@ -257,49 +225,43 @@ export const ReservationPage = () => {
           sx={{ display: 'flex', alignItems: 'center' }}
         >
           <Receipt sx={{ mr: 2, color: 'primary.main' }} />
-          Mes réservations
+          Réservations
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          {/* Nouveau filtre par statut */}
-          <FormControl variant="outlined" size="small" sx={{ minWidth: 180 }}>
-            <InputLabel id="status-filter-label">
-              <FilterList fontSize="small" sx={{ mr: 1 }} />
-              Filtrer par statut
-            </InputLabel>
-            <Select
-              labelId="status-filter-label"
-              value={statusFilter}
-              onChange={handleFilterChange}
-              label="Filtrer par statut"
-            >
-              <MenuItem value="all">Tous les statuts</MenuItem>
-              <MenuItem value="created">En attente</MenuItem>
-              <MenuItem value="abandoned">Abandonnée</MenuItem>
-              <MenuItem value="retrieved">Récupérée</MenuItem>
-              <MenuItem value="canceled">Annulée</MenuItem>
-            </Select>
-          </FormControl>
-
-          {/* Badge existant - maintenant avec le compteur filtré */}
-          <Badge
-            badgeContent={filteredReservations.length}
+          <Button
+            variant="contained"
             color="primary"
-            sx={{
-              '& .MuiBadge-badge': {
-                fontSize: '1rem',
-                height: 28,
-                minWidth: 28,
-              },
-            }}
+            onClick={handleAbandonReservation}
+            data-testid="reset-reservation"
+          >
+            abandonner toutes les réservations du jour
+          </Button>
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Checkbox
+            checked={showTodayOnly}
+            onChange={handleTodayFilterChange}
+            color="primary"
           />
+          <Typography variant="body2" color="text.secondary">
+            réservations du jour
+          </Typography>
+          <FormControl variant="outlined" size="small" sx={{ minWidth: 180 }}>
+            <TextField
+              label="Rechercher par prénom"
+              variant="outlined"
+              size="small"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              sx={{ minWidth: 180 }}
+            />
+          </FormControl>
         </Box>
       </Box>
 
       <Paper elevation={2} sx={{ borderRadius: 2, overflow: 'hidden' }}>
         <List disablePadding>
           {filteredReservations.map((reservation, index) => {
-            const statusConfig = getStatusConfig(reservation.status);
-
             return (
               <Box key={reservation.id}>
                 <ListItemButton
@@ -320,11 +282,11 @@ export const ReservationPage = () => {
                   <ListItemAvatar>
                     <Avatar
                       sx={{
-                        bgcolor: `${statusConfig.color}.light`,
-                        color: `${statusConfig.color}.contrastText`,
+                        bgcolor: 'primary.main',
+                        color: 'primary.contrastText',
                       }}
                     >
-                      {statusConfig.icon}
+                      {reservation.lastName.charAt(0).toUpperCase()}
                     </Avatar>
                   </ListItemAvatar>
                   <ListItemText
@@ -339,36 +301,31 @@ export const ReservationPage = () => {
                         }}
                       >
                         <Typography variant="subtitle1" fontWeight="medium">
-                          Commande #{reservation.id}
+                          Commande #{reservation.id} {reservation.firstName}{' '}
+                          {reservation.lastName}
                         </Typography>
                         <Stack direction="row" spacing={1} alignItems="center">
                           <Chip
-                            label={statusConfig.label}
+                            label="En attente"
                             size="small"
-                            color={statusConfig.color}
-                            icon={statusConfig.icon}
+                            color="primary"
+                            icon={<Pending fontSize="small" />}
                             sx={{ textTransform: 'capitalize' }}
                           />
-                          {reservation.status === 'created' && (
-                            <IconButton
-                              edge="end"
-                              aria-label="annuler"
-                              data-testid="cancel-reservation"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setReservationToCancel(reservation.id);
-                                handleOpenDialog();
-                              }}
-                              disabled={cancelingId === reservation.id}
-                              color="error"
-                            >
-                              {cancelingId === reservation.id ? (
-                                <CircularProgress size={24} />
-                              ) : (
-                                <DeleteOutline />
-                              )}
-                            </IconButton>
-                          )}
+
+                          <Button
+                            variant="contained"
+                            color="success"
+                            size="small"
+                            data-testid="recrieve-reservation"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRecrieveReservation(reservation.id);
+                            }}
+                            disabled={recrievingId === reservation.id}
+                          >
+                            Marquer comme récupérée
+                          </Button>
                         </Stack>
                       </Box>
                     }
@@ -377,7 +334,7 @@ export const ReservationPage = () => {
                         <Typography
                           variant="body2"
                           component="span"
-                          display="block" /* Ajoutez display block */
+                          display="block"
                         >
                           {new Date(
                             reservation.retrievalDate,
@@ -391,7 +348,7 @@ export const ReservationPage = () => {
                         <Typography
                           variant="body2"
                           component="span"
-                          display="block" /* Ajoutez display block */
+                          display="block"
                           color="secondary"
                           sx={{ mt: 0.5 }}
                         >
@@ -402,59 +359,14 @@ export const ReservationPage = () => {
                     sx={{ my: 1 }}
                   />
                 </ListItemButton>
-                {index < reservations.length - 1 && <Divider variant="inset" />}
+                {index < filteredReservations.length - 1 && (
+                  <Divider variant="inset" />
+                )}
               </Box>
             );
           })}
         </List>
       </Paper>
-      <Dialog
-        open={openDialog}
-        onClose={() => {
-          handleCloseDialog();
-          setReservationToCancel(null);
-        }}
-      >
-        <DialogTitle>{"Annulation d'une réservation"}</DialogTitle>
-        <DialogContent>
-          <DialogContentText id="reservation-cancel-dialog-description">
-            Êtes-vous sûr de vouloir annuler cette réservation ? Cette action
-            est irréversible et vous ne pourrez pas récupérer la réservation une
-            fois annulée.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => {
-              setOpenDialog(false);
-              setReservationToCancel(null);
-            }}
-            color="secondary"
-          >
-            Non, garder
-          </Button>
-          <Button
-            onClick={() => {
-              if (reservationToCancel) {
-                handleCancelReservation(reservationToCancel);
-              }
-              setOpenDialog(false);
-            }}
-            color="error"
-            disabled={cancelingId === reservationToCancel}
-            startIcon={
-              cancelingId === reservationToCancel ? (
-                <CircularProgress size={20} />
-              ) : (
-                <DeleteOutline />
-              )
-            }
-          >
-            Oui, annuler
-          </Button>
-        </DialogActions>
-      </Dialog>
-
       {selectedReservation && (
         <ProductModalReservation
           open={modalOpen}
@@ -465,3 +377,5 @@ export const ReservationPage = () => {
     </Container>
   );
 };
+
+export default ReservatiosManagerPage;

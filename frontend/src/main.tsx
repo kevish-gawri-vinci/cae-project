@@ -21,10 +21,11 @@ import DashBoardPage from './components/pages/DashboardPage.tsx';
 import { VolunteerPage } from './components/pages/VolunteerPage.tsx';
 import ManagerBatchPage from './components/pages/ManagerBatchPage.tsx';
 import ReceptionBatchPage from './components/pages/ReceptionBatch.tsx';
-import { ReservationPage } from './components/pages/ReservationPage.tsx';
+import { ReservatiosCustomerPage } from './components/pages/ReservationCustomerPage.tsx';
 import { ProtectedRoute } from './utils/ProtectedRoute.tsx';
 import NotificationPage from './components/pages/NotificationPage.tsx';
 import FreeSalePage from './components/pages/FreeSalePage.tsx';
+import ReservatiosManagerPage from './components/pages/ReservationManagerPage.tsx';
 
 const router = createBrowserRouter([
   {
@@ -110,10 +111,10 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: 'reservation',
+        path: 'reservation/customer',
         element: (
           <ProtectedRoute allowedRoles={['customer']}>
-            <ReservationPage />
+            <ReservatiosCustomerPage />
           </ProtectedRoute>
         ),
       },
@@ -146,6 +147,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['producer']}>
             <NotificationPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'reservation/manager',
+        element: (
+          <ProtectedRoute allowedRoles={['manager', 'volunteer']}>
+            <ReservatiosManagerPage />
           </ProtectedRoute>
         ),
       },
