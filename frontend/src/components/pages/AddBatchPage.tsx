@@ -37,7 +37,7 @@ import { AlertContext } from '../../contexts/AlertContext';
 const units = [
   ['Kilo', 'kg'],
   ['Litre', 'l'],
-  ['Unité', 'pc'],
+  ['Piéce', 'pc'],
 ];
 const defaultDate = dayjs().add(3, 'day').startOf('day');
 
