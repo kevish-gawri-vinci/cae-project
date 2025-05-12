@@ -296,7 +296,7 @@ public class BatchService {
     String body = "votre batch a ete accepte avec sucess";
     if ("refused".equals(newStatus) && reason != null) {
       notificationService.createNotification(batch, reason, "Batch refusé");
-    }else {
+    } else {
       notificationService.createNotification(batch, body, "Batch accepted");
     }
 

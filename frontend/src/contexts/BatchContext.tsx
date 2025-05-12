@@ -17,6 +17,9 @@ import {
   fetchAllTimeSalesForOneProduct,
   fetchYearSalesForOneProduct,
   postCreateSale,
+  getAllProductTypesService,
+  createProductTypeService,
+  editProductTypeService,
 } from '../models/batchService';
 
 import {
@@ -24,6 +27,8 @@ import {
   BatchContextType,
   batchestatus,
   ProductSales,
+  EditProductType,
+  ProductType,
 } from '../types/batchTypes';
 import { SaleLine } from '../types/basketTypes';
 
@@ -42,6 +47,9 @@ const defaultBatchContext: BatchContextType = {
   deliveredBatch: async () => {},
   getSales: async () => Promise.resolve(undefined),
   finalizeSale: async () => {},
+  getAllProductType: async () => Promise.resolve([]),
+  createProductType: async () => {},
+  editProductType: async () => {},
 };
 
 const BatchContext = createContext<BatchContextType>(defaultBatchContext);
@@ -277,6 +285,46 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const getAllProductType = async () => {
+    let productTypes: ProductType[] = [];
+    const response = await getAllProductTypesService();
+    if (response) {
+      productTypes = response.map((type: ProductType) => ({
+        id: type.id,
+        type: type.type,
+      }));
+    }
+    return productTypes;
+  };
+
+  const createProductType = async (name: string) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (authenticatedUser.role != 'manager')
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    const token = authenticatedUser.token;
+    try {
+      await createProductTypeService(token, name);
+    } catch (error) {
+      throw new Error();
+    }
+  };
+
+  const editProductType = async (data: EditProductType) => {
+    if (!authenticatedUser) throw new Error('Utilisateur non authentifié');
+    if (authenticatedUser.role != 'manager')
+      throw new Error(
+        "Vous n'avez pas les droits nécessaires pour effectuer cette action.",
+      );
+    const token = authenticatedUser.token;
+    try {
+      await editProductTypeService(token, data);
+    } catch (error) {
+      throw new Error();
+    }
+  };
+
   const myContext: BatchContextType = {
     removeFromSale,
     createbatch,
@@ -292,6 +340,9 @@ const BatchContextProvider = ({ children }: { children: ReactNode }) => {
     deliveredBatch,
     getSales,
     finalizeSale,
+    getAllProductType,
+    createProductType,
+    editProductType,
   };
 
   return (

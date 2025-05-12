@@ -65,6 +65,11 @@ interface ProductSales {
 
 type batchestatus = 'all' | 'active' | 'past';
 
+interface EditProductType {
+  newProductType: string;
+  oldProductType: string;
+}
+
 interface BatchContextType {
   createbatch: (batch: BatchProposal) => void;
   fetchProductsByName: (name: string) => Promise<Product[] | []>;
@@ -87,11 +92,14 @@ interface BatchContextType {
     year: number | undefined,
   ) => Promise<ProductSales | undefined>;
   finalizeSale: (saleLines: SaleLine[]) => Promise<void>;
+  getAllProductType: () => Promise<ProductType[] | []>;
+  createProductType: (name: string) => Promise<void>;
+  editProductType: (editProductType: EditProductType) => Promise<void>;
 }
 
-export interface ProductType {
-  id: string; // L'identifiant du type (ex: '1', '2')
-  name: string; // Le nom affiché (ex: 'Fruit', 'Légume')
+interface ProductType {
+  id: string;
+  type: string;
 }
 
 export type {
@@ -103,4 +111,6 @@ export type {
   batchestatus,
   ProducerBatch,
   ProductSales,
+  EditProductType,
+  ProductType,
 };

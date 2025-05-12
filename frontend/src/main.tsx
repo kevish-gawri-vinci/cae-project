@@ -166,7 +166,7 @@ const router = createBrowserRouter([
             <ProductTypeManager />
           </ProtectedRoute>
         ),
-      }
+      },
     ],
   },
 ]);
