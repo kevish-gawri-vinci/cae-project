@@ -293,10 +293,13 @@ public class BatchService {
     Manager manager = managerRepository.findManagerById(userId);
     batch.setStatus(status);
     batch.setApprovedBy(manager);
-
+    String body = "votre batch a ete accepte avec sucess";
     if ("refused".equals(newStatus) && reason != null) {
       notificationService.createNotification(batch, reason, "Batch refusé");
+    }else {
+      notificationService.createNotification(batch, body, "Batch accepted");
     }
+
     batchRepository.save(batch);
   }
 

@@ -26,6 +26,7 @@ import { ProtectedRoute } from './utils/ProtectedRoute.tsx';
 import NotificationPage from './components/pages/NotificationPage.tsx';
 import FreeSalePage from './components/pages/FreeSalePage.tsx';
 import ReservatiosManagerPage from './components/pages/ReservationManagerPage.tsx';
+import ProductTypeManager from './components/pages/ProductTypeManager.tsx';
 
 const router = createBrowserRouter([
   {
@@ -158,6 +159,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: 'register/productType',
+        element: (
+          <ProtectedRoute allowedRoles={['customer', 'manager', 'volunteer']}>
+            <ProductTypeManager />
+          </ProtectedRoute>
+        ),
+      }
     ],
   },
 ]);
