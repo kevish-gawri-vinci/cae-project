@@ -160,15 +160,15 @@ INSERT INTO batches(product, producer, photo, status, unit_price, availability_d
 VALUES
     ( 1, 2, 1, 'proposed', 2.5, '2025-04-15', NULL, 100, 0, 0),
     ( 4, 2, 3, 'accepted', 1.2, '2025-04-12', '2025-04-14', 200, 0, 0),
-    ( 7, 2, 2, 'available', 3.0, '2025-04-10', NULL, 150, 30, 10),
-    ( 10, 2, 4, 'refused', 2.8, '2025-04-18', NULL, 80, 0, 0),
-    ( 23, 2, 1, 'sold_out', 1.1, '2025-03-30', '2025-04-05', 0, 100, 0),
+    ( 7, 2, 10, 'available', 3.0, '2025-04-10', NULL, 150, 30, 10),
+    ( 10, 2, 13, 'refused', 2.8, '2025-04-18', NULL, 80, 0, 0),
+    ( 23, 2, 21, 'sold_out', 1.1, '2025-03-30', '2025-04-05', 0, 100, 0),
     ( 20, 2, 3, 'available', 1.0, '2025-04-09', NULL, 300, 20, 15),
-    ( 6, 2, 2, 'accepted', 5.4, '2025-04-11', '2025-04-13', 50, 0, 0),
-    ( 17, 2, 1, 'proposed', 0.6, '2025-04-20', NULL, 400, 0, 0),
-    ( 22, 2, 4, 'sold_out', 0.9, '2025-04-14', NULL, 0, 120, 4),
+    ( 6, 2, 9, 'accepted', 5.4, '2025-04-11', '2025-04-13', 50, 0, 0),
+    ( 17, 2, 17, 'proposed', 0.6, '2025-04-20', NULL, 400, 0, 0),
+    ( 22, 2, 20, 'sold_out', 0.9, '2025-04-14', NULL, 0, 120, 4),
     -- chou fleur
-    ( 35, 2, 7, 'available', 2.2, '2025-04-08', '2025-04-13', 100, 40, 10);
+    ( 35, 2, 33, 'available', 2.2, '2025-04-08', '2025-04-13', 100, 40, 10);
 
 -- INSERT reservations
 INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
@@ -237,13 +237,22 @@ VALUES
     ('Cerise de couleur jaune marbrée de rouge, ferme et croquante', 'Cerise Napoléon', 3, 'kg'),
     ('Tomate qui pour sur les motagne du nord','Tomate Voyage', 3, 'kg');
 
+INSERT INTO photos(product, url)
+VALUES     (36, 'https://projetcaegroup04.blob.core.windows.net/dev/laitue-blonde-de-paris.jpg'),
+           (37, 'https://projetcaegroup04.blob.core.windows.net/dev/courgette-egypte.jpg'),
+           (38, 'https://projetcaegroup04.blob.core.windows.net/dev/carotte-cosmic-purple.jpg'),
+           (39,'https://projetcaegroup04.blob.core.windows.net/dev/miel.jpeg' ),
+           (40, 'https://projetcaegroup04.blob.core.windows.net/dev/cerises.jpeg'),
+           (41, 'https://projetcaegroup04.blob.core.windows.net/dev/tomate-voyage.jpeg');
+
+
 INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
 VALUES
-    (36, 5, 1, 'available', 0.73, '2025-04-10', '2025-04-15', 40, 17, 10),
-    (37, 5, 2, 'available', 3.75, '2025-04-12', '2025-04-17', 185, 95,20 ),
-    (38, 5, 1, 'sold_out', 3.22, '2025-04-15', '2025-04-20', 0, 185, 0),
-    (39, 5, 2, 'available', 11.9, '2025-04-18', '2025-04-22', 8, 0, 2),
-    (40, 5, 1, 'refused', 32, '2025-04-20', NULL, 105, 0, 0),
+    (36, 5, 35, 'available', 0.73, '2025-04-10', '2025-04-15', 40, 17, 10),
+    (37, 5, 36, 'available', 3.75, '2025-04-12', '2025-04-17', 185, 95,20 ),
+    (38, 5, 37, 'sold_out', 3.22, '2025-04-15', '2025-04-20', 0, 185, 0),
+    (39, 5, 38, 'available', 11.9, '2025-04-18', '2025-04-22', 8, 0, 2),
+    (40, 5, 39, 'refused', 32, '2025-04-20', NULL, 105, 0, 0),
     -- haricot
     (33, 2, 5, 'sold_out', 5, '2025-04-22', '2025-05-03', 0, 220, 0);
 INSERT INTO reservations(customer, status, reservation_date, retrieval_date, total_price)
@@ -269,15 +278,6 @@ VALUES ('2025-05-12', false, 11, 'votre batch a ete accepte avec sucess', 'lot a
        ('2025-05-12', false, 14, 'votre batch a ete accepte avec sucess', 'lot accepter'),
        ('2025-05-12', false, 15,  'test pour refuser le lot pour demo', 'lot refusé'),
        ('2025-05-12', false, 16,  'votre batch a ete accepte avec sucess', 'lot accepter');
-
-INSERT INTO photos(product, url)
-VALUES     (36, 'https://projetcaegroup04.blob.core.windows.net/dev/laitue-blonde-de-paris.jpg'),
-           (37, 'https://projetcaegroup04.blob.core.windows.net/dev/courgette-egypte.jpg'),
-           (38, 'https://projetcaegroup04.blob.core.windows.net/dev/carotte-cosmic-purple.jpg'),
-           (39,'https://projetcaegroup04.blob.core.windows.net/dev/miel.jpeg' ),
-           (40, 'https://projetcaegroup04.blob.core.windows.net/dev/cerises.jpeg'),
-           (41, 'https://projetcaegroup04.blob.core.windows.net/dev/tomate-voyage.jpeg');
-
 -- Additional sold_out batches for sales test
 
 -- 5 batches close to each other (May 2025)
