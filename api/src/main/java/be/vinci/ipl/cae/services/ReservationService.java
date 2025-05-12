@@ -18,11 +18,10 @@ import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.repositories.BatchRepository;
 import be.vinci.ipl.cae.repositories.ProductReservationRepository;
 import be.vinci.ipl.cae.repositories.ReservationRepository;
+import jakarta.persistence.OptimisticLockException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
-import jakarta.persistence.OptimisticLockException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -217,7 +216,10 @@ public class ReservationService {
     return id;
   }
 
-  private List<OneReservationDto> buildReservationsList(List<Reservation> reservations, boolean forCustomer) {
+  private List<OneReservationDto> buildReservationsList(
+      List<Reservation> reservations,
+      boolean forCustomer
+  ) {
     List<OneReservationDto> reservationList = new ArrayList<>();
     reservations.forEach((r) -> {
       OneReservationDto oneReservation = new OneReservationDto();
@@ -307,12 +309,14 @@ public class ReservationService {
   public void abandonReservation(Long resId, Long version) {
     Reservation r = reservationRepository.findById(resId)
         .orElseThrow(() -> new ResourceNotFoundException());
-
-    if (!r.getVersion().equals(version)) {
-      throw new OptimisticLockException("Conflits de version détecté.");
-    }
-
+    checkVersions(r, version);
     cancelOrAbandonOneReservation(r, "abandoned");
+  }
+
+  private void checkVersions(Reservation r, Long version) {
+    if (!r.getVersion().equals(version)) {
+      throw new OptimisticLockException("Conflits de version détecté");
+    }
   }
 
   /**
@@ -325,10 +329,7 @@ public class ReservationService {
     Reservation r = reservationRepository.findById(resId)
         .orElseThrow(() -> new ResourceNotFoundException());
 
-    if (!r.getVersion().equals(version)) {
-      throw new OptimisticLockException("Conflits de version détecté.");
-    }
-
+    checkVersions(r, version);
     String status = r.getStatus().getStatus();
 
     if (!"created".equals(status)) {

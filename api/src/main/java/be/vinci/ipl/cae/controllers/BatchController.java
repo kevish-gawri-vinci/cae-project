@@ -162,8 +162,6 @@ public class BatchController {
   @PostMapping("/{id}/delivered")
   @PreAuthorize("hasAnyRole('ROLE_MANAGER', 'ROLE_VOLUNTEER')")
   public void deliverBatch(@PathVariable Long id, @RequestBody @NotNull Long version) {
-    User requester = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    System.out.println("VERSIOOOOON " + version);
     batchService.deliveredBatch(id, version);
   }
 

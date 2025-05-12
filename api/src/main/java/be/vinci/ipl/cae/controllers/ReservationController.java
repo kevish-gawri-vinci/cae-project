@@ -5,10 +5,9 @@ import be.vinci.ipl.cae.models.dtos.ProductInReservationDto;
 import be.vinci.ipl.cae.models.dtos.ReservationDetails;
 import be.vinci.ipl.cae.models.entities.User;
 import be.vinci.ipl.cae.services.ReservationService;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.Valid;
 import java.util.List;
-
-import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
