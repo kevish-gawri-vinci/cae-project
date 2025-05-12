@@ -56,59 +56,59 @@ VALUES (2, 'Terroir & Cie');
 INSERT INTO products(description, name, type, unit)
 VALUES
 -- Vegetables
-('Carottes fraîches bio', 'Carottes', 'vegetable', 'kg'),
-('Pommes de terre lavées', 'Pommes de terre', 'vegetable', 'kg'),
-('Épinards en sachet', 'Épinards', 'vegetable', 'kg'),
-('Bon goût, idéale aussi pour la friture', 'Pommes de terre Frieslander', 'vegetable', 'kg'),
-('Variété à chair jaune, ferme et très savoureuse', 'Pommes de terre Nicolas', 'vegetable', 'kg'),
-('Se vend à la pièce, 500gr', 'Brocoli', 'vegetable', 'pc'),
-('Texture craquante et goût prononcé', 'Chou-fleur d’Erfurt Boule de Neige', 'vegetable', 'pc'),
-('Chou-fleur à la surprenante couleur violette', 'Chou-fleur Violet de Sicile', 'vegetable', 'pc'),
+('Carottes fraîches bio', 'Carottes', 1, 'kg'),
+('Pommes de terre lavées', 'Pommes de terre', 1, 'kg'),
+('Épinards en sachet', 'Épinards', 1, 'kg'),
+('Bon goût, idéale aussi pour la friture', 'Pommes de terre Frieslander', 1, 'kg'),
+('Variété à chair jaune, ferme et très savoureuse', 'Pommes de terre Nicolas', 1, 'kg'),
+('Se vend à la pièce, 500gr', 'Brocoli', 1, 'pc'),
+('Texture craquante et goût prononcé', 'Chou-fleur d’Erfurt Boule de Neige', 1, 'pc'),
+('Chou-fleur à la surprenante couleur violette', 'Chou-fleur Violet de Sicile', 1, 'pc'),
 
 
 -- Dairy
-( 'Lait entier de ferme', 'Lait entier', 'dairy', 'l'),
-( 'Yaourt nature brassé', 'Yaourt nature', 'dairy', 'pc'),
-( 'Fromage de chèvre affiné', 'Fromage de chèvre', 'dairy', 'kg'),
-('Fromage à pâte molle à croûte lavée, obtenu à partir de lait de vache cru ou pasteurisé', 'Fromage de Herve', 'dairy', 'pc'),
-('Fromage produit à base de lait cru. La croûte blanche est saupoudrée de charbon végétal salé et la pâte est onctueuse. Se vend par pièces de 100gr', 'Fromage de chèvre le Charpeau', 'dairy', 'pc'),
+( 'Lait entier de ferme', 'Lait entier', 2, 'l'),
+( 'Yaourt nature brassé', 'Yaourt nature', 2, 'pc'),
+( 'Fromage de chèvre affiné', 'Fromage de chèvre', 2, 'kg'),
+('Fromage à pâte molle à croûte lavée, obtenu à partir de lait de vache cru ou pasteurisé', 'Fromage de Herve', 2, 'pc'),
+('Fromage produit à base de lait cru. La croûte blanche est saupoudrée de charbon végétal salé et la pâte est onctueuse. Se vend par pièces de 100gr', 'Fromage de chèvre le Charpeau', 2, 'pc'),
 
 -- Fruits
-('Pommes rouges croquantes', 'Pommes rouges', 'fruit', 'kg'),
-('Pommes vertes acidulées', 'Pommes vertes', 'fruit', 'kg'),
-('Pommes mélange variétés', 'Pommes mix', 'fruit', 'kg'),
-( 'Bananes mûres', 'Bananes', 'fruit', 'kg'),
-( 'Fraises de saison', 'Fraises', 'fruit', 'kg'),
-('Pomme à chair ferme et à la saveur douce et délicate', 'Pomme Golden', 'fruit', 'kg'),
-('Pomme à chair ferme, croquante et au goût acidulé', 'Pomme Granny Smith', 'fruit', 'kg'),
-('Pomme très sucrée et peu acidulée', 'Pomme Jonagold', 'fruit', 'kg'),
+('Pommes rouges croquantes', 'Pommes rouges', 3, 'kg'),
+('Pommes vertes acidulées', 'Pommes vertes', 3, 'kg'),
+('Pommes mélange variétés', 'Pommes mix', 3, 'kg'),
+( 'Bananes mûres', 'Bananes', 3, 'kg'),
+( 'Fraises de saison', 'Fraises', 3, 'kg'),
+('Pomme à chair ferme et à la saveur douce et délicate', 'Pomme Golden', 3, 'kg'),
+('Pomme à chair ferme, croquante et au goût acidulé', 'Pomme Granny Smith', 3, 'kg'),
+('Pomme très sucrée et peu acidulée', 'Pomme Jonagold', 3, 'kg'),
 
 
 -- Bakery (type_id = 4)
-('Pain de campagne tranché', 'Pain de campagne', 'pc', 4),
-('Baguette tradition', 'Baguette', 'pc', 4),
+('Pain de campagne tranché', 'Pain de campagne',4,  'pc'),
+('Baguette tradition', 'Baguette', 4, 'pc'),
 
 -- Meat (type_id = 5)
-('Steak haché 15% MG', 'Steak haché', 'kg', 5),
-('Escalopes de poulet', 'Escalopes de poulet', 'kg', 5),
+('Steak haché 15% MG', 'Steak haché', 5, 'kg'),
+('Escalopes de poulet', 'Escalopes de poulet', 5, 'kg'),
 
 -- Drink (type_id = 6)
-('Jus d’orange pur jus', 'Jus d’orange', 'l', 6),
-('Bouteille d’eau minérale', 'Eau minérale', 'l', 6),
-('Limonade artisanale', 'Limonade', 'l', 6),
+('Jus d’orange pur jus', 'Jus d’orange', 6, 'l'),
+('Bouteille d’eau minérale', 'Eau minérale', 6, 'l'),
+('Limonade artisanale', 'Limonade', 6, 'l'),
 
 -- Other
-( 'Œufs plein air x6', 'Œufs', 'other', 'pc'),
-( 'Riz basmati', 'Riz', 'other', 'kg'),
-( 'Pâtes complètes', 'Pâtes complètes', 'other', 'kg'),
-( 'Sel de mer', 'Sel', 'other', 'kg'),
+( 'Œufs plein air x6', 'Œufs', 7, 'pc'),
+( 'Riz basmati', 'Riz', 7, 'kg'),
+( 'Pâtes complètes', 'Pâtes complètes', 7, 'kg'),
+( 'Sel de mer', 'Sel', 7, 'kg'),
 
 
 
 -- Demo (Vegetables = 1)
-('Haricot venu de tibet', 'Haricot Mistik', 'kg', 1),
-('Carotte long et souple venu de inde', 'Carotte Flakkée', 'kg', 1),
-('Chou-fleur cultive en Italy', 'Chou-fleur cheddar', 'kg', 1);
+('Haricot venu de tibet', 'Haricot Mistik', 1, 'kg'),
+('Carotte long et souple venu de inde', 'Carotte Flakkée', 1, 'kg'),
+('Chou-fleur cultive en Italy', 'Chou-fleur cheddar', 1, 'kg');
 
 
 -- Insert photos
@@ -205,11 +205,11 @@ VALUES
 
 INSERT INTO products(description, name, type, unit)
 VALUES
-    ('Excellente laitue de printemps, d’été et d’automne verte clair, pommée, ondulée et croquante', 'Laitue blonde de Paris', 'vegetable', 'pc'),
-    ('Courgette ventrue à peau vert très pâle', 'Courgette blanche d Egypte', 'vegetable', 'kg' ),
-    ('Carottes à la saveur sucrée, de couleur pourpre violet dont la chair est orangée', 'Carottes Cosmic Purple', 'vegetable', 'kg'),
-    ('Texture onctueuse cristallisée, arômes rappellent la richesse florale des prairies printanières', 'Miel de Pissenlit BIO 250gr', 'other', 'pc'),
-    ('Cerise de couleur jaune marbrée de rouge, ferme et croquante', 'Cerise Napoléon', 'fruit', 'kg');
+    ('Excellente laitue de printemps, d’été et d’automne verte clair, pommée, ondulée et croquante', 'Laitue blonde de Paris', 1, 'pc'),
+    ('Courgette ventrue à peau vert très pâle', 'Courgette blanche d Egypte', 1, 'kg' ),
+    ('Carottes à la saveur sucrée, de couleur pourpre violet dont la chair est orangée', 'Carottes Cosmic Purple', 1, 'kg'),
+    ('Texture onctueuse cristallisée, arômes rappellent la richesse florale des prairies printanières', 'Miel de Pissenlit BIO 250gr', 7, 'pc'),
+    ('Cerise de couleur jaune marbrée de rouge, ferme et croquante', 'Cerise Napoléon', 3, 'kg');
     
 
 INSERT INTO batches(product, producer, photo, status, unit_price, availability_date, delivery_date, available_quantity, sold_quantity, reserved_quantity)
